@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ===== Фирменные цвета NAMA: лесной зелёный и золото на светлом фоне ===== */
   :root, html[data-theme="light"] {
@@ -43,7 +40,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    font-family: "Onest", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
     font-size: 16px;
     line-height: 1.4;
     background: var(--bg);
@@ -594,6 +591,105 @@
     .sp-sq, .pop-star .sq { stroke-dashoffset: 0; }
     .pop-star .ray { display: none; }
   }
+
+  /* NAMA 2.1 — дизайн по образцу приложения зарплаты */
+  :root, html[data-theme="light"] {
+    --bg:#EEF0ED; --card:#FFFFFF; --bg2:#E7EAE6; --text:#19201D; --hint:#606A64;
+    --line:#D9DFD9; --brand:#245BE6; --brand-2:#1E4DCA; --gold:#42651B;
+    --up:#28601D; --down:#B42332; --warn:#85530A; --shadow:none;
+    --lime:#D1F83B; --hero-ink:#172300; --nav-bg:#FFFFFF;
+    color-scheme:light;
+  }
+  html[data-theme="dark"] {
+    --bg:#121214; --card:#1C1C20; --bg2:#28282E; --text:#F4F4F6; --hint:#A9A9B2;
+    --line:#33333B; --brand:#3164E9; --brand-2:#2858CF; --gold:#D1F83B;
+    --up:#9CE06B; --down:#FF9293; --warn:#FFD28A; --shadow:none;
+    --lime:#D1F83B; --hero-ink:#172300; --nav-bg:#222226;
+    color-scheme:dark;
+  }
+  main {padding:calc(18px + var(--top-inset, 0px)) 16px calc(118px + max(env(safe-area-inset-bottom), var(--bottom-inset, 0px)));}
+  h1 {font-size:28px;letter-spacing:-.9px;font-weight:730;}
+  h2 {font-size:21px;letter-spacing:-.55px;font-weight:730;margin:27px 0 12px;}
+  .h2row h2 {margin-right:8px;}
+  .group,.form-card,.wheel-card,.mv,.lesson-card {border:1px solid var(--line);border-radius:24px;box-shadow:none;}
+  .row {padding:15px 14px;gap:11px;}
+  .row .title {font-weight:620;}
+  .row .right {font-weight:650;}
+  .row .sub {font-weight:400;}
+  .btn {border-radius:999px;min-height:48px; font-weight:700;}
+  .btn.ghost {border:1px solid var(--line);}
+  .back {font-weight:600;}
+  .icon-btn {width:44px;height:44px;border-radius:50%;border:1px solid var(--line);}
+  .brandbar {margin:2px 0 12px;}
+  .logo {font-size:25px;letter-spacing:-.8px;gap:10px;}
+  .logo svg {width:44px;height:44px;padding:10px;border-radius:50%;border:1px solid var(--line);background:var(--card);stroke:var(--text);}
+  .logo em {color:var(--gold);}
+  .greet {margin:0 0 15px;text-align:center;}
+  .greet span {font-size:14px;font-weight:550;}
+  .hero {border-radius:28px;padding:22px 19px 20px;background:linear-gradient(115deg,#D8FA48,#C5F32A);color:var(--hero-ink);
+    --text:#172300;--hint:#40531C;--line:rgba(38,63,0,.20);--bg2:rgba(28,52,0,.08);--bg:#D1F83B;--card:#E8FF9B;--gold:#354B12;--up:#28570D;--down:#8D2132;--warn:#794A00;}
+  .hero .orn,.ob-card .orn {display:none;}
+  .hero::after,.ob-card::after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 90% 20%,transparent 0 80px,rgba(49,83,0,.035) 81px 113px,transparent 114px 136px,rgba(49,83,0,.03) 137px 161px,transparent 162px),radial-gradient(circle at 72% 105%,transparent 0 68px,rgba(49,83,0,.04) 69px 100px,transparent 101px 121px,rgba(49,83,0,.03) 122px 150px,transparent 151px);}
+  .hero-top {font-size:14px;font-weight:620;gap:8px;}
+  html[data-theme] .hero-top .gold {color:var(--gold);}
+  .hero .big {color:var(--hero-ink);font-weight:760;font-size:clamp(34px,10vw,46px);letter-spacing:-2px;line-height:1.13;overflow-wrap:anywhere;}
+  .hero .big.mid {font-size:clamp(29px,8vw,40px);}
+  .hero .sub-line {color:var(--hint);}
+  .hero .seg {background:rgba(30,52,0,.09);}
+  .hero .seg button {color:#465A1F;}
+  html[data-theme] .hero .seg button.on {color:#172300;}
+  .hero .seg::before {background:#E9FFA2;}
+  .hero .chart-svg.up {color:var(--up);}
+  .hero .chart-empty {background:rgba(28,52,0,.08);}
+  .hero .chip {background:transparent;}
+  .hero .btn {background:#172300;color:#fff;}
+  .hero .rep-head .m,.hero .cur-legend b {color:#172300;}
+  .hero .sw:not(.on) {background:#6D8739;}
+  .hero .chart-meta .strong {color:#172300;}
+  .hero-stats {gap:0;}
+  .hero-stats > div {min-width:0;padding:0 8px;text-align:center;}
+  .hero-stats > div+div {border-left:1px solid var(--line);}
+  .hero-stats .v {font-size:clamp(16px,5vw,22px);font-weight:740;letter-spacing:-.65px;overflow-wrap:anywhere;}
+  .hero-stats .k {font-weight:600;}
+  .home-hero .hero-top {justify-content:center;flex-direction:column;gap:3px;}
+  .home-hero .hero-top .gold {font-size:12px;}
+  .home-hero .big {text-align:center;font-size:clamp(38px,12vw,56px);margin:10px 0 6px;letter-spacing:-2.8px;}
+  .home-hero .big .currency {font-size:.67em;letter-spacing:-1px;vertical-align:baseline;}
+  .home-hero .sub-line {text-align:center;}
+  .home-hero .hero-stats {margin-top:16px;padding-top:15px;}
+  .home-hero .stat-pct {font-size:12px;margin-top:3px;color:var(--hint);font-weight:600;}
+  .portfolio-chart {padding:12px 14px 14px;margin-top:12px;}
+  .portfolio-chart .chart {margin-top:0;}
+  .day-pill {background:rgba(30,52,0,.09);color:var(--hero-ink);}
+  .day-pill i.up {background:var(--up);} .day-pill i.down {background:var(--down);}
+  .wh-date {border-radius:50%;width:44px;height:44px;}
+  .sec-ic {border-radius:14px;}
+  .ic-sukuk,.ic-cash,.wh-date.cpn {background:#E8F0D9;color:#41651C;--cut:#E8F0D9;}
+  html[data-theme="dark"] .ic-sukuk,html[data-theme="dark"] .ic-cash,html[data-theme="dark"] .wh-date.cpn {background:#303A21;color:#D1F83B;--cut:#303A21;}
+  .lesson-card .bk {background:var(--brand);}
+  nav {left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);max-width:536px;bottom:calc(9px + max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));padding:7px 3px 8px;border:1px solid var(--line);border-radius:28px;background:var(--nav-bg);box-shadow:0 6px 24px rgba(0,0,0,.12);}
+  nav button {font-size:10px;gap:3px;min-width:0;font-weight:550;}
+  nav button::before {display:none;}
+  nav button svg {width:39px;height:39px;padding:9px;border-radius:50%;}
+  html[data-theme] nav button.on {color:var(--text);font-weight:740;}
+  nav button.on svg {background:var(--lime);color:#172300;}
+  .ed-actions {bottom:calc(93px + max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));}
+  .pi-chart .ln {stroke:#172300;} .pi-chart .ar {fill:rgba(31,53,0,.12);} .pi-chart .ln.own {stroke:#607B29;}
+  .pi-chart .goal {stroke:#40531C;} .pi-chart .gl,.pi-chart .ax {fill:#40531C;} .pi-chart .dot {fill:#172300;stroke:#D1F83B;}
+  .pi-bar {background:rgba(28,52,0,.14);} .pi-bar i {background:#40531C;}
+  .ob-card {background:linear-gradient(115deg,#D8FA48,#C5F32A);color:#172300;}
+  .ob-card .k,.ob-card .s {color:#40531C;}
+  .ob-card .v {font-weight:750;}
+  .sp-word {font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}
+  #splash,html[data-theme="dark"] #splash {background:#D1F83B;}
+  .sp-word,.sp-word em {color:#172300;} .sp-sq {stroke:#172300;} .sp-core {fill:#172300;}
+  .ob-alt,html[data-theme="dark"] .ob-alt {color:var(--gold);}
+  .market-status {font-size:12px;line-height:1.45;margin:10px 3px;color:var(--hint);display:flex;align-items:flex-start;gap:7px;}
+  .market-status::before {content:"";width:7px;height:7px;border-radius:50%;flex:none;margin-top:5px;background:var(--up);}
+  .market-status.problem::before {background:var(--warn);}
+  .quote-stale {display:block;font-size:11px;color:var(--hint);font-weight:400;}
+  @media(max-width:350px){.hero{padding:18px 13px}.row{padding:13px 10px;gap:8px}.home-hero .big{letter-spacing:-1.6px}.bb-btns{gap:5px}nav button{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -630,7 +726,7 @@
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -903,45 +999,85 @@ const pricesUsd = {};                      // крипта: цена в долл
 const changesUsd = {};
 let usdRub = null;                         // курс доллара в рублях
 try { const r = parseFloat(localStorage.getItem('usd_rub')); if (r > 0) usdRub = r; } catch (e) {}
-const priceErr = { moex: false, cg: false };
-let pricesAt = null;
-
-async function fetchJSON(url) {
-  const r = await fetch(url, { cache: 'no-store' });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+const priceErr = { moex: false, cg: false, fx: false };
+let pricesAt = null, moexAt = 0, moexRoute = '', refreshing = false;
+const moexFresh = new Set(), moexPrevious = new Set();
+const moexIds = new Set([...CATALOG.stocks,...CATALOG.sukuk].map(a=>a.id));
+try {
+  const c = JSON.parse(localStorage.getItem('nama_moex_quotes_v1') || '{}');
+  moexAt = Number(c.at) || 0;
+  for (const id of moexIds) if (Number.isFinite(c.p?.[id]) && c.p[id]>0) prices[id]=c.p[id];
+} catch(e) {}
+async function fetchJSON(url, timeout = 8000) {
+  const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(),timeout);
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal:ctrl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
 }
 function issRows(block) {
-  if (!block || !block.columns) return [];
+  if (!block || !Array.isArray(block.columns) || !Array.isArray(block.data)) return [];
   return block.data.map(row => { const o = {}; block.columns.forEach((c, i) => { o[c] = row[i]; }); return o; });
 }
-const firstPositive = (...vals) => vals.find(v => typeof v === 'number' && v > 0);
-
-async function loadStockPrices() {
-  const list = CATALOG.stocks.map(a => a.ticker).join(',');
-  const j = await fetchJSON('https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json'
-    + '?securities=' + list + '&iss.meta=off&iss.only=securities,marketdata');
-  const prev = {};
-  issRows(j.securities).forEach(r => { prev[r.SECID] = r.PREVPRICE; });
-  issRows(j.marketdata).forEach(r => {
-    const v = firstPositive(r.LAST, r.LCURRENTPRICE, r.MARKETPRICE, prev[r.SECID]);
-    const a = CATALOG.stocks.find(x => x.ticker === r.SECID);
-    if (a && v) prices[a.id] = v;
-    if (a) setChange(a.id, r.LASTTOPREVPRICE);
-  });
+const firstPositive = (...vals) => vals.find(v => typeof v === 'number' && Number.isFinite(v) && v > 0);
+// Сервер Yandex использует доверенный CA НУЦ. Прямой ISS — резерв, если сервер недоступен.
+async function moexJSON(url, validate = j => j && typeof j === 'object') {
+  let error;
+  try {
+    const r = await apiCall('moex_data', { path: url.replace('https://iss.moex.com','') });
+    if (r.status !== 'approved' || !r.ok || !validate(r.data)) throw new Error(r.error || 'Пустой ответ сервера');
+    moexRoute = 'сервер NAMA'; return r.data;
+  } catch(e) { error=e; }
+  try {
+    const j = await fetchJSON(url,6000);
+    if (!validate(j)) throw new Error('Пустой ответ Мосбиржи');
+    moexRoute = 'Мосбиржа напрямую'; return j;
+  } catch(e) { throw new Error('Мосбиржа недоступна: '+(error.message || error)); }
 }
-
+const quoteFields = (m,s) => {
+  const live=firstPositive(m.LAST,m.LCURRENTPRICE,m.MARKETPRICE,m.CLOSEPRICE,m.WAPRICE);
+  return {value:live||firstPositive(s.PREVPRICE,s.PREVLEGALCLOSEPRICE,s.PREVWAPRICE),previous:!live};
+};
+function rememberQuote(a,s,m,face=1) {
+  const {value,previous}=quoteFields(m,s);
+  if (!(value>0 && face>0)) return false;
+  prices[a.id]=value*face;
+  delete changes[a.id];
+  if (!previous) {
+    const prev=firstPositive(s.PREVPRICE,s.PREVLEGALCLOSEPRICE,s.PREVWAPRICE);
+    setChange(a.id, Number.isFinite(m.LASTTOPREVPRICE) ? m.LASTTOPREVPRICE : prev ? (value/prev-1)*100 : null);
+  }
+  moexFresh.add(a.id); if(previous) moexPrevious.add(a.id);
+  return true;
+}
+function stockRows(j, assets) {
+  const meta=new Map(issRows(j.securities).map(r=>[r.SECID,r]));
+  const market=new Map(issRows(j.marketdata).map(r=>[r.SECID,r]));
+  for(const a of assets) rememberQuote(a,meta.get(a.ticker)||{},market.get(a.ticker)||{});
+}
+async function loadStockPrices() {
+  const base='https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities';
+  const suffix='?iss.meta=off&iss.only=securities,marketdata';
+  const assets=CATALOG.stocks;
+  const valid=j=>issRows(j.securities).length>0 || issRows(j.marketdata).length>0;
+  const j=await moexJSON(base+'.json'+suffix+'&securities='+assets.map(a=>a.ticker).join(',')+'&limit=100',valid);
+  stockRows(j,assets);
+  // ISS может вернуть неполный пакет. Не выдаём отсутствующие цены за свежие.
+  const returned=new Set([...issRows(j.securities),...issRows(j.marketdata)].map(r=>r.SECID));
+  const missing=assets.filter(a=>!moexFresh.has(a.id)&&!returned.has(a.ticker));
+  for(let i=0;i<missing.length;i+=4) {
+    await Promise.allSettled(missing.slice(i,i+4).map(async a=>stockRows(await moexJSON(base+'/'+a.ticker+'.json'+suffix,valid),[a])));
+  }
+  if(assets.some(a=>!moexFresh.has(a.id))) throw new Error('Неполные котировки акций');
+}
 async function loadSukukPrices() {
-  for (const a of CATALOG.sukuk) {
-    if (!a.moex) continue;
-    const j = await fetchJSON('https://iss.moex.com/iss/engines/stock/markets/bonds/boards/' + a.moex.board
-      + '/securities/' + a.moex.secid + '.json?iss.meta=off&iss.only=securities,marketdata');
-    const s = issRows(j.securities)[0] || {};
-    const m = issRows(j.marketdata)[0] || {};
-    const pct = firstPositive(m.LAST, m.LCURRENTPRICE, m.MARKETPRICE, s.PREVPRICE);
-    if (s.FACEVALUE > 0) faceValues[a.id] = s.FACEVALUE;
-    if (pct && s.FACEVALUE > 0) prices[a.id] = pct / 100 * s.FACEVALUE;   // цена в % от номинала → рубли
-    setChange(a.id, m.LASTTOPREVPRICE);
+  for(const a of CATALOG.sukuk) {
+    if(!a.moex) continue;
+    const j=await moexJSON('https://iss.moex.com/iss/engines/stock/markets/bonds/boards/'+a.moex.board+'/securities/'+a.moex.secid+'.json?iss.meta=off&iss.only=securities,marketdata',j=>issRows(j.securities).length>0);
+    const s=issRows(j.securities)[0]||{}, m=issRows(j.marketdata)[0]||{};
+    if(s.FACEVALUE>0) faceValues[a.id]=s.FACEVALUE;
+    if(!rememberQuote(a,s,m,s.FACEVALUE>0?s.FACEVALUE/100:0)) throw new Error('Нет котировки сукука');
   }
 }
 
@@ -1013,33 +1149,37 @@ function cashDayChange() {
 let flashes = {};
 
 async function refreshPrices() {
-  const old = Object.assign({}, prices);
-  const [st, su, cr, fxr] = await Promise.allSettled([loadStockPrices(), loadSukukPrices(), loadCryptoPrices(), loadFx()]);
-  priceErr.moex = st.status === 'rejected' && su.status === 'rejected';
-  priceErr.cg = cr.status === 'rejected';
-  priceErr.fx = fxr.status === 'rejected';
-  pricesAt = new Date();
-  flashes = {};
-  for (const id in prices) {
-    if (old[id] && prices[id] !== old[id]) flashes[id] = prices[id] > old[id] ? 'up' : 'down';
-  }
-  if (!scrubbing && ['home', 'sukuk', 'stocks', 'crypto', 'asset', 'cash'].includes(cur().name)) render(false);
-  flashes = {};
+  if(refreshing) return;
+  refreshing=true;
+  try {
+    const old = Object.assign({},prices);
+    moexFresh.clear(); moexPrevious.clear();
+    const [st,su,cr,fxr]=await Promise.allSettled([loadStockPrices(),loadSukukPrices(),loadCryptoPrices(),loadFx()]);
+    priceErr.moex=st.status==='rejected'||su.status==='rejected';
+    priceErr.cg=cr.status==='rejected'; priceErr.fx=fxr.status==='rejected';
+    pricesAt=new Date();
+    if(moexFresh.size) {
+      if(!priceErr.moex) moexAt=Date.now();
+      try {localStorage.setItem('nama_moex_quotes_v1',JSON.stringify({at:moexAt,p:Object.fromEntries([...moexIds].filter(id=>prices[id]>0).map(id=>[id,prices[id]]))}));} catch(e){}
+    }
+    for(const id of moexIds) if(!moexFresh.has(id)) delete changes[id];
+    flashes={};
+    for(const id in prices) if(old[id]&&prices[id]!==old[id]) flashes[id]=prices[id]>old[id]?'up':'down';
+    if(!scrubbing&&['home','sukuk','stocks','crypto','asset','cash'].includes(cur().name)) render(false);
+    flashes={};
+  } finally {refreshing=false;}
 }
 const flashCls = id => (flashes[id] ? 'flash-' + flashes[id] : '');
-
-// Внизу страниц — только если с ценами что-то не так
 function priceAlert() {
-  if (!pricesAt || !(priceErr.moex || priceErr.cg)) return '';
-  return `<p class="note">${priceStatus()}</p>`;
+  return `<div class="market-status ${priceErr.moex||priceErr.cg?'problem':''}" role="status">${esc(priceStatus())}</div>`;
 }
 function priceStatus() {
-  if (!pricesAt) return 'Загружаем цены…';
-  if (priceErr.moex && priceErr.cg) return 'Не удалось загрузить цены. Показаны последние сохранённые.';
-  const t = pricesAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  let s = 'Цены обновлены в ' + t + ', обновляются каждые 30 секунд. Мосбиржа бесплатно отдаёт их с задержкой 15 минут. Процент — изменение за день.';
-  if (priceErr.moex) s += ' Цены Мосбиржи сейчас недоступны.';
-  if (priceErr.cg) s += ' Цены криптовалют сейчас недоступны.';
+  if(!pricesAt) return 'Загружаем котировки Мосбиржи и криптовалют…';
+  let s;
+  if(priceErr.moex) s='Мосбиржа: получено '+moexFresh.size+' из '+moexIds.size+' котировок. Недоступные цены: сохранённые или введённые вручную.';
+  else s='Мосбиржа · '+new Date(moexAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · данные с задержкой.';
+  if(moexPrevious.size) s+=' Для '+moexPrevious.size+' бумаг — предыдущая цена.';
+  if(priceErr.cg) s+=' CoinGecko недоступен.';
   return s;
 }
 
@@ -1054,8 +1194,8 @@ function changeHtml(id, c = 'rub') {
 }
 function priceLine(id, c = 'rub') {
   const v = livePrice(id, c);
-  if (!v) return pricesAt ? '' : '<span class="skel" aria-label="Загрузка цены"></span>';
-  return `<span class="num"><span class="${flashCls(id)}">${money(v, c)}</span>${changeHtml(id, c)}</span>`;
+  if (!v) return pricesAt ? '<span class="quote-stale">Нет котировки</span>' : '<span class="skel" aria-label="Загрузка цены"></span>';
+  return `<span class="num"><span class="${flashCls(id)}">${money(v, c)}</span>${changeHtml(id, c)}${moexIds.has(id) ? (!moexFresh.has(id) ? '<small class="quote-stale">Сохранённая</small>' : moexPrevious.has(id) ? '<small class="quote-stale">Пред. цена</small>' : '') : ''}</span>`;
 }
 // Перевод суммы между рублём и долларом по текущему курсу.
 function conv(v, from, to) {
@@ -1113,7 +1253,7 @@ function positionRow(sec, p) {
   const value = p.q * price, pl = value - p.q * costOf(p, c);
   return `<button class="row${p.i === justAdded ? ' just-added' : ''}" data-go="edit" data-sec="${sec}" data-pid="${esc(p.i)}">
     ${mono(p.n, p.a)}
-    <div class="main"><div class="title">${esc(p.n)}</div><div class="sub num">${hid(nfq.format(p.q) + ' шт.')} по <span class="${p.a ? flashCls(p.a) : ''}">${money(price, c)}</span>${p.a ? changeHtml(p.a, c) : ''}</div></div>
+    <div class="main"><div class="title">${esc(p.n)}</div><div class="sub num">${hid(nfq.format(p.q) + ' шт.')} по <span class="${p.a ? flashCls(p.a) : ''}">${money(price, c)}</span>${p.a ? changeHtml(p.a, c) : ''}${moexIds.has(p.a) && !moexFresh.has(p.a) && pricesAt ? ' · ' + (livePrice(p.a,c) ? 'сохранённая' : 'введённая') : ''}</div></div>
     <div class="right"><div>${hid(money0(value, c))}</div><div class="sub ${tone(pl)}">${hid(signedMoney0(pl, c))}</div></div>
   </button>`;
 }
@@ -1147,7 +1287,7 @@ const ORNAMENT = `<svg class="orn" aria-hidden="true"><defs>
   <linearGradient id="orn-f" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <mask id="orn-m"><rect width="100%" height="100%" fill="url(#orn-f)"/></mask></defs>
   <rect width="100%" height="100%" fill="url(#orn-p)" mask="url(#orn-m)"/></svg>`;
-const hero = inner => `<section class="hero">${ORNAMENT}${inner}</section>`;
+const hero = (inner, cls = "") => `<section class="hero ${cls}">${ORNAMENT}${inner}</section>`;
 const shortName = a => a.short || a.name;
 function assetCountLabel() {
   const n = SECTIONS.reduce((sum, sec) => sum + pf[sec].length, 0);
@@ -1180,7 +1320,7 @@ function dayChange() {
   let d = 0, have = false;
   for (const s of SECTIONS) for (const p of pf[s]) {
     const ch = p.a ? changes[p.a] : undefined;
-    if (typeof ch !== 'number' || !livePrice(p.a)) continue;
+    if (typeof ch !== 'number' || ch <= -100 || !livePrice(p.a)) continue;
     const v = p.q * livePrice(p.a);
     d += v - v / (1 + ch / 100); have = true;
   }
@@ -1477,7 +1617,7 @@ function piHero() {
     <div class="big mid num">${big}</div>
     <div class="sub-line">${sub}</div>
     ${r.path ? `<div class="pi-chart${piDraw ? ' draw' : ''}" id="pi-chart"></div>
-      <div class="cur-legend" style="margin:6px 0 2px"><span style="--k:#fff">Капитал</span><span style="--k:rgba(255,255,255,.45)">Ваши взносы</span><span style="--k:#E2C06A">Цель</span></div>` : ''}
+      <div class="cur-legend" style="margin:6px 0 2px"><span style="--k:#172300">Капитал</span><span style="--k:#607B29">Ваши взносы</span><span style="--k:#40531C">Цель</span></div>` : ''}
     <div class="hero-stats">
       <div><div class="k">Нужен капитал (в сегодняшних ценах)</div><div class="v num">${fmtMln(r.need)}</div></div>
       ${years >= 1
@@ -1806,20 +1946,21 @@ const SCREENS = {
       <div class="brandbar"><div class="logo">${STAR}<span>NAMA<em>.</em></span></div><div class="bb-btns">${eyeBtn()}${themeBtn()}</div></div>
       ${greeting()}
       ${hero(`
-        <div class="hero-top"><span>Стоимость портфеля</span><span class="gold">${assetCountLabel()}</span></div>
-        <div class="big num" id="total">${hid(rub(Math.round(t.value)))}</div>
-        <div class="sub-line num">${hasAny
-          ? `<span class="${tone(t.pl)}">${hid(signedRub(Math.round(t.pl)))}${t.cost ? ' (' + pctOf(t.pl, t.cost) + ')' : ''}</span> за всё время${t.cash ? '<br>Из них деньги: ' + hid(rub(t.cash)) : ''}`
-          : t.cash ? 'Пока только деньги. Откройте раздел внизу и добавьте первый актив.' : 'Откройте раздел внизу и добавьте свой первый актив.'}</div>
-        ${dayPill()}
-        ${hasAny ? `<div class="chart" data-chart="portfolio" data-h="96"></div>${periodSeg()}` : ''}
-      `)}
+        <div class="hero-top"><span>Стоимость портфеля</span><span class="gold">${assetCountLabel() || 'NAMA INVEST'}</span></div>
+        <div class="big num" id="total">${homeAmount(t.value)}</div>
+        <div class="sub-line num">${t.cash ? 'Из них деньги: ' + hid(rub(t.cash)) : hasAny ? 'Все ваши инвестиции' : 'Добавьте свой первый актив'}</div>
+        <div class="hero-stats">
+          <div><div class="k">Прибыль</div><div class="v num ${tone(t.pl)}">${hasAny ? hid(signedRub(Math.round(t.pl))) : '—'}</div><div class="stat-pct">${hasAny && t.cost ? pctOf(t.pl,t.cost) : 'По позициям'}</div></div>
+          <div><div class="k">Сегодня</div><div class="v num ${dayChange() ? tone(dayChange().d) : ''}">${dayChange() ? hid(signedRub(Math.round(dayChange().d))) : '—'}</div><div class="stat-pct">${dayChange() ? (sign(dayChange().pct)+nf.format(Math.abs(round2(dayChange().pct)))+'%') : 'Нет данных'}</div></div>
+        </div>
+      `, 'home-hero')}
+      ${hasAny ? `<div class="group portfolio-chart"><div class="chart" data-chart="portfolio" data-h="96"></div>${periodSeg()}</div>` : ''}
+      ${priceAlert()}
       <h2>Разделы</h2>
       <div class="group">${rows}</div>
       ${moversBlock()}
       ${hasIncomeAssets() ? payoutWheel() : ''}
       ${lessonCard()}
-      ${priceAlert()}
       ${disclaimer}`;
   },
 
@@ -1873,7 +2014,7 @@ const SCREENS = {
       ${hero(`
         <div class="hero-top"><span>${esc(c.sec === 'sukuk' ? a.sector : a.ticker || SECTION_INFO[c.sec].title)}</span>${chip(a.status)}</div>
         <div class="big mid num"><span class="${flashCls(a.id)}">${livePrice(a.id, cu) ? money(livePrice(a.id, cu), cu) : '—'}</span></div>
-        <div class="sub-line num">${livePrice(a.id, cu) ? (changeHtml(a.id, cu) ? changeHtml(a.id, cu).trim() + ' за день' : 'Текущая цена') : (pricesAt ? 'Цена сейчас недоступна' : 'Загружаем цену…')}</div>
+        <div class="sub-line num">${livePrice(a.id, cu) ? (moexIds.has(a.id) && !moexFresh.has(a.id) ? 'Сохранённая цена' : moexPrevious.has(a.id) ? 'Предыдущая цена' : changeHtml(a.id, cu) ? changeHtml(a.id, cu).trim() + ' за день' : 'Текущая цена') : (pricesAt ? 'Цена сейчас недоступна' : 'Загружаем цену…')}</div>
         ${hasHistory(c.sec, a) ? `<div class="chart" data-chart="asset" data-sec="${c.sec}" data-id="${a.id}" data-h="100"></div>${periodSeg()}` : ''}
       `)}
       <div class="group" style="margin-top:14px">
@@ -1881,6 +2022,7 @@ const SCREENS = {
         <div class="detail-row"><span>${c.sec === 'sukuk' ? 'Тип' : c.sec === 'crypto' ? 'Назначение' : 'Отрасль'}</span><span>${esc(a.sector)}</span></div>
         <div class="detail-row"><span>Раздел</span><span>${SECTION_INFO[c.sec].title}</span></div>
       </div>
+      ${priceAlert()}
       ${note ? `<h2>Статус</h2><p>${esc(note)}</p>` : ''}
       ${a.about ? `<h2>О бумаге</h2><p>${esc(a.about)}</p>` : ''}
       <button class="btn" data-go="edit" data-sec="${c.sec}" data-asset="${a.id}">Добавить в портфель</button>
@@ -2556,6 +2698,7 @@ const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: r
 function hapticSelect() { try { if (inTelegram && atLeast('6.1')) tg.HapticFeedback.selectionChanged(); } catch (e) {} }
 
 // Сумма портфеля на главной «докручивается» до нового значения
+function homeAmount(v) { return hid(rub(Math.round(v))).replace(/ ₽$/, ' <span class="currency">₽</span>'); }
 function countTotal() {
   const el = $('#total');
   if (!el) return;
@@ -2563,15 +2706,15 @@ function countTotal() {
   const from = shownTotal === null ? 0 : shownTotal;
   shownTotal = to;
   cancelAnimationFrame(countRaf);
-  if (from === to || reduceMotion() || hideSums) { el.textContent = hid(rub(Math.round(to))); return; }
+  if (from === to || reduceMotion() || hideSums) { el.innerHTML = homeAmount(to); return; }
   const start = performance.now(), dur = from === 0 ? 1100 : 800;
   const step = now => {
     const k = Math.min(1, (now - start) / dur);
     const e = 1 - Math.pow(1 - k, 3);
-    el.textContent = k < 1 ? rub(Math.round(from + (to - from) * e)) : rub(Math.round(to));
+    el.innerHTML = homeAmount(k < 1 ? from + (to - from) * e : to);
     if (k < 1) countRaf = requestAnimationFrame(step);
   };
-  el.textContent = rub(Math.round(from));
+  el.innerHTML = homeAmount(from);
   countRaf = requestAnimationFrame(step);
 }
 
@@ -2602,12 +2745,12 @@ const RUB_CODES = ['RUB', 'SUR', 'RUR'];
 
 async function fetchIncome(kind, a) {
   if (kind === 'div') {
-    const j = await fetchJSON('https://iss.moex.com/iss/securities/' + a.ticker + '/dividends.json?iss.meta=off');
+    const j = await moexJSON('https://iss.moex.com/iss/securities/' + a.ticker + '/dividends.json?iss.meta=off');
     return issRows(j.dividends).map(lowerKeys)
       .filter(r => r.registryclosedate && r.value > 0 && RUB_CODES.includes(String(r.currencyid || 'RUB').toUpperCase()))
       .map(r => ({ date: String(r.registryclosedate).slice(0, 10), rec: String(r.registryclosedate).slice(0, 10), value: r.value }));
   }
-  const j = await fetchJSON('https://iss.moex.com/iss/securities/' + a.moex.secid + '/bondization.json?iss.meta=off&iss.only=coupons');
+  const j = await moexJSON('https://iss.moex.com/iss/securities/' + a.moex.secid + '/bondization.json?iss.meta=off&iss.only=coupons');
   return issRows(j.coupons).map(lowerKeys).filter(r => r.coupondate).map(r => {
     const v = r.value_rub > 0 ? r.value_rub : r.value > 0 ? r.value : null;
     const date = String(r.coupondate).slice(0, 10);
@@ -2773,7 +2916,7 @@ async function fetchRaw(sec, a, period, cu) {
     const base = sec === 'stocks'
       ? 'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/' + a.ticker
       : 'https://iss.moex.com/iss/engines/stock/markets/bonds/boards/' + a.moex.board + '/securities/' + a.moex.secid;
-    const j = await fetchJSON(base + '/candles.json?from=' + from + '&interval=' + (period === '1W' ? 60 : 24) + '&iss.meta=off');
+    const j = await moexJSON(base + '/candles.json?from=' + from + '&interval=' + (period === '1W' ? 60 : 24) + '&iss.meta=off');
     const k = sec === 'sukuk' ? (faceValues[a.id] || 1000) / 100 : 1;    // сукук: % от номинала → рубли
     issRows(j.candles).forEach(r => {
       const ms = Date.parse(String(r.begin).replace(' ', 'T') + '+03:00');
@@ -3111,7 +3254,7 @@ window.addEventListener('resize', () => {
 // themePref: 'light' или 'dark', если пользователь выбрал вручную; null — как в Telegram.
 let themePref = null;
 try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') themePref = t; } catch (e) {}
-const THEME_BG = { light: '#F3F4F1', dark: '#111312' };
+const THEME_BG = { light: '#EEF0ED', dark: '#121214' };
 
 function systemTheme() {
   if (inTelegram) return tg.colorScheme === 'dark' ? 'dark' : 'light';
@@ -3129,7 +3272,7 @@ function applyScheme() {
     try {
       if (atLeast('6.9')) tg.setHeaderColor(THEME_BG[t]); else tg.setHeaderColor('bg_color');
       tg.setBackgroundColor(THEME_BG[t]);
-      if (atLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor(t === 'dark' ? '#1C1F1E' : '#FFFFFF');
+      if (atLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor(t === 'dark' ? '#222226' : '#FFFFFF');
     } catch (e) {}
   }
 }
@@ -3190,7 +3333,7 @@ document.addEventListener('click', () => { if (isPhone() && !tg.isFullscreen) go
 
 
 // ---------- заставка ----------
-const SPLASH_BG = { light: '#182E21', dark: '#1F3B2B' };
+const SPLASH_BG = { light: '#D1F83B', dark: '#D1F83B' };
 function splashHeader() {
   if (!inTelegram || !document.getElementById('splash')) return;
   try {
@@ -3219,7 +3362,7 @@ function hideSplash() {
 
 // ---------- знакомство при первом запуске ----------
 function onboardSlides() {
-  const chart = '<svg viewBox="0 0 300 70" style="display:block;width:100%;margin-top:12px"><path d="M0 55 C40 50 60 30 95 36 S150 58 185 40 S240 12 300 8" fill="none" stroke="#BFEBD8" stroke-width="2.4" stroke-linecap="round"/><circle cx="298" cy="8" r="4" fill="#fff"/></svg>';
+  const chart = '<svg viewBox="0 0 300 70" style="display:block;width:100%;margin-top:12px"><path d="M0 55 C40 50 60 30 95 36 S150 58 185 40 S240 12 300 8" fill="none" stroke="#40531C" stroke-width="2.4" stroke-linecap="round"/><circle cx="298" cy="8" r="4" fill="#172300"/></svg>';
   const row = (title, sub, right) => `<div class="row static"><div class="main"><div class="title">${title}</div><div class="sub">${sub}</div></div>${right}</div>`;
   const ico = `<span class="ob-ico">${STAR}</span>`;
   const tool = (t, s) => `<div class="row static">${ico}<div class="main"><div class="title">${t}</div><div class="sub">${s}</div></div></div>`;
