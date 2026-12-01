@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-MxGmvMaChXvQ1+X7dtjaOjT8wba+GJDg7nSccgteFDQ=' 'sha256-HFqhbR03ia0uWVD0NlNYt0TgMZYk93zgsdbyC+KmdFc=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-rCPXCRJpZgpK+hFS+CaFKshs83LNqpHhfEsBxzDjcFI=' 'sha256-yHO6916cbXQScBoEcOBLZt0LPc1o5YNSGv+cz85p0I8=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -763,7 +763,61 @@ const NAMA = (() => {
       pending.set(key,job); return job;
     };
   }
-  return Object.freeze({positive,rows,quote,totals,delta,json,singleFlight});
+  const fee = p => Number.isFinite(p.f) && p.f >= 0 ? p.f : 0;
+  const basis = p => p.q*p.b+fee(p);
+  function dateOK(d) {
+    if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    const ms=Date.parse(d+'T00:00:00Z');
+    return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===d;
+  }
+  function decimal(v, optional=false) {
+    const t=String(v).trim().replace(/\s/g,'').replace(',','.');
+    if(optional&&!t) return 0;
+    if(!/^(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)) return NaN;
+    const n=Number(t); return Number.isFinite(n)&&n<=1e15?n:NaN;
+  }
+  function splitSale(p,q,price,commission,date,today,id) {
+    const eps=Math.abs(p.q)*Number.EPSILON*8;
+    if(!Number.isFinite(p.q)||p.q<=0||!Number.isFinite(q)||q<=0||q>p.q+eps||!Number.isFinite(price)||price<0||!Number.isFinite(commission)||commission<0||!dateOK(date)||date>today||(dateOK(p.d)&&date<p.d)) throw new Error('Проверьте количество, цену, комиссию и дату продажи.');
+    if(Math.abs(p.q-q)<=eps)q=p.q;
+    if(!Number.isFinite(q*price)||!Number.isFinite(basis(p))) throw new Error('Сумма сделки слишком велика.');
+    const allocated=fee(p)*(q/p.q);
+    const left=p.q-q;
+    const remaining=left>0?{...p,q:left,f:Math.max(0,fee(p)-allocated)}:null;
+    const sold={...p,i:id,q,f:allocated,sd:date,sp:price,sf:commission};
+    return {remaining,sold};
+  }
+  const realized = p => p.q*p.sp-p.sf-basis(p);
+  // Atomic per-section serialization: archived records have q=0 on disk, never appear in active positions.
+  function encodeSection(active,closed) {
+    return JSON.stringify([...active,...closed.map(p=>({...p,q:0,sq:p.q,_sold:1}))]);
+  }
+  function decodeSection(raw) {
+    const arr=raw===null||raw===''?[]:JSON.parse(raw);
+    if(!Array.isArray(arr)) throw new Error('Invalid portfolio');
+    const active=[],closed=[];
+    for(const p of arr) {
+      if(!p||typeof p!=='object'||Array.isArray(p)) throw new Error('Invalid record');
+      if(p._sold===1) {
+        if(p.q!==0||!Number.isFinite(p.sq)||p.sq<=0||!dateOK(p.sd)||!Number.isFinite(p.sp)||p.sp<0||!Number.isFinite(p.sf)||p.sf<0) throw new Error('Invalid sale');
+        const {sq,_sold,...rest}=p; closed.push({...rest,q:sq});
+      } else active.push(p);
+    }
+    return {active,closed};
+  }
+  // Date-only accounting: sale date is the first day the sold units are no longer held.
+  function held(p,day,today) {
+    if(p.sd&&p.sd<=day) return false;
+    if(!dateOK(p.d)) return day===today?true:null;
+    return p.d<=day;
+  }
+  function historical(raw,ms,maxAge=5*86400000) {
+    if(!raw||raw.err||!Array.isArray(raw.t)||!raw.t.length||ms<raw.t[0]) return null;
+    let lo=0,hi=raw.t.length-1;
+    while(lo<hi){const mid=(lo+hi+1)>>1;if(raw.t[mid]<=ms)lo=mid;else hi=mid-1;}
+    const v=raw.v[lo]; return ms-raw.t[lo]<=maxAge&&Number.isFinite(v)&&v>0?v:null;
+  }
+  return Object.freeze({positive,rows,quote,totals,delta,json,singleFlight,fee,basis,dateOK,decimal,splitSale,realized,encodeSection,decodeSection,held,historical});
 })();
 </script>
 <script>
@@ -772,7 +826,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.3.2';
+const APP_VERSION = '2.4';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -941,6 +995,9 @@ const SECTIONS = ['sukuk', 'stocks', 'crypto'];
 const app = document.getElementById('app');
 const $ = s => document.querySelector(s);
 
+let closed = {sukuk:[],stocks:[],crypto:[]};
+const storageUnsafe=new Set();
+let tradeBusy=false;
 let pf = { sukuk: [], stocks: [], crypto: [], cash: [] };   // cash: { i, n, k: 'cash'|'acc', cur: 'USD', amt }
 let stack = [{ name: 'home' }];
 const zk = { basis: 'gold', gram: '', cash: '', inv: '', metal: '', recv: '', debt: '' };
@@ -949,15 +1006,15 @@ const zk = { basis: 'gold', gram: '', cash: '', inv: '', metal: '', recv: '', de
 const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const nfq = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 8 });   // количество: 0,031 BTC не округляем до 0,03
 const round2 = v => Math.round(v * 100) / 100;
-const rub = v => nf.format(round2(v)) + ' ₽';
+const rub = v => Number.isFinite(v)?nf.format(round2(v))+' ₽':'—';
 const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '');
-const signedRub = v => sign(v) + nf.format(Math.abs(round2(v))) + ' ₽';
+const signedRub = v => Number.isFinite(v)?sign(v)+nf.format(Math.abs(round2(v)))+' ₽':'—';
 const SYM = { rub: '₽', usd: '$' };
 // Дешёвые монеты (GALA, S и т. п.) показываем с тремя значащими цифрами, иначе 0,0198 превращается в 0,02
 const nfSmall = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 3 });
 const fmtAmt = v => (v !== 0 && Math.abs(v) < 1 ? nfSmall.format(v) : nf.format(round2(v)));
-const money = (v, c = 'rub') => fmtAmt(v) + ' ' + SYM[c];
-const signedMoney = (v, c = 'rub') => sign(v) + nf.format(Math.abs(round2(v))) + ' ' + SYM[c];
+const money = (v,c='rub') => Number.isFinite(v)?fmtAmt(v)+' '+SYM[c]:'—';
+const signedMoney = (v,c='rub') => Number.isFinite(v)?sign(v)+nf.format(Math.abs(round2(v)))+' '+SYM[c]:'—';
 // «Скрыть суммы»: числа в деньгах заменяются точками, проценты остаются
 let hideSums = false;
 let lessonsDone = [];      // id прочитанных уроков: на главной предлагаем следующий
@@ -970,7 +1027,7 @@ const hid = s => hideSums ? String(s).replace(/[−+]?\d(?:[\d\s\u00a0\u202f.,]*
 // Валюта отображения: в разделе «Криптовалюта» её выбирает пользователь, в остальных — рубль.
 let cryptoCur = 'rub';
 const dispCur = sec => (sec === 'crypto' ? cryptoCur : 'rub');
-const pctOf = (v, base) => base ? sign(v) + nf.format(Math.abs(round2(v / base * 100))) + '%' : '';
+const pctOf = (v, base) => Number.isFinite(v)&&Number.isFinite(base)&&base ? sign(v) + nf.format(Math.abs(round2(v / base * 100))) + '%' : '';
 const tone = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
 const num = s => { const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -994,10 +1051,19 @@ function storeSet(key, val) {
     }
   });
 }
+function readPortfolio(key) {
+  return new Promise((resolve,reject)=>{
+    if(useCloud) tg.CloudStorage.getItem(key,(err,val)=>err?reject(new Error('CloudStorage read failed')):resolve(val||null));
+    else {try {resolve(localStorage.getItem(key));}catch(e){reject(e);}}
+  });
+}
 async function loadAll() {
   for (const s of SECTIONS.concat('cash')) {
-    const raw = await storeGet('pf_' + s);
-    try { const arr = JSON.parse(raw); pf[s] = Array.isArray(arr) ? arr : []; } catch (e) { pf[s] = []; }
+    try {
+      const raw=await readPortfolio('pf_'+s);
+      if(s==='cash') {const arr=raw?JSON.parse(raw):[]; if(!Array.isArray(arr)) throw new Error('Invalid cash'); pf[s]=arr;}
+      else {const x=NAMA.decodeSection(raw);pf[s]=x.active;closed[s]=x.closed;}
+    } catch(e) {storageUnsafe.add(s);}
   }
   const c = await storeGet('cur_crypto');
   if (c === 'rub' || c === 'usd') cryptoCur = c;
@@ -1021,9 +1087,11 @@ async function loadAll() {
   }
 }
 async function persist(sec) {
-  const data = JSON.stringify(pf[sec]);
-  if (data.length > 4000) { alertMsg('В разделе слишком много позиций. Удалите лишние.'); return false; }
-  const ok = await storeSet('pf_' + sec, data);
+  if(storageUnsafe.has(sec)) {alertMsg('Не удалось прочитать сохранённые данные. Перезапустите приложение перед изменениями.');return false;}
+  const data = sec==='cash'?JSON.stringify(pf[sec]):NAMA.encodeSection(pf[sec],closed[sec]);
+  if (data.length > 4000 || Array.from(data).length>4000) { alertMsg('Хранилище раздела заполнено. Изменения не сохранены. Не удаляйте историю ради освобождения места.'); return false; }
+  let ok=false;
+  try {ok=await storeSet('pf_'+sec,data);} catch(e) {}
   if (!ok) alertMsg('Не удалось сохранить. Проверьте интернет и попробуйте ещё раз.');
   else if (reportCfg.enabled) syncReport();
   return ok;
@@ -1209,7 +1277,7 @@ function fxRate(code) {
 }
 const cashSym = code => (CASH_CUR[code] || CASH_CUR.RUB).sym;
 const cashAmt = (v, code) => fmtAmt(v) + ' ' + cashSym(code);
-const cashValue = p => { const r = fxRate(p.cur); return r ? p.amt * r : 0; };
+const cashValue = p => {const r=fxRate(p.cur);return r?p.amt*r:NaN;};
 const cashTotal = () => pf.cash.reduce((s, p) => s + cashValue(p), 0);
 // На сколько рублей изменились деньги за день из-за курса
 function cashDayChange() {
@@ -1247,6 +1315,7 @@ function priceAlert() {
   return `<div class="market-status ${priceErr.moex||priceErr.cg||priceErr.fx?'problem':''}" role="status">${esc(priceStatus())}</div>`;
 }
 function priceStatus() {
+  if(storageUnsafe.size) return 'Часть портфеля не загрузилась. Перезапустите приложение. Изменения в этих разделах заблокированы.';
   if(!pricesAt) return 'Загружаем котировки Мосбиржи и криптовалют…';
   let s;
   if(priceErr.moex) s='Мосбиржа: получено '+moexFresh.size+' из '+moexIds.size+' котировок. Недоступные цены: сохранённые или введённые вручную.';
@@ -1255,7 +1324,7 @@ function priceStatus() {
   if(priceErr.cg) s+=' CoinGecko: получено '+cryptoFresh.size+' из '+cryptoIds.size+' котировок. Остальные — сохранённые или введённые вручную.';
   else s+=' CoinGecko · '+cryptoRoute+'.';
   if(priceErr.fx) s+=' Курсы валют неполные или недоступны.';
-  if(pf.cash.some(p=>!fxRate(p.cur))) s+=' Итог не включает валюты без курса.';
+  if(pf.cash.some(p=>!fxRate(p.cur))||SECTIONS.some(sec=>pf[sec].some(p=>!Number.isFinite(priceOf(p))||!Number.isFinite(costOf(p))))) s+=' Часть сумм недоступна без курса валюты; вместо неверного итога показан прочерк.';
   return s;
 }
 
@@ -1275,12 +1344,14 @@ function priceLine(id, c = 'rub') {
 }
 // Перевод суммы между рублём и долларом по текущему курсу.
 function conv(v, from, to) {
-  if (from === to || !usdRub) return v;
-  return from === 'usd' ? v * usdRub : v / usdRub;
+  if(from===to)return v;
+  const rate=usdRub>0?usdRub:fxRate('USD');
+  if(!(rate>0))return NaN;
+  return from==='usd'?v*rate:v/rate;
 }
 const posCur = p => p.c || 'rub';
 const priceOf = (p, c = 'rub') => livePrice(p.a, c) || conv(p.p, posCur(p), c);
-const costOf = (p, c = 'rub') => conv(p.b, posCur(p), c);
+const costOf = (p, c = 'rub') => conv(p.b + (p.q>0?NAMA.fee(p)/p.q:0), posCur(p), c);
 
 // ---------- расчёты ----------
 function secTotals(sec, c = 'rub') {
@@ -1404,6 +1475,7 @@ function dayChange() {
   if (cd) { d += cd; have = true; }
   if (!have) return null;
   const base = allTotals().value - d;
+  if(!Number.isFinite(base))return null;
   return { d, pct: base > 0 ? d / base * 100 : 0 };
 }
 function dayPill() {
@@ -1530,11 +1602,11 @@ const CASH_COLORS = ['#E2C06A', 'rgba(255,255,255,.88)', 'rgba(255,255,255,.55)'
 
 function cashHomeRow(t) {
   const n = pf.cash.length;
-  const share = t.value ? Math.round(t.cash / t.value * 100) : 0;
+  const share=Number.isFinite(t.value)&&t.value>0?Math.round(t.cash/t.value*100):null;
   const d = cashDayChange();
   return `<button class="row" data-go="cash">
     <span class="sec-ic ic-cash" aria-hidden="true">${SEC_ICONS.cash}</span>
-    <div class="main"><div class="title">Деньги</div><div class="sub">${n ? share + '% портфеля' : 'Наличные и счета'}</div></div>
+    <div class="main"><div class="title">Деньги</div><div class="sub">${n ? (share===null?'Доля недоступна':share+'% портфеля') : 'Наличные и счета'}</div></div>
     <div class="right"><div>${hid(rub(t.cash))}</div><div class="sub ${tone(d)}">${n && d ? hid(signedRub(d)) + ' за день' : ''}</div></div>
   </button>`;
 }
@@ -1579,7 +1651,7 @@ const MONTH_IN = ['январе', 'феврале', 'марте', 'апреле'
 const MONTH_TO = ['январю', 'февралю', 'марту', 'апрелю', 'маю', 'июню', 'июлю', 'августу', 'сентябрю', 'октябрю', 'ноябрю', 'декабрю'];
 const addMonths = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d; };
 const monthKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-const piStart = () => (pi.start != null ? pi.start : String(Math.round(allTotals().value)));
+const piStart = () => pi.start!=null?pi.start:(Number.isFinite(allTotals().value)?String(Math.round(allTotals().value)):'');
 function fmtSpan(n) {
   const y = Math.floor(n / 12), m = n % 12, parts = [];
   if (y) parts.push(y + ' ' + plural(y, 'год', 'года', 'лет'));
@@ -1621,6 +1693,7 @@ function portfolioYield() {
   }
   for (const p of pf.crypto) other += p.q * priceOf(p);
   other += cashTotal();
+  if(!Number.isFinite(payV)||!Number.isFinite(other))return {loading,none:true,missing:true};
   if (!payV) return { loading, none: true };
   return { now: payI / (payV + other), best: payI / payV, other, loading };
 }
@@ -1629,6 +1702,7 @@ function piCalc(yOverride) {
   const val = (s, d) => { const n = num(s); return isNaN(n) ? d : n; };
   const goal = Math.max(0, val(pi.goal, 0));
   const py = portfolioYield();
+  if((pi.start==null&&!Number.isFinite(allTotals().value))||(pi.yld==null&&py.missing&&yOverride==null))return {ok:false,missing:true,yld:0};
   const autoY = py.none ? PI_DEF.yld / 100 : py.now;
   const yld = yOverride != null ? yOverride : pi.yld == null ? autoY : val(pi.yld, PI_DEF.yld) / 100;
   const grow = val(pi.grow, 12.5) / 100, infl = val(pi.infl, 8) / 100;
@@ -1671,7 +1745,7 @@ function piIncomeNow() {
 
 function piHero() {
   const r = piCalc();
-  if (!r.ok) return `<div class="hero-top"><span>Пассивный доход</span></div><div class="hero-empty">Укажите, сколько хотите получать в месяц, и доходность выше нуля.</div>`;
+  if (!r.ok) return `<div class="hero-top"><span>Пассивный доход</span></div><div class="hero-empty">${r.missing?'Нет курса для полной оценки. Укажите капитал и доходность вручную или дождитесь курса.':'Укажите, сколько хотите получать в месяц, и доходность выше нуля.'}</div>`;
   const when = r.months != null ? addMonths(r.months) : null;
   let big, sub;
   if (pi.mode === 'when') {
@@ -1852,6 +1926,7 @@ function retryReportOff() {
 function syncReport(now) {
   clearTimeout(repTimer);
   if(!reportCfg.enabled) return;
+  if(storageUnsafe.size){reportStatus('Портфель не полностью загружен. Снимок не обновлён.');return;}
   const epoch=reportEpoch;
   repTimer=setTimeout(()=>queueReport(async()=>{
     if(!reportCfg.enabled || epoch!==reportEpoch) return;
@@ -1880,6 +1955,7 @@ async function setReport(change) {
   render(false);
 }
 async function testReport() {
+  if(storageUnsafe.size)return warn('Портфель не полностью загружен. Перезапустите приложение.');
   const btn=$('[data-act="rep-test"]');
   if(btn){btn.disabled=true;btn.textContent='Отправляем…';}
   const epoch=reportEpoch;
@@ -1897,7 +1973,55 @@ async function testReport() {
 }
 
 // ---------- экраны ----------
+function tradeRows(sec) {return [...pf[sec],...closed[sec]];}
+function hasTrades(sec) {return tradeRows(sec).length>0;}
+function tradeId() {return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
+function historyRow(sec,p,sale) {
+  const c=posCur(p), date=sale?p.sd:p.d;
+  const amount=sale?p.q*p.sp-p.sf:NAMA.basis(p);
+  return `<div class="row static">${mono(p.n,p.a)}<div class="main"><div class="title">${esc(p.n)}</div><div class="sub">${sale?'Продажа':'Покупка'} · ${date?esc(fmtDay(date)):'Дата не указана'} · ${hid(nfq.format(p.q)+' шт.')}</div><div class="sub">Цена ${hid(money(sale?p.sp:p.b,c))} · комиссия ${hid(money(sale?p.sf:NAMA.fee(p),c))}</div>${sale?`<button class="h2link" data-act="restore-sale" data-sec="${sec}" data-pid="${esc(p.i)}">Отменить запись</button>`:''}</div><div class="right"><div>${hid(money(amount,c))}</div>${sale?`<div class="sub ${tone(NAMA.realized(p))}">${hid(signedMoney(NAMA.realized(p),c))}</div>`:''}</div></div>`;
+}
+function tradeSummary(sec) {
+  const secs=sec?[sec]:SECTIONS;
+  const active=secs.flatMap(s=>pf[s]), sold=secs.flatMap(s=>closed[s]);
+  return ['rub','usd'].map(c=>{
+    const a=active.filter(p=>posCur(p)===c), b=sold.filter(p=>posCur(p)===c);
+    if(!a.length&&!b.length)return '';
+    const cost=a.reduce((n,p)=>n+NAMA.basis(p),0), soldCost=b.reduce((n,p)=>n+NAMA.basis(p),0);
+    const live=a.every(p=>p.a&&livePrice(p.a,c)!=null&&(moexFresh.has(p.a)||cryptoFresh.has(p.a)));
+    const known=a.every(p=>livePrice(p.a,c)!=null || (Number.isFinite(p.p)&&p.p>=0));
+    const u=known?a.reduce((n,p)=>n+p.q*(livePrice(p.a,c)??p.p)-NAMA.basis(p),0):null;
+    const r=b.reduce((n,p)=>n+NAMA.realized(p),0);
+    const f=[...a,...b].reduce((n,p)=>n+NAMA.fee(p),0)+b.reduce((n,p)=>n+p.sf,0);
+    const p=(n)=>n===null?'—':hid(signedMoney(n,c));
+    const row=(k,v)=>`<div class="detail-row"><span>${k}</span><span>${v}</span></div>`;
+    return `<h2>${c==='rub'?'В рублях':'В долларах'}</h2><div class="group">${row('Реализованный результат',p(r))}${row('По открытым позициям',p(u))}${row('Результат сделок',p(u===null?null:r+u))}${row('Комиссии',hid(money(f,c)))}${row('Затраты на покупки',hid(money(cost+soldCost,c)))}${row('Результат / затраты',u===null||!(cost+soldCost)?'—':pctOf(r+u,cost+soldCost))}</div>${!live&&a.length?'<p class="note">Часть текущих цен сохранённая или введённая вручную.</p>':''}`;
+  }).join('');
+}
+function avgRows(sec) {
+  const map=new Map();
+  for(const s of sec?[sec]:SECTIONS)for(const p of pf[s]) {
+    const key=JSON.stringify([s,p.a||p.n,posCur(p)]);
+    const r=map.get(key)||{n:p.n,a:p.a,c:posCur(p),q:0,cost:0};r.q+=p.q;r.cost+=NAMA.basis(p);map.set(key,r);
+  }
+  return [...map.values()].filter(r=>r.q>0).map(r=>`<div class="row static">${mono(r.n,r.a)}<div class="main"><div class="title">${esc(r.n)}</div><div class="sub">${hid(nfq.format(r.q)+' шт.')} · с комиссиями</div></div><div class="right">${hid(money(r.cost/r.q,r.c))}</div></div>`).join('');
+}
 const SCREENS = {
+  trades(c) {
+    const sec=SECTIONS.includes(c.sec)?c.sec:null;
+    const secs=sec?[sec]:SECTIONS;
+    const entries=[];
+    for(const s of secs){for(const p of tradeRows(s))entries.push({s,p,sale:false,date:p.d||''});for(const p of closed[s])entries.push({s,p,sale:true,date:p.sd});}
+    entries.sort((a,b)=>b.date.localeCompare(a.date)||Number(b.sale)-Number(a.sale));
+    const avg=avgRows(sec);
+    return `${backLink()}<div class="brandbar"><h1>История сделок</h1>${eyeBtn()}</div><p class="note">${sec?SECTION_INFO[sec].title:'Все инвестиции'}. Старые покупки сохранены; неизвестные даты и комиссии можно уточнить в открытых позициях. Результат без налогов и выплат, не годовая доходность. Валюты не смешиваются.</p>${tradeSummary(sec)}${avg?`<h2>Средняя цена покупки</h2><div class="group">${avg}</div>`:''}<h2>Операции</h2><div class="group">${entries.map(e=>historyRow(e.s,e.p,e.sale)).join('')||'<div class="empty">Пока нет сделок</div>'}</div><p class="note">Проданные части покупки показываются отдельно. Отмена записи о продаже возвращает её количество в портфель. Деньги учитываются отдельно.</p>`;
+  },
+  sell(c) {
+    const p=SECTIONS.includes(c.sec)?pf[c.sec].find(x=>x.i===c.pid):null;
+    if(!p)return backLink()+'<p>Позиция не найдена.</p>';
+    const cu=posCur(p);
+    return `${backLink()}<h1>Продать актив</h1><p>${esc(p.n)}</p><p class="hint">Доступно: ${nfq.format(p.q)} шт. · выбранная покупка</p><div class="form-card"><label class="fr"><span>Количество</span><input id="sale-q" type="text" inputmode="decimal" value="${esc(p.q)}"></label><label class="fr"><span>Дата продажи</span><input id="sale-d" type="date" value="${isoDay(new Date())}" min="${NAMA.dateOK(p.d)?esc(p.d):''}" max="${isoDay(new Date())}"></label><label class="fr"><span>Цена за шт., ${SYM[cu]}</span><input id="sale-p" type="text" inputmode="decimal" placeholder="Фактическая цена" value=""></label><label class="fr"><span>Комиссия, ${SYM[cu]}</span><input id="sale-f" type="text" inputmode="decimal" placeholder="0"></label></div><div class="ed-sum num" id="sale-sum"></div><p class="note">Укажите фактическую цену сделки. Это запись в учёте, а не биржевая заявка. Выручка не добавляется автоматически в раздел «Деньги».</p><button class="btn" data-act="sale-save">Записать продажу</button>`;
+  },
   report() {
     const c = reportCfg, on = c.enabled;
     const sw = (act, val, v = '') => `<button class="sw${val ? ' on' : ''}" data-act="${act}"${v ? ` data-v="${v}"` : ''} role="switch" aria-checked="${val}"></button>`;
@@ -2048,12 +2172,13 @@ const SCREENS = {
   home() {
     const t = allTotals();
     const hasAny = SECTIONS.some(sec => pf[sec].length);
+    const hasHistoryTrades=SECTIONS.some(hasTrades);
     const rows = SECTIONS.map(sec => {
       const st = secTotals(sec);
-      const share = t.value ? Math.round(st.value / t.value * 100) : 0;
+      const share=Number.isFinite(t.value)&&t.value>0?Math.round(st.value/t.value*100):null;
       return `<button class="row" data-tab="${sec}">
         <span class="sec-ic ic-${sec}" aria-hidden="true">${SEC_ICONS[sec]}</span>
-        <div class="main"><div class="title">${SECTION_INFO[sec].title}</div><div class="sub">${pf[sec].length ? share + '% портфеля' : 'Нет позиций'}</div></div>
+        <div class="main"><div class="title">${SECTION_INFO[sec].title}</div><div class="sub">${pf[sec].length ? (share===null?'Доля недоступна':share+'% портфеля') : 'Нет позиций'}</div></div>
         ${pf[sec].length ? `<span class="spark" data-chart="spark" data-sec="${sec}" aria-hidden="true"></span>` : ''}
         <div class="right"><div>${hid(rub(Math.round(st.value)))}</div><div class="sub ${tone(st.pl)}">${pf[sec].length ? hid(signedRub(Math.round(st.pl))) : ''}</div></div>
       </button>`;
@@ -2064,13 +2189,14 @@ const SCREENS = {
       ${hero(`
         <div class="hero-top"><span>Стоимость портфеля</span><span class="gold">${assetCountLabel() || 'NAMA INVEST'}</span></div>
         <div class="big num" id="total">${homeAmount(t.value)}</div>
-        <div class="sub-line num">${t.cash ? 'Из них деньги: ' + hid(rub(t.cash)) : hasAny ? 'Все ваши инвестиции' : 'Добавьте свой первый актив'}</div>
+        <div class="sub-line num">${!Number.isFinite(t.value)?'Ожидаем курс валюты для расчёта':t.cash ? 'Из них деньги: ' + hid(rub(t.cash)) : hasAny ? 'Все ваши инвестиции' : 'Добавьте свой первый актив'}</div>
         <div class="hero-stats">
-          <div><div class="k">Прибыль</div><div class="v num ${tone(t.pl)}">${hasAny ? hid(signedRub(Math.round(t.pl))) : '—'}</div><div class="stat-pct">${hasAny && t.cost ? pctOf(t.pl,t.cost) : 'По позициям'}</div></div>
+          <div><div class="k">Прибыль по открытым</div><div class="v num ${tone(t.pl)}">${hasAny ? hid(signedRub(Math.round(t.pl))) : '—'}</div><div class="stat-pct">${hasAny && Number.isFinite(t.cost) && Number.isFinite(t.pl) && t.cost ? pctOf(t.pl,t.cost) : 'По позициям'}</div></div>
           <div><div class="k">Сегодня</div><div class="v num ${dayChange() ? tone(dayChange().d) : ''}">${dayChange() ? hid(signedRub(Math.round(dayChange().d))) : '—'}</div><div class="stat-pct">${dayChange() ? (sign(dayChange().pct)+nf.format(Math.abs(round2(dayChange().pct)))+'%') : 'Нет данных'}</div></div>
         </div>
       `, 'home-hero')}
-      ${hasAny ? `<div class="group portfolio-chart"><div class="chart" data-chart="portfolio" data-h="96"></div>${periodSeg()}</div>` : ''}
+      ${hasHistoryTrades ? `<div class="group portfolio-chart"><div class="note" style="padding:8px 12px 0">История инвестиций без денег · изменение стоимости, не доходность</div><div class="chart" data-chart="portfolio" data-h="96"></div>${periodSeg()}</div>` : ''}
+      ${hasHistoryTrades?`<button class="btn ghost" data-go="trades">История сделок и прибыль</button>`:''}
       ${priceAlert()}
       <h2>Разделы</h2>
       <div class="group">${rows}</div>
@@ -2106,13 +2232,14 @@ const SCREENS = {
         <div class="hero-top"><span>Стоимость раздела</span>${sec === 'crypto' ? curSwitch() : ''}</div>
         <div class="big mid num" id="sec-total">${hid(money0(st.value, cu))}</div>
         <div class="sub-line num">${pf[sec].length
-          ? `<span class="${tone(st.pl)}">${hid(signedMoney0(st.pl, cu))}</span> за всё время`
+          ? `<span class="${tone(st.pl)}">${hid(signedMoney0(st.pl, cu))}</span> по открытым позициям`
           : 'Пока нет позиций'}${sec === 'crypto' && usdRub ? `<br>Курс: 1 $ = ${rub(usdRub)}` : ''}</div>
-        ${pf[sec].length ? `<div class="chart" data-chart="section" data-sec="${sec}" data-h="90"></div>${periodSeg()}` : ''}
+        ${hasTrades(sec) ? `<div class="chart" data-chart="section" data-sec="${sec}" data-h="90"></div>${periodSeg()}` : ''}
       `)}
       <h2>Мои позиции</h2>
       <div class="group">${mine}</div>
       <button class="btn" data-go="edit" data-sec="${sec}">Добавить актив</button>
+      <button class="btn ghost" data-go="trades" data-sec="${sec}">История сделок</button>
       <h2>Халяльные активы</h2>
       <div class="group">${catalog}</div>
       ${priceAlert()}
@@ -2165,17 +2292,18 @@ const SCREENS = {
         <label class="fr"><span>Количество</span><input id="f-q" type="text" inputmode="decimal" value="${p ? p.q : ''}" placeholder="0"></label>
         <label class="fr"><span>Дата покупки</span><input id="f-d" type="date" value="${p && p.d ? p.d : ''}" max="${isoDay(new Date())}"></label>
         <label class="fr"><span>Цена покупки, ${sym}</span><input id="f-b" type="text" inputmode="decimal" value="${p ? p.b : ''}" placeholder="за ${unit}"></label>
+        <label class="fr"><span>Комиссия покупки, ${sym}</span><input id="f-fee" type="text" inputmode="decimal" value="${p&&NAMA.fee(p)?esc(NAMA.fee(p)):''}" placeholder="0"></label>
         <label class="fr" id="f-p-wrap"><span>Цена сейчас, ${sym}</span><input id="f-p" type="text" inputmode="decimal" value="${p ? p.p : ''}" placeholder="как при покупке"></label>
       </div>
       <div class="form-hints">
-        Дата нужна, чтобы верно посчитать дивиденды. Если её не указать, считаем, что бумага у вас давно.
+        Дата нужна для истории портфеля и расчёта дивидендов. Без неё история до сегодняшнего дня неизвестна. Комиссия указывается за всю покупку.
         ${sec === 'sukuk' ? '<br>Брокер показывает цену сукука в процентах от номинала 1 000 ₽: 100,67% — это 1 006,70 ₽.' : ''}
         <span id="f-p-hint"><br>Для этого актива цену сейчас вводите сами.</span>
       </div>
       <div id="f-live" style="display:none"></div>
       <div class="ed-sum num" id="f-sum"></div>
       <div class="ed-actions"><button class="btn" data-act="save">Сохранить</button></div>
-      ${p ? '<button class="btn danger" data-act="delete">Удалить позицию</button>' : ''}`;
+      ${p ? `<button class="btn ghost" data-go="sell" data-sec="${sec}" data-pid="${esc(p.i)}">Продать актив</button><button class="btn danger" data-act="delete">Удалить ошибочную позицию</button>` : ''}`;
   },
 
   other() {
@@ -2194,6 +2322,7 @@ const SCREENS = {
       <h2>Инструменты</h2>
       <div class="group">
         ${ACCESS_URL ? `<button class="row" data-go="report"><div class="main"><div class="title">Отчёт в Telegram</div>${reportCfg.enabled ? '<div class="sub">Включён · ' + REP_FREQ[reportCfg.freq].toLowerCase() + ' в ' + hh(reportCfg.hour) + '</div>' : ''}</div><span class="chev">›</span></button>` : ''}
+        <button class="row" data-go="trades"><div class="main"><div class="title">История сделок</div></div><span class="chev">›</span></button>
         <button class="row" data-go="passive"><div class="main"><div class="title">Пассивный доход</div></div><span class="chev">›</span></button>
         <button class="row" data-go="income"><div class="main"><div class="title">Выплаты</div></div><span class="chev">›</span></button>
         <button class="row" data-go="zakat"><div class="main"><div class="title">Калькулятор закята</div></div><span class="chev">›</span></button>
@@ -2397,32 +2526,37 @@ async function savePosition() {
   const aid = $('#f-asset').value;
   const asset = findAsset(sec, aid);
   const name = asset ? asset.name : $('#f-name').value.trim();
-  const q = num($('#f-q').value), b = num($('#f-b').value);
-  let price = num($('#f-p').value);
+  const q = NAMA.decimal($('#f-q').value), b = NAMA.decimal($('#f-b').value);
+  const fee=NAMA.decimal($('#f-fee').value,true);
+  let price = NAMA.decimal($('#f-p').value);
   if (!name) return warn('Укажите название актива.');
   if (!(q > 0)) return warn('Укажите количество больше нуля.');
-  if (isNaN(b) || b < 0) return warn('Укажите цену покупки.');
+  if (!Number.isFinite(b) || b < 0) return warn('Укажите цену покупки.');
+  if(!Number.isFinite(fee)||fee<0||!Number.isFinite(q*b+fee))return warn('Проверьте комиссию покупки.');
   if (isNaN(price) || price < 0) price = b;
   const fc = editCur(c);
   const live = asset ? livePrice(asset.id, fc) : null;
   if (live) price = live;
 
   const dEl = $('#f-d');
-  const data = { a: asset ? asset.id : '', n: name, q, b, p: price, c: fc, d: dEl && /^\d{4}-\d{2}-\d{2}$/.test(dEl.value) ? dEl.value : '' };
+  const d=dEl?dEl.value:'';
+  if(d&&(!NAMA.dateOK(d)||d>isoDay(new Date())))return warn('Проверьте дату покупки.');
+  const data = { a: asset ? asset.id : '', n: name, q, b, p: price, c: fc, d, ...(fee?{f:fee}:{}) };
   const before = JSON.stringify(pf[sec]);
   const fromTotal = secTotals(sec, dispCur(sec)).value;
   let markId;
   if (c.pid) {
     const p = pf[sec].find(x => x.i === c.pid);
-    if (p) Object.assign(p, data);
+    if (!p) return warn('Позиция не найдена.');
+    pf[sec]=pf[sec].map(x=>x.i===c.pid?Object.assign({},data,{i:x.i}):x);
     markId = c.pid;
   } else {
-    markId = Date.now().toString(36);
+    markId = tradeId();
     pf[sec].push(Object.assign({ i: markId }, data));
   }
   if (await persist(sec)) {
     const qTotal = pf[sec].filter(x => x.a && x.a === data.a).reduce((sum, x) => sum + x.q, 0);
-    const parts = ['Сумма покупки: ' + money(q * b, fc)];
+    const parts = ['Сумма покупки с комиссией: ' + money(q * b + fee, fc)];
     if (data.a && qTotal > q) parts.push('Всего в портфеле: ' + fmtAmt(qTotal) + ' ' + unitWord(sec, qTotal, asset));
     await showAddedPopup({
       title: c.pid ? 'Позиция обновлена' : 'Добавлено в портфель',
@@ -2558,8 +2692,9 @@ function deleteCash() {
 
 function deletePosition() {
   const c = cur(), sec = c.sec;
-  confirmMsg('Удалить позицию?', async ok => {
-    if (!ok) return;
+  confirmMsg('Удалить ошибочную покупку? Это не продажа: запись исчезнет из истории.', async ok => {
+    if (!ok || tradeBusy) return;
+    return onceTrade(async()=>{
     const before = pf[sec];
     const fromTotal = secTotals(sec, dispCur(sec)).value;
     const index = pf[sec].findIndex(x => x.i === c.pid);
@@ -2571,13 +2706,53 @@ function deletePosition() {
       countFrom = { sec, from: fromTotal };
       tab(sec, 'pop');
     } else pf[sec] = before;
+    });
   });
 }
 
+function saleInput() {
+  const c=cur(), p=pf[c.sec]?.find(x=>x.i===c.pid);
+  if(!p)throw new Error('Позиция не найдена.');
+  return NAMA.splitSale(p,NAMA.decimal($('#sale-q').value),NAMA.decimal($('#sale-p').value),NAMA.decimal($('#sale-f').value,true),$('#sale-d').value,isoDay(new Date()),tradeId());
+}
+function salePreview() {
+  const el=$('#sale-sum'); if(!el)return;
+  try {const {sold}=saleInput(),cu=posCur(sold),r=NAMA.realized(sold);el.innerHTML=`<span>Выручка после комиссии</span><b>${hid(money(sold.q*sold.sp-sold.sf,cu))}</b><span class="${tone(r)}">Результат: ${hid(signedMoney(r,cu))}</span>`;} catch(e){el.textContent='';}
+}
+async function saveSale() {
+  const c=cur(),sec=c.sec;let x;
+  try{x=saleInput();}catch(e){return warn(e.message);}
+  const before=pf[sec], old=closed[sec];
+  pf[sec]=before.flatMap(p=>p.i!==c.pid?[p]:x.remaining?[x.remaining]:[]);
+  closed[sec]=[...old,x.sold];
+  if(!await persist(sec)){pf[sec]=before;closed[sec]=old;return;}
+  haptic('success');tab(sec,'pop');
+}
+function restoreSale(el) {
+  const sec=el.dataset.sec,id=el.dataset.pid;
+  if(!SECTIONS.includes(sec))return;
+  confirmMsg('Отменить запись о продаже и вернуть количество в портфель?',async ok=>{
+    if(!ok||tradeBusy)return;tradeBusy=true;
+    try {
+      const p=closed[sec].find(x=>x.i===id);if(!p)return;
+      const before=pf[sec],old=closed[sec];
+      const {sd,sp,sf,...lot}=p;
+      pf[sec]=[...before,{...lot,i:tradeId()}];closed[sec]=old.filter(x=>x.i!==id);
+      if(!await persist(sec)){pf[sec]=before;closed[sec]=old;return;}
+      haptic('success');render(false);
+    } finally {tradeBusy=false;}
+  });
+}
+async function onceTrade(fn) {
+  if(tradeBusy)return;tradeBusy=true;
+  try {await fn();} finally {tradeBusy=false;}
+}
 const ACTIONS = {
   back,
-  save: savePosition,
+  save: ()=>onceTrade(savePosition),
   delete: deletePosition,
+  'sale-save':()=>onceTrade(saveSale),
+  'restore-sale':restoreSale,
   support: () => {
     const url = 'https://t.me/' + SUPPORT_USERNAME;
     if (inTelegram) tg.openTelegramLink(url); else window.open(url, '_blank');
@@ -2623,8 +2798,8 @@ const ACTIONS = {
       storeSet('cur_crypto', cryptoCur);
     });
   },
-  'zk-fill': () => { zk.inv = String(round2(allTotals().inv)); render(false); },
-  'zk-fill-cash': () => { zk.cash = String(round2(cashTotal())); render(false); },
+  'zk-fill': () => {if(!Number.isFinite(allTotals().inv))return warn('Нет курса для оценки инвестиций.');zk.inv=String(round2(allTotals().inv));render(false);},
+  'zk-fill-cash': () => {if(!Number.isFinite(cashTotal()))return warn('Нет курса для оценки денег.');zk.cash=String(round2(cashTotal()));render(false);},
   'pi-mode': el => {
     if (pi.mode === el.dataset.v) return;
     slideSeg(el, el.dataset.v === 'how' ? 1 : 0, () => { pi.mode = el.dataset.v; piDraw = true; render(false); piSave(); });
@@ -2715,12 +2890,14 @@ function updateEditSum() {
   const live = livePrice($('#f-asset').value, fc);
   const pNow = live || num($('#f-p').value) || b;
   if (!(q > 0) || !(pNow > 0)) { el.innerHTML = ''; return; }
-  const value = q * pNow, pl = b > 0 ? value - q * b : 0;
+  const value = q * pNow, pl = b >= 0 ? value - q * b - (NAMA.decimal($('#f-fee').value,true)||0) : 0;
   el.innerHTML = `<span>Сейчас стоит</span><b>${hid(money0(value, fc))}</b>${b > 0 ? `<span class="${tone(pl)}">${hid(signedMoney0(pl, fc))}</span>` : ''}`;
 }
-document.addEventListener('input', e => { if (['f-q', 'f-b', 'f-p'].includes(e.target.id)) updateEditSum(); });
+document.addEventListener('input', e => { if (['f-q', 'f-b', 'f-p','f-fee'].includes(e.target.id)) updateEditSum(); });
 
+document.addEventListener('input',e=>{if(['sale-q','sale-p','sale-f','sale-d'].includes(e.target.id))salePreview();});
 document.addEventListener('change', e => {
+  if(e.target.id==='sale-d')salePreview();
   if (e.target.id === 'f-asset') updatePriceField();
   const id = e.target.dataset && e.target.dataset.purify;
   if (id) {
@@ -2765,11 +2942,12 @@ function render(resetScroll = true, anim = null) {
   const root = stack[0].name;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === root));
   if (c.name === 'edit') updatePriceField();
+  if (c.name === 'sell') salePreview();
   if (c.name === 'home' && !document.getElementById('splash')) countTotal();
   if (countFrom && countFrom.sec === c.name) {
     const el = $('#sec-total'), cu = dispCur(c.name);
     const to = c.name === 'cash' ? cashTotal() : secTotals(c.name, cu).value;
-    if (el && !hideSums) animateNumber(el, countFrom.from, to, v => money0(v, cu), 900, 300);
+    if (el && !hideSums && Number.isFinite(countFrom.from)&&Number.isFinite(to)) animateNumber(el, countFrom.from, to, v => money0(v, cu), 900, 300);
   }
   countFrom = null;
   if (justRemoved) {
@@ -2822,7 +3000,7 @@ function countTotal() {
   const from = shownTotal === null ? 0 : shownTotal;
   shownTotal = to;
   cancelAnimationFrame(countRaf);
-  if (from === to || reduceMotion() || hideSums) { el.innerHTML = homeAmount(to); return; }
+  if (!Number.isFinite(from)||!Number.isFinite(to)||from === to || reduceMotion() || hideSums) { el.innerHTML = homeAmount(to); return; }
   const start = performance.now(), dur = from === 0 ? 1100 : 800;
   const step = now => {
     const k = Math.min(1, (now - start) / dur);
@@ -2891,7 +3069,7 @@ function ensureIncome(kind, a) {
 function incomeAssets() {
   const out = [], seen = {};
   for (const sec of ['stocks', 'sukuk']) {
-    for (const p of pf[sec]) {
+    for (const p of tradeRows(sec)) {
       const a = p.a && findAsset(sec, p.a);
       if (!a || !hasHistory(sec, a) || seen[a.id]) continue;
       seen[a.id] = 1;
@@ -2904,7 +3082,7 @@ const hasIncomeAssets = () => incomeAssets().length > 0;
 
 // Сколько бумаг было на дату отсечки. Без даты покупки считаем, что бумага была.
 function qtyOn(sec, id, recDate) {
-  return pf[sec].filter(p => p.a === id && (!p.d || p.d < recDate)).reduce((s, p) => s + p.q, 0);
+  return tradeRows(sec).filter(p => p.a === id && (!p.d || p.d < recDate) && (!p.sd || p.sd > recDate)).reduce((s, p) => s + p.q, 0);
 }
 const purifyOf = a => (purifyPct[a.id] != null ? purifyPct[a.id] : (a.purify != null ? a.purify : null));
 
@@ -3011,7 +3189,7 @@ function rawSync(sec, id, period) {
   }
   return rawCache[key];
 }
-const toCur = (sec, v, cu) => (sec === 'crypto' && cu === 'rub' ? (usdRub ? v * usdRub : null) : v);
+const toCur=(sec,v,cu)=>sec==='crypto'&&cu==='rub'?conv(v,'usd','rub'):v;
 const isFresh = c => !!c && Date.now() - c.at < (c.err ? 120000 : RAW_TTL);
 
 function downsample(t, v, max = 180) {
@@ -3153,44 +3331,52 @@ function valueAt(raw, ms) {
 }
 
 function portfolioNeeds(period, cu, onlySec) {
-  const out = [];
-  for (const sec of SECTIONS) {
-    if (onlySec && sec !== onlySec) continue;
-    for (const p of pf[sec]) {
-      const a = p.a && findAsset(sec, p.a);
-      if (hasHistory(sec, a)) out.push({ sec, a, period, cur: sec === 'crypto' ? cu : 'rub' });
+  const out=[],seen=new Set(),from=isoDay(new Date(Date.now()-periodOf(period).days*86400000));
+  for(const sec of SECTIONS){if(onlySec&&sec!==onlySec)continue;
+    for(const p of tradeRows(sec)){
+      if(p.sd&&p.sd<from)continue;
+      const a=p.a&&findAsset(sec,p.a),key=sec+'|'+p.a;
+      if(hasHistory(sec,a)&&!seen.has(key)){seen.add(key);out.push({sec,a,period,cur:sec==='crypto'?cu:'rub'});}
     }
   }
   return out;
 }
-
-// Стоимость текущих позиций по историческим ценам. Последняя точка — текущие цены.
-function buildPortfolio(period, cu) {
-  const P = periodOf(period), N = 90, now = Date.now(), start = now - P.days * 86400000;
-  const t = Array.from({ length: N }, (_, i) => start + (now - start) * i / (N - 1));
-  const bySec = {};
-  for (const sec of SECTIONS) {
-    const c = sec === 'crypto' ? cu : 'rub';
-    const v = new Array(N).fill(0);
-    for (const p of pf[sec]) {
-      const raw = p.a ? rawSync(sec, p.a, period) : null;
-      const live = priceOf(p, c);
-      for (let i = 0; i < N; i++) {
-        let h = raw && i < N - 1 ? valueAt(raw, t[i]) : null;
-        if (h != null) h = toCur(sec, h, c);
-        v[i] += p.q * (h == null ? live : h);
+function completeSeries(t,v,note) {
+  let lastBad=-1;
+  for(let i=0;i<v.length;i++)if(!Number.isFinite(v[i]))lastBad=i;
+  return {t:t.slice(lastBad+1),v:v.slice(lastBad+1),note:(lastBad>=0?'Часть периода недоступна: нет дат или котировок. ':'')+note};
+}
+// Recorded holdings only. No today's cash or fallback price is invented for earlier dates.
+function buildPortfolio(period,cu) {
+  const P=periodOf(period),N=90,now=Date.now(),start=now-P.days*86400000;
+  const t=Array.from({length:N},(_,i)=>start+(now-start)*i/(N-1));
+  const today=isoDay(new Date(now)),bySec={},all={};
+  for(const sec of SECTIONS){
+    const c=sec==='crypto'?cu:'rub',lots=tradeRows(sec);
+    const v=t.map((ms,i)=>{
+      const day=isoDay(new Date(ms));let total=0;
+      for(const p of lots){
+        const held=NAMA.held(p,day,today);if(held===null)return null;if(!held)continue;if(i<N-1&&!NAMA.dateOK(p.d))return null;
+        let price;
+        if(i===N-1){price=livePrice(p.a,c);if(price==null){if(posCur(p)!==c&&!Number.isFinite(conv(1,posCur(p),c)))return null;price=conv(p.p,posCur(p),c);}}
+        else {const raw=p.a?rawSync(sec,p.a,period):null;const h=NAMA.historical(raw,ms,sec==='crypto'?2*86400000:5*86400000);price=h===null?null:toCur(sec,h,c);}
+        if(price===null||!Number.isFinite(price)||price<0)return null;
+        total+=p.q*price;
       }
-    }
-    bySec[sec] = { t, v };
+      return Number.isFinite(total)?total:null;
+    });
+    all[sec]=v;
+    bySec[sec]=completeSeries(t,v,sec==='crypto'&&cu==='rub'?'Оценка по текущему USD/RUB. ':'По датам сделок. ');
   }
-  const cash = cashTotal();   // деньги в истории считаем по сегодняшнему курсу
-  return { total: { t, v: t.map((_, i) => cash + SECTIONS.reduce((sum, sec) => sum + bySec[sec].v[i], 0)) }, bySec };
+  const total=t.map((_,i)=>SECTIONS.every(sec=>Number.isFinite(all[sec][i]))?SECTIONS.reduce((n,sec)=>n+all[sec][i],0):null);
+  const fxNote=tradeRows('crypto').length?'Крипто в ₽ по текущему курсу. ':'';
+  return {total:completeSeries(t,total,'Без денежных остатков. '+fxNote+'Последняя точка может использовать сохранённые цены. '),bySec};
 }
 
 function assetSeries(sec, a, period, cu) {
   const raw = rawSync(sec, a.id, period);
   if (!raw || !raw.t.length) return null;
-  if (sec === 'crypto' && cu === 'rub' && !usdRub) return null;
+  if(sec==='crypto'&&cu==='rub'&&!Number.isFinite(conv(1,'usd','rub')))return null;
   const t = raw.t.slice(), v = raw.v.map(x => toCur(sec, x, cu));
   const live = livePrice(a.id, cu);
   if (live) { t.push(Date.now()); v.push(live); }
@@ -3231,13 +3417,13 @@ function mountCharts() {
 function drawAny(el, spec, animate) {
   const raws = spec.needs.map(n => rawSync(n.sec, n.a.id, n.period, n.cur));
   const bad = raws.filter(r => r && (r.err || !r.t.length));
-  if (spec.kind !== 'spark') {
+  if (spec.kind === 'asset') {
     if (!spec.needs.length) return chartNote(el, 'Для активов, внесённых вручную, графика нет: у них нет истории цен.');
     if (bad.length === spec.needs.length) {
       const r = bad[0], src = spec.needs[0].sec === 'crypto' ? 'биржи и CoinGecko' : 'Мосбиржа';
       return chartNote(el, 'Не удалось загрузить историю цен (' + src + ': ' + (r.err ? r.msg : 'пустой ответ') + '). Попробуем снова через пару минут.');
     }
-  } else if (spec.needs.length && bad.length === spec.needs.length) { el.innerHTML = ''; return; }
+  }
   const s = spec.build();
   if (spec.kind === 'portfolio' || spec.kind === 'section' || spec.kind === 'asset') drawChart(el, s, spec.cur, animate);
   else drawSpark(el, s);
@@ -3267,7 +3453,7 @@ const pathOf = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)
 
 function drawChart(el, s, cu, animate) {
   el.classList.remove('loading');
-  if (!s || s.v.length < 2) { el.innerHTML = '<div class="chart-empty">Нет данных для графика</div>'; return; }
+  if (!s || s.v.length < 2) { chartNote(el,s?.note||'Нет данных для графика'); return; }
   const P = periodOf(chartPeriod);
   const W = Math.max(200, Math.round(el.clientWidth || 340)), H = +el.dataset.h || 160;
   const pts = geometry(s.v, W, H, 10, 10, 6), n = pts.length;
@@ -3283,17 +3469,17 @@ function drawChart(el, s, cu, animate) {
       <line class="c-cross" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/>
       <circle class="c-dot" cx="${pts[n - 1][0]}" cy="${pts[n - 1][1]}" r="4"/>
     </svg>
-    <div class="chart-axis"><span>${fmtDate(s.t[0])}</span><span>${fmtDate(s.t[n - 1])}</span></div>`;
+    <div class="chart-axis"><span>${fmtDate(s.t[0])}</span><span>${fmtDate(s.t[n - 1])}</span></div>${s.note?`<div class="note" style="font-size:11px;margin:4px 0">${esc(s.note)}Изменение стоимости включает покупки и продажи.</div>`:''}`;
 
   const svg = el.querySelector('svg'), cross = svg.querySelector('.c-cross'), dot = svg.querySelector('.c-dot');
   const a = el.querySelector('.cm-a'), b = el.querySelector('.cm-b');
   const base = s.v[0];
   const pv = el.dataset.chart === 'asset' ? (x => x) : hid;   // цена бумаги — не секрет, суммы портфеля — да
-  svg.setAttribute('aria-label', P.word + ': ' + signedMoney(ch, cu) + (base ? ', ' + pctOf(ch, base) : ''));
+  svg.setAttribute('aria-label', P.word + ': ' + signedMoney(ch, cu) + (base && el.dataset.chart==='asset' ? ', ' + pctOf(ch, base) : ''));
 
   const idle = () => {
-    a.className = 'cm-a hint'; a.textContent = P.word;
-    b.className = 'cm-b ' + tone(ch); b.textContent = pv(signedMoney0(ch, cu)) + (base ? ' (' + pctOf(ch, base) + ')' : '');
+    a.className = 'cm-a hint'; a.textContent = el.dataset.chart==='asset'?P.word:'Изм. стоимости';
+    b.className = 'cm-b ' + tone(ch); b.textContent = pv(signedMoney0(ch, cu)) + (base && el.dataset.chart==='asset' ? ' (' + pctOf(ch, base) + ')' : '');
     cross.setAttribute('visibility', 'hidden');
     dot.setAttribute('cx', pts[n - 1][0]); dot.setAttribute('cy', pts[n - 1][1]);
   };
