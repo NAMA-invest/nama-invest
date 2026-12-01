@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-OoSyDOh2foxUcqU2Je+SsoyLeF8wzjMLW9GomrJrAyU=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-Qh92rT2xD6EOcvZ9sFRoxDsRTvcPb+mCwNo+h7ZEpdM=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -1117,6 +1117,58 @@ html[data-theme=dark] {
 #app #pi-hero .chart-svg.up {color:var(--depth-positive);}
 #app #pi-hero .pi-bar {background:var(--depth-sub);}
 
+
+/* NAMA motion: stable surfaces, no full-screen fade or ripple. */
+:root {--motion-duration:340ms;--motion-fast:250ms;--motion-ease:cubic-bezier(.2,.8,.2,1);--motion-switch:300ms;--motion-chart:420ms;}
+main.anim-push,main.anim-pop,main.anim-tab,main.slide-push,main.slide-pop{animation:none;transform:none;}
+@keyframes nama-content-in {from{opacity:.76;transform:translate3d(var(--motion-x,0px),var(--motion-y,14px),0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes nama-chart-in {from{opacity:.68}to{opacity:1}}
+@keyframes nama-seg-in {from{transform:translateX(calc(100% * var(--motion-from)))}to{transform:translateX(calc(100% * var(--i,0)))}}
+main.anim-push{--motion-duration:420ms;--motion-x:20px;--motion-y:8px} main.anim-pop{--motion-duration:420ms;--motion-x:-20px;--motion-y:8px} main.anim-tab,main.anim-filter{--motion-x:0px;--motion-y:10px}
+main:is(.anim-push,.anim-pop,.anim-tab).olive-split>.olive-top>:not(.brandbar):not(.olive-section-tabs),
+main:is(.anim-push,.anim-pop,.anim-tab).olive-split>.olive-sheet>:nth-child(-n+3),
+main:is(.anim-push,.anim-pop,.anim-tab):not(.olive-split)>:nth-child(-n+4):not(.brandbar){animation:nama-content-in var(--motion-duration) var(--motion-ease) both;}
+.seg.motion-seg::before{animation:nama-seg-in var(--motion-switch) var(--motion-ease) both;}
+.chart-svg.draw .c-line,.chart-svg.draw .c-area,.chart-svg.draw .c-dot{animation:none;stroke-dashoffset:0;}
+.chart-svg.motion-chart{animation:nama-chart-in var(--motion-chart) var(--motion-ease) both;}
+nav button,nav button svg,.olive-section-tabs button,.olive-filter button,.seg button,.btn,.icon-btn,button.row,button.mini-ring,button.olive-next{transition:background-color var(--motion-fast) ease,color var(--motion-fast) ease,border-color var(--motion-fast) ease,transform 120ms var(--motion-ease);-webkit-tap-highlight-color:transparent;}
+nav button:active svg,.icon-btn:active,.btn:active{transform:scale(.97);}
+.olive-section-tabs button:active,.olive-filter button:active{opacity:1;}
+.olive-top,.olive-sheet,main,nav,.mini-ring,.olive-next,.olive-metrics>div,.group,.pop{transition:background-color 400ms ease,color 400ms ease,border-color 400ms ease;}
+@keyframes nama-icon-in{from{opacity:.6;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.icon-btn svg.spin{animation:nama-icon-in 350ms var(--motion-ease);}
+@keyframes nama-pop-in{from{opacity:.72;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pop{animation:nama-pop-in var(--motion-duration) var(--motion-ease) both;}
+.pop-backdrop.closing{animation:fade-out 280ms ease forwards;}
+.pop-backdrop.closing .pop{animation:pop-out 280ms ease forwards;}
+.pop-qty,.pop-name,.pop-sub,.pop-btn{animation:none;}
+.pi-chart.draw .ln,.pi-chart.draw .ar,.pi-chart.draw .dot,.pi-chart.draw .dl{animation:none;stroke-dashoffset:0;}
+.pi-chart.draw{animation:nama-chart-in var(--motion-chart) var(--motion-ease);}
+.row.just-added{animation:nama-content-in var(--motion-duration) var(--motion-ease) both;}
+.row.just-added::before{animation:none;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+
+
+/* Continuous motion, scoped to animated content. No full-screen fade. */
+main.anim-filter{animation:none;transform:none;}
+main.anim-filter.olive-split>.olive-sheet>:nth-child(-n+4):not(.olive-filter){animation:nama-content-in var(--motion-duration) var(--motion-ease) both;}
+main:is(.anim-push,.anim-pop,.anim-tab,.anim-filter).olive-split>.olive-sheet>:nth-child(2){animation-delay:15ms;}
+main:is(.anim-push,.anim-pop,.anim-tab,.anim-filter).olive-split>.olive-sheet>:nth-child(3){animation-delay:30ms;}
+main:is(.anim-push,.anim-pop,.anim-tab,.anim-filter).olive-split>.olive-top>.an-tabs{animation:none;}
+.olive-section-tabs,.olive-filter,.an-tabs{position:relative;isolation:isolate;}
+.motion-track-active>button{position:relative;z-index:1;transition:color var(--motion-fast) ease,transform 120ms var(--motion-ease)!important;}
+.motion-track-active>button[aria-pressed=true],.motion-track-active>button.on,#nav.motion-track-active>button.on svg{background:transparent!important;}
+.motion-track-active>button svg{transition:color var(--motion-fast) ease,transform 120ms var(--motion-ease)!important;}
+.motion-highlight{position:absolute;pointer-events:none;z-index:0;display:block;margin:0;}
+@keyframes nama-bar-grow{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
+.olive-bars.motion-chart .bar{transform-box:fill-box;transform-origin:50% 100%;animation:nama-bar-grow 380ms var(--motion-ease) both;animation-delay:var(--bar-delay,0ms);}
+@keyframes nama-line-reveal{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.chart-svg.motion-chart .c-line{stroke-dasharray:1;animation:nama-line-reveal var(--motion-chart) var(--motion-ease) both;}
+.chart-svg.motion-chart .c-area{animation:nama-chart-in var(--motion-chart) ease both;}
+.pop-backdrop:not(.closing){animation:fade-in 300ms ease both;}
+.pop-backdrop:not(.closing) .pop{animation:nama-pop-in 400ms var(--motion-ease) both;}
+@media(prefers-reduced-motion:reduce){.motion-highlight{display:none!important}.motion-track-active>button[aria-pressed=true],.motion-track-active>button.on,#nav.motion-track-active>button.on svg{background:#BFCB91!important;}}
+
 </style>
 </head>
 <body>
@@ -1796,8 +1848,9 @@ const findAsset = (sec, id) => CATALOG[sec].find(a => a.id === id);
 
 // ---------- навигация ----------
 const cur = () => stack[stack.length - 1];
-function go(name, params) { if(name==='trades') oliveHistoryFilter='all'; stack.push(Object.assign({ name }, params || {})); render(true, 'push'); }
-function back() { if (stack.length > 1) { stack.pop(); render(true, 'pop'); } }
+const screenScroll = new WeakMap();
+function go(name, params) { screenScroll.set(cur(),window.scrollY); if(name==='trades') oliveHistoryFilter='all'; stack.push(Object.assign({ name }, params || {})); render(true, 'push'); }
+function back() { if (stack.length > 1) { stack.pop(); render(true, 'pop'); window.scrollTo(0,screenScroll.get(cur())||0); } }
 function tab(name, anim = 'tab') {
   // Повторное нажатие на открытую вкладку — плавно наверх, как в обычных приложениях
   if (stack.length === 1 && stack[0].name === name) { window.scrollTo({ top: 0, behavior: reduceMotion()?'auto':'smooth' }); return; }
@@ -3054,7 +3107,7 @@ function showAddedPopup({ title, q, unit, name, sub }) {
     wrap.innerHTML=`<div class="pop" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="olive-confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></div><div class="pop-title">${esc(title)}</div><div class="pop-qty">+${hid(fmtAmt(q))} <span class="u">${esc(unit)}</span></div><div class="pop-name">${esc(name)}</div>${sub?`<div class="pop-sub">${hideSums?'Запись сохранена':sub}</div>`:''}<button type="button" class="pop-btn">Готово</button></div>`;
     document.body.appendChild(wrap);const nav=document.getElementById('nav');app.inert=true;if(nav)nav.inert=true;haptic('success');
     const btn=wrap.querySelector('.pop-btn');btn.focus();let closed=false;
-    const close=()=>{if(closed)return;closed=true;wrap.classList.add('closing');setTimeout(()=>{wrap.remove();app.inert=false;if(nav)nav.inert=false;resolve();},reduceMotion()?0:160);};
+    const close=()=>{if(closed)return;closed=true;wrap.classList.add('closing');setTimeout(()=>{wrap.remove();app.inert=false;if(nav)nav.inert=false;resolve();},reduceMotion()?0:280);};
     btn.addEventListener('click',close);wrap.addEventListener('click',e=>{if(e.target===wrap)close();});wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){e.preventDefault();btn.focus();}});
   });
 }
@@ -3173,9 +3226,9 @@ async function onceTrade(fn) {
 }
 const ACTIONS = {
   back,
-  'an-mode':el=>{if(cur().name==='analytics'&&['structure','result','payouts'].includes(el.dataset.v)){cur().mode=el.dataset.v;render(false);window.scrollTo(0,0);}},
+  'an-mode':el=>{if(cur().name==='analytics'&&['structure','result','payouts'].includes(el.dataset.v)){if(cur().mode===el.dataset.v)return;cur().mode=el.dataset.v;hapticSelect();render(false,'filter');window.scrollTo(0,0);}},
   'an-select':el=>{if(cur().name==='analytics'){cur().selected=cur().selected===el.dataset.v||el.dataset.v==='all'?null:el.dataset.v;render(false);}},
-  'olive-filter':el=>{oliveHistoryFilter=el.dataset.v;render(false);},
+  'olive-filter':el=>{if(oliveHistoryFilter===el.dataset.v)return;oliveHistoryFilter=el.dataset.v;hapticSelect();render(false,'filter');},
   save: ()=>onceTrade(savePosition),
   delete: deletePosition,
   'sale-save':()=>{if(tradeBusy)return;try{saleInput();}catch(e){return warn(e.message);}const c=cur();confirmMsg('Записать продажу? Количество актива будет уменьшено.',ok=>{if(ok&&cur()===c)onceTrade(saveSale);});},
@@ -3340,25 +3393,25 @@ document.addEventListener('change', e => {
 
 // ---------- отрисовка ----------
 // anim: 'push' — вглубь, 'pop' — назад, 'tab' — смена вкладки, null — без анимации (обновление цен)
+const motionTracks=['#nav','.olive-section-tabs','.an-tabs','.olive-filter'];
+function motionTarget(track){return track?.querySelector(track.id==='nav'?'button.on svg':'button[aria-pressed=true],button.on');}
+function clearMotionTrack(track){if(!track)return;track.classList.remove('motion-track-active');track.querySelector('.motion-highlight')?.remove();}
+function motionSnapshot(){const prev={};for(const sel of motionTracks){const track=document.querySelector(sel);if(!track)continue;const target=motionTarget(track),old=track.querySelector('.motion-highlight')||target;if(old&&target){const r=old.getBoundingClientRect();prev[sel]={x:r.left,y:r.top,w:r.width,h:r.height,key:target.closest('button')?.dataset.tab||target.closest('button')?.dataset.v};}clearMotionTrack(track);}return prev;}
+function moveMotionTracks(prev){if(reduceMotion())return;for(const sel of motionTracks){const track=document.querySelector(sel),target=motionTarget(track),old=prev[sel];if(!target||!old)continue;const key=target.closest('button')?.dataset.tab||target.closest('button')?.dataset.v;if(old.key===key)continue;const r=target.getBoundingClientRect(),box=track.getBoundingClientRect(),style=getComputedStyle(target);if(!r.width||!r.height||Math.abs(old.x-r.left)<.5&&Math.abs(old.y-r.top)<.5)continue;
+  const mark=document.createElement('span');mark.className='motion-highlight';mark.setAttribute('aria-hidden','true');Object.assign(mark.style,{left:(r.left-box.left-track.clientLeft)+'px',top:(r.top-box.top-track.clientTop)+'px',width:r.width+'px',height:r.height+'px',borderRadius:style.borderRadius,backgroundColor:'#BFCB91',transformOrigin:'0 0'});track.prepend(mark);track.classList.add('motion-track-active');
+  const done=()=>{if(mark.isConnected&&track.querySelector('.motion-highlight')===mark)clearMotionTrack(track);};
+  if(typeof mark.animate!=='function'){done();continue;}const a=mark.animate([{transform:`translate(${old.x-r.left}px,${old.y-r.top}px) scale(${old.w/r.width},${old.h/r.height})`},{transform:'translate(0px,0px) scale(1,1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});a.onfinish=done;a.oncancel=done;
+}}
 function render(resetScroll = true, anim = null) {
   const c = cur();
+  const previousMotion=anim&&!reduceMotion()?motionSnapshot():null;
+  if(!previousMotion)clearMotionTrack(document.getElementById('nav'));
   if(resetScroll || c.name!=='home') oliveBarChoice=null;
   const oldScroll=window.scrollY,chartOpen=!resetScroll&&!!app.querySelector(".olive-chart-details[open]"),marketOpen=!resetScroll&&!!app.querySelector(".olive-market[open]");
   const screen = SCREENS[c.name] || SCREENS.home;
   if (anim && c.name === 'passive') piDraw = true;
-  // Переход «вглубь» и «назад»: старый экран остаётся картинкой и уезжает, новый въезжает целиком
-  const slide = false; // Native scrolling + lightweight transition, no duplicated interactive DOM.
-  if (slide) {
-    document.querySelectorAll('.screen-ghost').forEach(g => g.remove());
-    const g = document.createElement('main');
-    g.className = 'screen-ghost ghost-' + anim;
-    g.setAttribute('aria-hidden', 'true');
-    g.innerHTML = app.innerHTML;
-    g.style.top = -window.scrollY + 'px';
-    document.body.appendChild(g);
-    g.addEventListener('animationend', () => g.remove(), { once: true });
-    setTimeout(() => g.remove(), 800);
-  }
+  if(resetScroll) scrubbing=false;
+  app.classList.remove('anim-push','anim-pop','anim-tab','anim-filter','slide-push','slide-pop');
   const tradeDraft=!resetScroll&&['edit','sell'].includes(c.name)?Array.from(app.querySelectorAll('.trade-form input,.trade-form select')).map(el=>[el.id,el.value]):[];
   app.innerHTML = screen(c);
   for(const [id,value] of tradeDraft){const el=document.getElementById(id);if(el)el.value=value;}
@@ -3368,25 +3421,17 @@ function render(resetScroll = true, anim = null) {
   syncOliveChrome();
   if(chartOpen)app.querySelectorAll('[data-chart="portfolio"]').forEach(el=>el.dataset.noteOpen="1");
   if(marketOpen)app.querySelectorAll(".olive-market").forEach(el=>el.open=true);
-  if (!app.dataset.slideEnd) {
-    app.dataset.slideEnd = '1';
-    app.addEventListener('animationend', e => { if (e.target === app) app.classList.remove('slide-push', 'slide-pop'); });
-  }
-  if (anim) {
-    app.classList.remove('anim-push', 'anim-pop', 'anim-tab', 'slide-push', 'slide-pop');
-    void app.offsetWidth;               // перезапуск анимации
-    app.classList.add(slide ? 'slide-' + anim : 'anim-' + anim);
-  }
+  if(anim && !reduceMotion()) app.classList.add('anim-'+anim);
   const root = stack[0].name;
   document.querySelectorAll('#nav button').forEach(b => {const active=b.dataset.tab === root || (b.dataset.tab==='assets'&&OLIVE_SECS.includes(root));b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   if(hideSums) app.querySelectorAll('input[data-zk],input[data-pi="goal"],input[data-pi="contrib"],input[data-pi="start"],#f-ca,#f-q,#f-b,#f-p,#f-fee,#sale-q,#sale-p,#sale-f').forEach(el=>{el.type='password';el.autocomplete='off';});
   if (c.name === 'edit') updatePriceField();
   if (c.name === 'sell') salePreview();
-  if (c.name === 'home' && !document.getElementById('splash')) countTotal();
+  if (c.name === 'home' && !document.getElementById('splash')) {if(resetScroll)shownTotal=allTotals().value;countTotal();}
   if (countFrom && countFrom.sec === c.name) {
     const el = $('#sec-total'), cu = dispCur(c.name);
     const to = c.name === 'cash' ? cashTotal() : secTotals(c.name, cu).value;
-    if (el && !hideSums && Number.isFinite(countFrom.from)&&Number.isFinite(to)) animateNumber(el, countFrom.from, to, v => money0(v, cu), 900, 300);
+    if (el && !hideSums && Number.isFinite(countFrom.from)&&Number.isFinite(to)) animateNumber(el, countFrom.from, to, v => money0(v, cu), 420, 0);
   }
   countFrom = null;
   if (justRemoved) {
@@ -3402,6 +3447,7 @@ function render(resetScroll = true, anim = null) {
   justAdded = null;
   if (inTelegram && atLeast('6.1')) { stack.length > 1 ? tg.BackButton.show() : tg.BackButton.hide(); }
   if (resetScroll) window.scrollTo(0, 0);else window.scrollTo(0,oldScroll);
+  if(previousMotion)moveMotionTracks(previousMotion);
 }
 
 // ---------- движение ----------
@@ -3419,6 +3465,7 @@ function animateNumber(el, from, to, fmt, dur = 800, delay = 0) {
   const step = now => {
     const k = Math.max(0, Math.min(1, (now - start) / dur));
     const e = 1 - Math.pow(1 - k, 3);
+    if(!el.isConnected)return;
     el.textContent = k < 1 ? fmt(from + (to - from) * e) : fmt(to);
     if (k < 1) numRaf = requestAnimationFrame(step);
   };
@@ -3436,15 +3483,17 @@ function countTotal() {
   const el = $('#total');
   if (!el) return;
   const to = allTotals().value;
-  const from = shownTotal === null ? 0 : shownTotal;
+  const from = shownTotal === null ? to : shownTotal;
   shownTotal = to;
   cancelAnimationFrame(countRaf);
   if (!Number.isFinite(from)||!Number.isFinite(to)||from === to || reduceMotion() || hideSums) { el.innerHTML = homeAmount(to); return; }
-  const start = performance.now(), dur = 350;
+  const start = performance.now(), dur = 420;
   const step = now => {
     const k = Math.min(1, (now - start) / dur);
     const e = 1 - Math.pow(1 - k, 3);
-    el.innerHTML = homeAmount(k < 1 ? from + (to - from) * e : to);
+    if(!el.isConnected)return;
+    shownTotal=k < 1 ? from + (to - from) * e : to;
+    el.innerHTML = homeAmount(shownTotal);
     if (k < 1) countRaf = requestAnimationFrame(step);
   };
   el.innerHTML = homeAmount(from);
@@ -3453,13 +3502,19 @@ function countTotal() {
 
 // Плашка переключателя сначала переезжает, потом экран обновляется
 function slideSeg(btn, index, done) {
-  const seg = btn.closest('.seg');
+  const seg=btn.closest('.seg'), act=btn.dataset.act, screen=cur();
+  let from=seg?Number(seg.style.getPropertyValue('--i')):index;
+  if(seg&&!reduceMotion()){try{const p=getComputedStyle(seg,'::before'),w=parseFloat(p.width);if(w>0&&p.transform!=='none')from=new DOMMatrixReadOnly(p.transform).m41/w;}catch(_){}}
   hapticSelect();
-  if (seg) {
-    seg.style.setProperty('--i', index);
-    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
-  }
-  if (reduceMotion()) done(); else setTimeout(done, 280);
+  // Commit selection immediately: no timeout that can fire on a different screen.
+  const result=done();
+  const move=()=>{
+    if(reduceMotion()||cur()!==screen||!Number.isFinite(from)||from===index)return;
+    const next=[...app.querySelectorAll('.seg')].find(x=>[...x.querySelectorAll('button')].some(b=>b.dataset.act===act));
+    if(!next||Number(next.style.getPropertyValue('--i'))!==index)return;
+    next.style.setProperty('--motion-from',String(from));next.classList.add('motion-seg');
+  };
+  if(result&&typeof result.then==='function')result.then(move,()=>{});else move();
 }
 
 
@@ -3965,10 +4020,11 @@ function geometry(v, W, H, padT, padB, padR) {
 }
 const pathOf = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
 
+function markMotionChart(svg){if(!svg||reduceMotion())return;svg.classList.add('motion-chart');svg.querySelectorAll('.bar').forEach((bar,i)=>bar.style.setProperty('--bar-delay',Math.min(i*3,40)+'ms'));const finish=()=>svg.classList.remove('motion-chart');svg.addEventListener('pointerdown',finish,{once:true,capture:true});svg.addEventListener('keydown',finish,{once:true,capture:true});}
 function drawChart(el, s, cu, animate) {
   el.classList.remove('loading');
   if (!s || s.v.length < 2) { chartNote(el,'Недостаточно исторических котировок для графика. '+(s?.note||'')); return; }
-  if(el.dataset.chartStyle==='bars') return drawOliveBars(el,s,cu);
+  if(el.dataset.chartStyle==='bars') {drawOliveBars(el,s,cu);if(animate)markMotionChart(el.querySelector('svg'));return;}
   const P = periodOf(chartPeriod);
   const W = Math.max(200, Math.round(el.clientWidth || 340)), H = +el.dataset.h || 160;
   const pts = geometry(s.v, W, H, 10, 10, 6), n = pts.length;
@@ -3978,7 +4034,7 @@ function drawChart(el, s, cu, animate) {
   const area = line + ` L${pts[n - 1][0].toFixed(1)} ${H} L0 ${H} Z`;
   el.innerHTML = `
     <div class="chart-meta"><span class="cm-a"></span><span class="cm-b"></span></div>
-    <svg class="chart-svg ${dir}${animate ? ' draw' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" tabindex="0" role="img">
+    <svg class="chart-svg ${dir}${animate ? ' motion-chart' : ''}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" tabindex="0" role="img">
       <path class="c-area" d="${area}"/>
       <path class="c-line" d="${line}" pathLength="1"/>
       <line class="c-cross" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/>
@@ -3988,6 +4044,7 @@ function drawChart(el, s, cu, animate) {
 
   const detail=el.querySelector('.olive-chart-details');if(detail){detail.open=el.dataset.noteOpen==='1';detail.addEventListener('toggle',()=>el.dataset.noteOpen=detail.open?'1':'0');}
   const svg = el.querySelector('svg'), cross = svg.querySelector('.c-cross'), dot = svg.querySelector('.c-dot');
+  if(animate)markMotionChart(svg);
   const a = el.querySelector('.cm-a'), b = el.querySelector('.cm-b');
   const base = s.v[0];
   const pv = el.dataset.chart === 'asset' ? (x => x) : hid;   // цена бумаги — не секрет, суммы портфеля — да
@@ -4146,10 +4203,8 @@ function applyScheme() {
   root.dataset.scheme = t;
   if (inTelegram && atLeast('6.1')) {
     try {
-      if (atLeast('6.9')) tg.setHeaderColor(THEME_BG[t]); else tg.setHeaderColor('bg_color');
-      tg.setBackgroundColor(THEME_BG[t]);
-      if (atLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor(THEME_BG[t]);
-      syncOliveChrome();
+      if(atLeast('6.9'))syncOliveChrome();
+      else {tg.setHeaderColor('bg_color');tg.setBackgroundColor(THEME_BG[t]);}
     } catch (e) {}
   }
 }
