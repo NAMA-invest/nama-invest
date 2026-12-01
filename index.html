@@ -720,13 +720,57 @@
   </button>
 </nav>
 
+<script id="nama-core">
+// NAMA 2.2: shared transport + pure market/portfolio domain. No DOM or Telegram dependency.
+const NAMA = (() => {
+  const positive = (...values) => values.find(v => typeof v === 'number' && Number.isFinite(v) && v > 0);
+  function rows(block) {
+    if (!Array.isArray(block?.columns) || !Array.isArray(block?.data)) return [];
+    return block.data.filter(Array.isArray).map(row => Object.fromEntries(block.columns.map((c,i)=>[c,row[i]])));
+  }
+  function quote(m,s,factor=1) {
+    const live=positive(m.LAST,m.LCURRENTPRICE,m.MARKETPRICE,m.CLOSEPRICE,m.WAPRICE);
+    const prev=positive(s.PREVPRICE,s.PREVLEGALCLOSEPRICE,s.PREVWAPRICE);
+    const price=live||prev;
+    if(!price||!positive(factor)||!positive(price*factor)) return null;
+    const change=live?(Number.isFinite(m.LASTTOPREVPRICE)?m.LASTTOPREVPRICE:prev?(live/prev-1)*100:null):null;
+    return {price:price*factor,change:Number.isFinite(change)&&change>-100?change:null,previous:!live};
+  }
+  function totals(positions,price,cost) {
+    let value=0, invested=0;
+    for(const p of positions){value+=p.q*price(p);invested+=p.q*cost(p);}
+    return {value,cost:invested,pl:value-invested};
+  }
+  function delta(value,change) {
+    return Number.isFinite(value)&&Number.isFinite(change)&&change>-100?value-value/(1+change/100):null;
+  }
+  async function json(url, options={}, timeout=8000) {
+    const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),timeout);
+    try {
+      const r=await fetch(url,{cache:'no-store',...options,signal:ctrl.signal});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return await r.json();
+    } finally {clearTimeout(timer);}
+  }
+  // Single-flight: identical concurrent requests share one response; errors are never cached.
+  function singleFlight() {
+    const pending=new Map();
+    return (key,fn)=>{
+      if(pending.has(key)) return pending.get(key);
+      const job=Promise.resolve().then(fn).finally(()=>pending.delete(key));
+      pending.set(key,job); return job;
+    };
+  }
+  return Object.freeze({positive,rows,quote,totals,delta,json,singleFlight});
+})();
+</script>
 <script>
 // =====================================================================
 //  НАСТРОЙКИ, КОТОРЫЕ МОЖНО МЕНЯТЬ БЕЗ ПРОГРАММИСТА
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -1008,47 +1052,34 @@ try {
   moexAt = Number(c.at) || 0;
   for (const id of moexIds) if (Number.isFinite(c.p?.[id]) && c.p[id]>0) prices[id]=c.p[id];
 } catch(e) {}
-async function fetchJSON(url, timeout = 8000) {
-  const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(),timeout);
-  try {
-    const r = await fetch(url, { cache: 'no-store', signal:ctrl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return await r.json();
-  } finally { clearTimeout(timer); }
-}
-function issRows(block) {
-  if (!block || !Array.isArray(block.columns) || !Array.isArray(block.data)) return [];
-  return block.data.map(row => { const o = {}; block.columns.forEach((c, i) => { o[c] = row[i]; }); return o; });
-}
-const firstPositive = (...vals) => vals.find(v => typeof v === 'number' && Number.isFinite(v) && v > 0);
-// Сервер Yandex использует доверенный CA НУЦ. Прямой ISS — резерв, если сервер недоступен.
+const fetchJSON = (url,timeout=8000) => NAMA.json(url,{},timeout);
+const issRows = NAMA.rows;
+const firstPositive = NAMA.positive;
+const moexFlight=NAMA.singleFlight();
+// Keep the authenticated server route as primary. Do not retry mutations.
 async function moexJSON(url, validate = j => j && typeof j === 'object') {
-  let error;
-  try {
-    const r = await apiCall('moex_data', { path: url.replace('https://iss.moex.com','') });
-    if (r.status !== 'approved' || !r.ok || !validate(r.data)) throw new Error(r.error || 'Пустой ответ сервера');
-    moexRoute = 'сервер NAMA'; return r.data;
-  } catch(e) { error=e; }
-  try {
-    const j = await fetchJSON(url,6000);
-    if (!validate(j)) throw new Error('Пустой ответ Мосбиржи');
-    moexRoute = 'Мосбиржа напрямую'; return j;
-  } catch(e) { throw new Error('Мосбиржа недоступна: '+(error.message || error)); }
+  const result=await moexFlight(url,async()=>{
+    let error;
+    try {
+      const r=await apiCall('moex_data',{path:url.replace('https://iss.moex.com','')});
+      if(r.status!=='approved'||!r.ok||!validate(r.data)) throw new Error(r.error||'Пустой ответ сервера');
+      return {data:r.data,route:'сервер NAMA'};
+    } catch(e){error=e;}
+    try {
+      const j=await fetchJSON(url,6000);
+      if(!validate(j)) throw new Error('Пустой ответ Мосбиржи');
+      return {data:j,route:'Мосбиржа напрямую'};
+    } catch(e){throw new Error('Мосбиржа недоступна: '+(error.message||error));}
+  });
+  if(!validate(result.data)) throw new Error('Неполный ответ Мосбиржи');
+  moexRoute=result.route; return result.data;
 }
-const quoteFields = (m,s) => {
-  const live=firstPositive(m.LAST,m.LCURRENTPRICE,m.MARKETPRICE,m.CLOSEPRICE,m.WAPRICE);
-  return {value:live||firstPositive(s.PREVPRICE,s.PREVLEGALCLOSEPRICE,s.PREVWAPRICE),previous:!live};
-};
 function rememberQuote(a,s,m,face=1) {
-  const {value,previous}=quoteFields(m,s);
-  if (!(value>0 && face>0)) return false;
-  prices[a.id]=value*face;
-  delete changes[a.id];
-  if (!previous) {
-    const prev=firstPositive(s.PREVPRICE,s.PREVLEGALCLOSEPRICE,s.PREVWAPRICE);
-    setChange(a.id, Number.isFinite(m.LASTTOPREVPRICE) ? m.LASTTOPREVPRICE : prev ? (value/prev-1)*100 : null);
-  }
-  moexFresh.add(a.id); if(previous) moexPrevious.add(a.id);
+  const q=NAMA.quote(m,s,face);
+  if(!q) return false;
+  prices[a.id]=q.price; delete changes[a.id];
+  setChange(a.id,q.change);
+  moexFresh.add(a.id); if(q.previous) moexPrevious.add(a.id);
   return true;
 }
 function stockRows(j, assets) {
@@ -1061,11 +1092,10 @@ async function loadStockPrices() {
   const suffix='?iss.meta=off&iss.only=securities,marketdata';
   const assets=CATALOG.stocks;
   const valid=j=>issRows(j.securities).length>0 || issRows(j.marketdata).length>0;
+  // If the entire batch fails, avoid a burst of 13 extra requests. Partial success gets targeted recovery.
   const j=await moexJSON(base+'.json'+suffix+'&securities='+assets.map(a=>a.ticker).join(',')+'&limit=100',valid);
   stockRows(j,assets);
-  // ISS может вернуть неполный пакет. Не выдаём отсутствующие цены за свежие.
-  const returned=new Set([...issRows(j.securities),...issRows(j.marketdata)].map(r=>r.SECID));
-  const missing=assets.filter(a=>!moexFresh.has(a.id)&&!returned.has(a.ticker));
+  const missing=assets.filter(a=>!moexFresh.has(a.id));
   for(let i=0;i<missing.length;i+=4) {
     await Promise.allSettled(missing.slice(i,i+4).map(async a=>stockRows(await moexJSON(base+'/'+a.ticker+'.json'+suffix,valid),[a])));
   }
@@ -1085,12 +1115,14 @@ async function loadCryptoPrices() {
   const ids = CATALOG.crypto.map(a => a.cg).filter(Boolean).join(',');
   if (!ids) return;
   const j = await cgFetch('https://api.coingecko.com/api/v3/simple/price?ids=' + ids + '&vs_currencies=rub,usd&include_24hr_change=true');
-  const rates = [];
+  const rates = []; let received=0;
   CATALOG.crypto.forEach(a => {
     const d = j[a.cg];
+    delete changes[a.id]; delete changesUsd[a.id];
     if (!d) return;
-    if (d.rub > 0) prices[a.id] = d.rub;
-    if (d.usd > 0) pricesUsd[a.id] = d.usd;
+    if (firstPositive(d.rub)) prices[a.id] = d.rub;
+    if (firstPositive(d.usd)) pricesUsd[a.id] = d.usd;
+    if(firstPositive(d.rub)&&firstPositive(d.usd)) received++;
     if (d.rub > 0 && d.usd > 0) rates.push(d.rub / d.usd);
     setChange(a.id, d.rub_24h_change);
     setChange(a.id, d.usd_24h_change, changesUsd);
@@ -1099,6 +1131,7 @@ async function loadCryptoPrices() {
     usdRub = rates.reduce((s, r) => s + r, 0) / rates.length;
     try { localStorage.setItem('usd_rub', String(usdRub)); } catch (e) {}
   }
+  if(received!==CATALOG.crypto.length) throw new Error('Неполные котировки криптовалют');
 }
 
 // ---------- курсы валют ЦБ (для раздела «Деньги») ----------
@@ -1124,8 +1157,11 @@ async function loadFx() {
     if (v.Previous > 0) p[code] = v.Previous / (v.Nominal || 1);
   }
   if (!Object.keys(r).length) throw new Error('пустой ответ');
-  fx = r; fxPrev = p; fxAt = Date.now(); fxDate = (j.Date || '').slice(0, 10);
-  try { localStorage.setItem('fx', JSON.stringify({ r, p, d: fxDate })); } catch (e) {}
+  // Partial response must not erase the last known rates.
+  fx = {...fx,...r}; fxPrev = {...fxPrev,...p}; fxDate = (j.Date || '').slice(0, 10);
+  try { localStorage.setItem('fx', JSON.stringify({ r:fx, p:fxPrev, d:fxDate })); } catch (e) {}
+  if(Object.keys(CASH_CUR).some(c=>c!=='RUB'&&!firstPositive(r[c]))) throw new Error('Неполные курсы валют');
+  fxAt=Date.now();
 }
 // Курс валюты в рублях. Если ЦБ недоступен, доллар берём из курса криптобирж.
 function fxRate(code) {
@@ -1157,6 +1193,7 @@ async function refreshPrices() {
     const [st,su,cr,fxr]=await Promise.allSettled([loadStockPrices(),loadSukukPrices(),loadCryptoPrices(),loadFx()]);
     priceErr.moex=st.status==='rejected'||su.status==='rejected';
     priceErr.cg=cr.status==='rejected'; priceErr.fx=fxr.status==='rejected';
+    if(priceErr.cg) for(const a of CATALOG.crypto){delete changes[a.id];delete changesUsd[a.id];}
     pricesAt=new Date();
     if(moexFresh.size) {
       if(!priceErr.moex) moexAt=Date.now();
@@ -1171,7 +1208,7 @@ async function refreshPrices() {
 }
 const flashCls = id => (flashes[id] ? 'flash-' + flashes[id] : '');
 function priceAlert() {
-  return `<div class="market-status ${priceErr.moex||priceErr.cg?'problem':''}" role="status">${esc(priceStatus())}</div>`;
+  return `<div class="market-status ${priceErr.moex||priceErr.cg||priceErr.fx?'problem':''}" role="status">${esc(priceStatus())}</div>`;
 }
 function priceStatus() {
   if(!pricesAt) return 'Загружаем котировки Мосбиржи и криптовалют…';
@@ -1179,7 +1216,9 @@ function priceStatus() {
   if(priceErr.moex) s='Мосбиржа: получено '+moexFresh.size+' из '+moexIds.size+' котировок. Недоступные цены: сохранённые или введённые вручную.';
   else s='Мосбиржа · '+new Date(moexAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · данные с задержкой.';
   if(moexPrevious.size) s+=' Для '+moexPrevious.size+' бумаг — предыдущая цена.';
-  if(priceErr.cg) s+=' CoinGecko недоступен.';
+  if(priceErr.cg) s+=' CoinGecko: часть цен недоступна или сохранена.';
+  if(priceErr.fx) s+=' Курсы валют неполные или недоступны.';
+  if(pf.cash.some(p=>!fxRate(p.cur))) s+=' Итог не включает валюты без курса.';
   return s;
 }
 
@@ -1208,9 +1247,7 @@ const costOf = (p, c = 'rub') => conv(p.b, posCur(p), c);
 
 // ---------- расчёты ----------
 function secTotals(sec, c = 'rub') {
-  let value = 0, cost = 0;
-  for (const p of pf[sec]) { value += p.q * priceOf(p, c); cost += p.q * costOf(p, c); }
-  return { value, cost, pl: value - cost };
+  return NAMA.totals(pf[sec],p=>priceOf(p,c),p=>costOf(p,c));
 }
 // value — вместе с деньгами; cost и pl — только по инвестициям, чтобы деньги не размывали доходность
 function allTotals() {
@@ -1322,7 +1359,8 @@ function dayChange() {
     const ch = p.a ? changes[p.a] : undefined;
     if (typeof ch !== 'number' || ch <= -100 || !livePrice(p.a)) continue;
     const v = p.q * livePrice(p.a);
-    d += v - v / (1 + ch / 100); have = true;
+    const delta=NAMA.delta(v,ch); if(delta===null) continue;
+    d += delta; have = true;
   }
   const cd = cashDayChange();
   if (cd) { d += cd; have = true; }
@@ -1714,12 +1752,7 @@ const hh = h => String(h).padStart(2, '0') + ':00';
 
 async function apiCall(action, extra) {
   if (!ACCESS_URL || !inTelegram || !tg.initData) throw new Error('outside');
-  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
-  try {
-    const r = await fetch(ACCESS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, signal: ctrl.signal,
-      body: JSON.stringify(Object.assign({ initData: tg.initData, action }, extra || {})) });
-    return await r.json();
-  } finally { clearTimeout(timer); }
+  return NAMA.json(ACCESS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({initData:tg.initData,action},extra||{}))},15000);
 }
 
 // Снимок портфеля для бота: только то, что нужно для отчёта
@@ -1727,7 +1760,7 @@ function reportSnapshot() {
   const items = [];
   for (const sec of SECTIONS) for (const p of pf[sec]) {
     const a = p.a && findAsset(sec, p.a);
-    const it = { sec, id: p.a || p.i, name: a ? (a.short || a.name) : p.n, q: p.q, fb: round2(priceOf(p) || 0) };
+    const it = { sec, id: p.a || p.i, name: a ? (a.short || a.name) : p.n, q: p.q, fb: priceOf(p) || 0 };
     if (a && sec === 'stocks') { it.moex = a.ticker; if (purifyOf(a) != null) it.purify = purifyOf(a); }
     if (a && sec === 'sukuk' && a.moex) { it.moex = a.moex.secid; it.board = a.moex.board; }
     if (a && sec === 'crypto' && a.cg) it.cg = a.cg;
@@ -2916,7 +2949,7 @@ async function fetchRaw(sec, a, period, cu) {
     const base = sec === 'stocks'
       ? 'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/' + a.ticker
       : 'https://iss.moex.com/iss/engines/stock/markets/bonds/boards/' + a.moex.board + '/securities/' + a.moex.secid;
-    const j = await moexJSON(base + '/candles.json?from=' + from + '&interval=' + (period === '1W' ? 60 : 24) + '&iss.meta=off');
+    const j = await moexJSON(base + '/candles.json?from=' + from + '&interval=' + (period === '1W' ? 60 : 24) + '&iss.meta=off',j=>issRows(j.candles).some(r=>firstPositive(r.close)));
     const k = sec === 'sukuk' ? (faceValues[a.id] || 1000) / 100 : 1;    // сукук: % от номинала → рубли
     issRows(j.candles).forEach(r => {
       const ms = Date.parse(String(r.begin).replace(' ', 'T') + '+03:00');
@@ -3008,6 +3041,7 @@ function ensureRaw(n) {
   if (!rawPending[key]) {
     rawPending[key] = fetchRaw(n.sec, n.a, n.period)
       .then(r => {
+        if(!Array.isArray(r.t)||r.t.length<2||r.t.length!==r.v.length) throw new Error('Нет истории котировок');
         rawCache[key] = { at: Date.now(), t: r.t, v: r.v };
         try { localStorage.setItem('h:' + key, JSON.stringify(rawCache[key])); } catch (e) {}
         return rawCache[key];
@@ -3480,6 +3514,8 @@ async function init() {
   if (!v) upd.then(late => { if (late) showUpdateBar(late); });
   else showUpdateBar(v);
   setInterval(() => { if (!document.hidden) refreshPrices(); }, 30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pricesAt||Date.now()-pricesAt.getTime()>30000)) refreshPrices();});
+  window.addEventListener('online',()=>{if(!document.hidden) refreshPrices();});
   setInterval(() => { if (!document.hidden) findUpdate().then(n => { if (n) showUpdateBar(n); }); }, 20 * 60 * 1000);
 }
 
@@ -3489,18 +3525,15 @@ async function init() {
 async function checkAccess() {
   if (!ACCESS_URL) return 'approved';
   if (!inTelegram || !tg.initData) return 'outside';
-  let ok = 0;
-  try { ok = +localStorage.getItem('access_ok') || 0; } catch (e) {}
+  const uid=tg.initDataUnsafe?.user?.id;
+  const key=uid?'access_ok:'+uid:null;
+  let ok=0;
+  try { if(key) ok=+localStorage.getItem(key)||0; } catch(e) {}
   try {
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 7000);
-    // text/plain — «простой» запрос: браузер не делает лишний предварительный запрос CORS
-    const r = await fetch(ACCESS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ initData: tg.initData }), signal: ctrl.signal });
-    clearTimeout(timer);
-    const st = (await r.json()).status;
-    if (st === 'approved') { try { localStorage.setItem('access_ok', String(Date.now())); } catch (e) {} return st; }
-    if (st === 'error') throw new Error('server');
-    try { localStorage.removeItem('access_ok'); } catch (e) {}
+    const st=(await NAMA.json(ACCESS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({initData:tg.initData})},7000)).status;
+    if(st==='approved'){try{if(key)localStorage.setItem(key,String(Date.now()));}catch(e){}return st;}
+    if(st==='error'||!st) throw new Error('server');
+    try{if(key)localStorage.removeItem(key);}catch(e){}
     return st;
   } catch (e) {
     return Date.now() - ok < 14 * 86400000 ? 'approved' : 'offline';
