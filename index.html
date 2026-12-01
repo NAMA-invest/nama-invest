@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -770,7 +772,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -1279,9 +1281,10 @@ const chip = st => `<span class="chip ${st}">${STATUS[st]}</span>`;
 // Эмблема бумаги: картинка logos/<id>.png из репозитория, если вы её положили; иначе — кружок с первой буквой
 const logoMiss = new Set();
 function logoFail(img, id) { logoMiss.add(id); img.remove(); }
+document.addEventListener('error', e => { const img = e.target; if (img instanceof HTMLImageElement && img.hasAttribute('data-logo-id')) logoFail(img, img.dataset.logoId); }, true);
 function mono(name, id) {
   const letter = esc(String(name || '?').trim().charAt(0).toUpperCase());
-  const img = id && !logoMiss.has(id) ? `<img src="logos/${encodeURIComponent(id)}.png" alt="" loading="lazy" onerror="logoFail(this, '${esc(id)}')">` : '';
+  const img = id && !logoMiss.has(id) ? `<img src="logos/${encodeURIComponent(id)}.png" alt="" loading="lazy" data-logo-id="${esc(id)}">` : '';
   return `<span class="mono" aria-hidden="true">${letter}${img}</span>`;
 }
 function positionRow(sec, p) {
@@ -1775,42 +1778,87 @@ function reportSnapshot() {
 }
 
 let repTimer = 0;
+let reportQueue = Promise.resolve(), offRunning = false, reportEpoch = 0;
+const reportOffKey = () => 'report_off_pending:' + (tg?.initDataUnsafe?.user?.id || 'local');
+let offPending = false;
+try { offPending = localStorage.getItem(reportOffKey()) === '1'; } catch(e) {}
+function markReportOff(value) {
+  offPending = value;
+  try { if(value) localStorage.setItem(reportOffKey(),'1'); else localStorage.removeItem(reportOffKey()); } catch(e) {}
+}
+function queueReport(job) {
+  const run = reportQueue.then(job, job);
+  reportQueue = run.catch(() => {});
+  return run;
+}
+function reportStatus(text) {
+  repStatus=text; const el=$('#rep-status'); if(el) el.textContent=text;
+}
+function retryReportOff() {
+  if(!offPending || reportCfg.enabled || offRunning) return;
+  offRunning=true;
+  const epoch=reportEpoch;
+  queueReport(async()=>{
+    if(reportCfg.enabled || epoch!==reportEpoch) return;
+    try {
+      const r=await apiCall('report_off');
+      if(!r?.ok) throw new Error('delete failed');
+      if(epoch===reportEpoch && !reportCfg.enabled) {
+        const persisted=await storeSet('report_cfg',JSON.stringify(reportCfg));
+        if(epoch===reportEpoch && !reportCfg.enabled && persisted) markReportOff(false);
+        if(epoch!==reportEpoch || reportCfg.enabled) return;
+        reportStatus('Отчёт выключен, копия портфеля удалена с сервера');
+      }
+    } catch(e) {
+      if(epoch===reportEpoch && !reportCfg.enabled) reportStatus('Удаление копии ещё не подтверждено. Повторим при подключении.');
+    }
+  }).finally(()=>{offRunning=false;});
+}
 function syncReport(now) {
   clearTimeout(repTimer);
-  repTimer = setTimeout(async () => {
+  if(!reportCfg.enabled) return;
+  const epoch=reportEpoch;
+  repTimer=setTimeout(()=>queueReport(async()=>{
+    if(!reportCfg.enabled || epoch!==reportEpoch) return;
     try {
-      const r = await apiCall('report_save', { settings: reportCfg, snapshot: reportSnapshot() });
-      repStatus = r && r.ok ? 'Сохранено' : 'Не удалось сохранить на сервере';
-    } catch (e) { repStatus = 'Нет связи с сервером, сохраним позже'; }
-    const el = $('#rep-status'); if (el) el.textContent = repStatus;
-  }, now ? 0 : 1200);
+      const r=await apiCall('report_save',{settings:reportCfg,snapshot:reportSnapshot()});
+      if(epoch===reportEpoch && reportCfg.enabled) reportStatus(r?.ok?'Сохранено':'Не удалось сохранить на сервере');
+    } catch(e) { if(epoch===reportEpoch && reportCfg.enabled) reportStatus('Нет связи с сервером'); }
+  }),now?0:1200);
 }
-
 async function setReport(change) {
-  const was = reportCfg.enabled;
-  reportCfg = normReport(Object.assign({}, reportCfg, change));
+  const was=reportCfg.enabled;
+  reportCfg=normReport(Object.assign({},reportCfg,change));
+  reportEpoch++;
   hapticSelect();
-  storeSet('report_cfg', JSON.stringify(reportCfg));
-  if (was && !reportCfg.enabled) {
-    repStatus = 'Отчёт выключен, копия портфеля удалена с сервера';
-    apiCall('report_off').catch(() => { repStatus = 'Нет связи: удалим копию, когда появится интернет'; });
-  } else if (reportCfg.enabled) {
-    repStatus = 'Сохраняем…';
-    syncReport(!was);
+  if(was && !reportCfg.enabled) {
+    clearTimeout(repTimer);
+    markReportOff(true);
+    reportStatus('Удаляем копию портфеля с сервера…');
+    retryReportOff();
+  } else if(reportCfg.enabled) {
+    markReportOff(false);
+    reportStatus('Сохраняем…'); syncReport(!was);
   }
+  const saved=await storeSet('report_cfg',JSON.stringify(reportCfg));
+  if(!saved) alertMsg('Не удалось сохранить настройку в Telegram. Проверьте соединение.');
   render(false);
 }
-
 async function testReport() {
-  const btn = $('[data-act="rep-test"]');
-  if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+  const btn=$('[data-act="rep-test"]');
+  if(btn){btn.disabled=true;btn.textContent='Отправляем…';}
+  const epoch=reportEpoch;
   try {
-    await apiCall('report_save', { settings: reportCfg, snapshot: reportSnapshot() });
-    const r = await apiCall('report_test');
-    if (r && r.ok) { haptic('success'); alertMsg('Отправили пример в чат с ботом NAMA Invest.'); }
+    const r=await queueReport(async()=>{
+      if(!reportCfg.enabled || epoch!==reportEpoch) return null;
+      const saved=await apiCall('report_save',{settings:reportCfg,snapshot:reportSnapshot()});
+      if(!saved?.ok || !reportCfg.enabled || epoch!==reportEpoch) return null;
+      return apiCall('report_test');
+    });
+    if(r?.ok){haptic('success');alertMsg('Отправили пример в чат с ботом NAMA Invest.');}
     else alertMsg('Не получилось отправить. Попробуйте через минуту.');
-  } catch (e) { alertMsg('Нет связи с сервером. Попробуйте через минуту.'); }
-  if (btn) { btn.disabled = false; btn.textContent = 'Прислать пример сейчас'; }
+  } catch(e){alertMsg('Нет связи с сервером. Попробуйте через минуту.');}
+  if(btn){btn.disabled=false;btn.textContent='Прислать пример сейчас';}
 }
 
 // ---------- экраны ----------
@@ -1850,7 +1898,7 @@ const SCREENS = {
         <div class="rep-status" id="rep-status">${repStatus}</div>
       </section>
       ${settings}
-      <div class="callout"><b>Где хранится портфель</b>Чтобы бот посчитал отчёт, копия портфеля хранится на сервере NAMA в России. Выключите отчёт — копия удалится.</div>
+      <div class="callout"><b>Где хранится портфель</b>Чтобы бот посчитал отчёт, копия портфеля хранится на сервере NAMA в России. Выключите отчёт — копия будет удалена после подтверждения сервером.</div>
       <p class="note">Отчёт — информация о вашем портфеле, а не совет купить или продать.</p>`;
   },
 
@@ -3502,6 +3550,7 @@ async function init() {
   splashHeader();
   const acc = await access;
   if (acc !== 'approved') { showLock(acc); return; }
+  if(offPending) { reportCfg.enabled=false; reportStatus('Удаление копии ещё не подтверждено.'); retryReportOff(); }
   render();
   if (reportCfg.enabled) setTimeout(() => syncReport(true), 8000);   // свежий снимок, когда цены уже загрузились
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-trans')));
@@ -3513,9 +3562,9 @@ async function init() {
   hideSplash().then(maybeOnboard);
   if (!v) upd.then(late => { if (late) showUpdateBar(late); });
   else showUpdateBar(v);
-  setInterval(() => { if (!document.hidden) refreshPrices(); }, 30000);
+  setInterval(() => { if (!document.hidden) { refreshPrices(); retryReportOff(); } }, 30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pricesAt||Date.now()-pricesAt.getTime()>30000)) refreshPrices();});
-  window.addEventListener('online',()=>{if(!document.hidden) refreshPrices();});
+  window.addEventListener('online',()=>{if(!document.hidden) refreshPrices();retryReportOff();});
   setInterval(() => { if (!document.hidden) findUpdate().then(n => { if (n) showUpdateBar(n); }); }, 20 * 60 * 1000);
 }
 
@@ -3536,7 +3585,8 @@ async function checkAccess() {
     try{if(key)localStorage.removeItem(key);}catch(e){}
     return st;
   } catch (e) {
-    return Date.now() - ok < 14 * 86400000 ? 'approved' : 'offline';
+    const age = Date.now() - ok;
+    return ok > 0 && age >= 0 && age < 14 * 86400000 ? 'approved' : 'offline';
   }
 }
 
