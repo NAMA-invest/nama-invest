@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-rCPXCRJpZgpK+hFS+CaFKshs83LNqpHhfEsBxzDjcFI=' 'sha256-KsfnK6aIK9O2FcBlUNAZP8Ko/0vvRgzPA9kZSQc4fYM=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-OoSyDOh2foxUcqU2Je+SsoyLeF8wzjMLW9GomrJrAyU=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -692,6 +692,431 @@
   .quote-stale {display:block;font-size:11px;color:var(--hint);font-weight:400;}
   @media(max-width:350px){.hero{padding:18px 13px}.row{padding:13px 10px;gap:8px}.home-hero .big{letter-spacing:-1.6px}.bb-btns{gap:5px}nav button{font-size:9px}}
 
+/* Soft Olive design system. Financial model and storage remain unchanged. */
+:root,html[data-theme="light"]{
+ --bg:#F3F1E9;--card:#FAF9F4;--bg2:#E9E8DF;--text:#222521;--hint:#64695F;--line:#DBDDD2;
+ --brand:#535D3B;--brand-2:#424B30;--gold:#505D36;--up:#42643B;--down:#A63B42;--warn:#79551E;
+ --lime:#BFCB91;--olive:#BFCB91;--ink:#222521;--hero-ink:#F8F8F0;--nav-bg:#F3F1E9;
+ --panel:#F3F1E9;--panel-strong:#FAF9F4;--shadow:none;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light;
+}
+html[data-theme="dark"]{
+ --bg:#292D27;--card:#32372E;--bg2:#393F35;--text:#F0F1E8;--hint:#B6BBAE;--line:#454B40;
+ --brand:#BFCB91;--brand-2:#D1DAAA;--gold:#CAD7A1;--up:#B6D6A4;--down:#F1A2A4;--warn:#E6C58A;
+ --lime:#BFCB91;--olive:#BFCB91;--ink:#222521;--hero-ink:#F8F8F0;--nav-bg:#292D27;
+ --panel:#292D27;--panel-strong:#32372E;--shadow:none;color-scheme:dark;
+}
+html{background:var(--bg);scroll-padding-top:calc(12px + var(--top-inset,0px));}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.45;}
+main{max-width:560px;min-height:100dvh;padding:calc(16px + var(--top-inset,0px)) 20px calc(90px + max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));}
+h1{font-size:30px;font-weight:680;letter-spacing:-1.1px;line-height:1.15;overflow-wrap:anywhere;}
+h2{font-size:18px;font-weight:650;letter-spacing:-.4px;margin:26px 0 11px;}
+.group,.form-card,.wheel-card,.mv,.lesson-card{border:1px solid var(--line);border-radius:20px;box-shadow:none;background:var(--card);}
+.group{margin:0 0 10px;}
+.row{padding:14px 12px;gap:12px;min-height:60px;}
+.row .main{min-width:0;}.row .title{font-weight:600;line-height:1.3;overflow-wrap:anywhere;}.row .sub{font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+.row .right,.row .right-stack{max-width:51%;min-width:0;white-space:normal;overflow-wrap:anywhere;font-weight:640;}
+.row .right .sub{font-weight:450;}.chev{font-size:20px;color:var(--hint);font-weight:400;}
+.btn{min-height:50px;border-radius:16px;background:var(--brand);color:#fff;font-size:15px;font-weight:650;box-shadow:none;}
+html[data-theme="dark"] .btn:not(.ghost):not(.danger){color:#222521;}
+.btn.ghost{color:var(--text);background:var(--card);border:1px solid var(--line);}.btn.danger{background:transparent;color:var(--down);}
+.icon-btn{width:44px;height:44px;border-radius:15px;box-shadow:none;background:var(--card);border:1px solid var(--line);}
+.icon-btn svg{width:21px;height:21px;}.bb-btns{gap:7px;}.brandbar{margin:0 0 18px;}
+.logo{font-size:26px;letter-spacing:-1.25px;font-weight:750;gap:0;}.logo em{color:var(--gold);}.logo svg{display:none;}
+.seg{border-radius:13px;background:var(--bg2);}.seg::before{background:var(--card);box-shadow:none;border-radius:10px;}.seg button{min-height:40px;padding:8px 4px;font-size:13px;}.seg-sm button{min-height:34px;padding:5px 12px;}.seg button.on{font-weight:650;}
+.hero{background:#222521;color:#F8F8F0;border-radius:22px;padding:20px;box-shadow:none;--text:#F8F8F0;--hero-ink:#F8F8F0;--hint:#B9BEB0;--line:#454A3F;--bg2:#343A30;--bg:#222521;--card:#343A30;--gold:#BFCB91;--up:#C8D6A0;--down:#F0A4A4;--warn:#E6C58A;}
+.hero::after,.ob-card::after{display:none;}.hero .big,.hero .big.mid{font-weight:650;letter-spacing:-1.6px;color:var(--text);font-size:clamp(30px,8.6vw,43px);}
+.hero .hero-top{font-weight:500;}.hero .seg{background:#343A30;}.hero .seg::before{background:#BFCB91;}.hero .seg button{color:#D2D5C9;}html[data-theme] .hero .seg button.on{color:#222521;}
+.hero .rep-head .m,.hero .cur-legend b,.hero .chart-meta .strong{color:var(--text);}.hero .btn{background:#BFCB91;color:#222521;}.hero .chart-empty{background:#343A30;}.hero .chart-svg.up{color:#BFCB91;}.hero .sw.on{background:#BFCB91;}.hero .sw:not(.on){background:#64695F;}
+.hero-stats .v{font-weight:650;}.hero-stats .k{font-weight:450;}.hero .hero-stats{margin-top:15px;padding-top:12px;}
+.chart-svg{touch-action:pan-y;}.c-area{fill-opacity:.045;}.c-line{stroke-width:1.8;}.chart-meta{font-size:12px;flex-wrap:wrap;}.chart-axis{font-size:11px;}.chart .note{line-height:1.4;}
+input,select{min-height:44px;border-radius:13px;}input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 2px var(--olive);}
+label.fr{padding:2px 12px;gap:8px;min-height:55px;font-size:14px;}.fr>span{max-width:55%;white-space:normal;}.fr input,.fr select{font-size:16px;}.ed-sum{flex-wrap:wrap;}.ed-actions{bottom:calc(76px + max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));margin-left:-20px;margin-right:-20px;padding:10px 20px 4px;}
+.back{min-height:44px;color:var(--gold);font-size:14px;}.back::before{content:'‹ ';font-size:20px;vertical-align:-1px;}.h2link{min-height:44px;display:inline-flex;align-items:center;}.note{color:var(--hint);font-size:12px;}.skel{background:var(--line);}
+.sec-ic,html[data-theme] .sec-ic{width:40px;height:40px;border-radius:13px;background:var(--bg2);color:var(--text);--cut:var(--bg2);}.sec-ic svg{width:21px;height:21px;}
+html[data-theme] .wh-date.cpn,html[data-theme] .wh-date.div{background:var(--bg2);color:var(--gold);}.lesson-card .bk{background:var(--brand);}.lesson-card .bk svg{stroke:var(--bg);}
+nav{width:min(100%,560px);max-width:560px;bottom:0;padding:7px 10px calc(7px + max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));border:0;border-top:1px solid var(--line);border-radius:0;background:var(--nav-bg);box-shadow:none;}
+nav button{min-height:54px;font-size:10px;font-weight:500;gap:3px;padding:2px 0;white-space:nowrap;}
+nav button svg{width:42px;height:32px;padding:6px 11px;border-radius:11px;}nav button.on svg{background:#BFCB91;color:#222521;animation:none;}html[data-theme] nav button.on{font-weight:650;color:var(--text);}
+button:focus-visible,a:focus-visible{outline:2px solid #87965D;outline-offset:3px;}
+/* Split screen: native vertical scrolling, no touch hijacking. The upper block stays behind the opaque sheet. */
+main.olive-split{padding:0 0 calc(80px + max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));background:#222521;}
+.olive-top{padding:calc(16px + var(--top-inset,0px)) 22px 22px;background:#222521;color:#F8F8F0;--text:#F8F8F0;--hint:#B9BEB0;--line:#454A3F;--bg:#222521;--bg2:#343A30;--card:#343A30;--gold:#BFCB91;--up:#C8D6A0;--down:#F0A4A4;--warn:#E6C58A;}
+.olive-top .brandbar{margin-bottom:20px;}.olive-top .logo em{color:#BFCB91;}.olive-top .icon-btn{background:#343A30;color:#F8F8F0;border:1px solid #454A3F;}
+.olive-top h1{color:#F8F8F0;margin:0 0 7px;}.olive-top .big{color:#F8F8F0;}.olive-top .hero{padding:0;background:transparent;margin:0;border-radius:0;overflow:visible;}.olive-top .hero .big{margin:5px 0 5px;}.olive-top .home-hero .big{text-align:left;font-size:clamp(36px,10.3vw,53px);letter-spacing:-2px;}.olive-top .home-hero .big .currency{font-size:.72em;}.olive-top .home-hero .hero-top{align-items:flex-start;justify-content:space-between;flex-direction:row;gap:10px;}.olive-top .home-hero .sub-line{text-align:left;}.olive-top .chart{margin:16px 0 9px;}.olive-top .seg::before{background:#BFCB91;}.olive-top .seg button{color:#D2D5C9;}html[data-theme] .olive-top .seg button.on{color:#222521;}.olive-top .hint{color:#B9BEB0;}
+.olive-top.sticky-top{position:sticky;top:calc(-1 * var(--top-inset,0px));z-index:0;}
+.olive-sheet{position:relative;z-index:1;background:var(--panel);color:var(--text);border-radius:28px 28px 0 0;padding:20px 20px 28px;min-height:calc(100dvh - 82px - max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));}
+.olive-sheet::before{content:'';display:block;width:32px;height:4px;border-radius:5px;background:var(--line);margin:-8px auto 16px;}
+.olive-sheet .group.flat{border:0;border-radius:0;background:transparent;}.olive-sheet .flat .row{padding-left:0;padding-right:0;}.olive-sheet .flat .row .right{font-size:15px;}
+.olive-sheet h2:first-child{margin-top:0;}.olive-sheet .note:first-child{margin-top:0;}
+.olive-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.olive-duo>button,.olive-duo>div{background:var(--panel-strong);border:1px solid var(--line);color:var(--text);border-radius:19px;padding:13px;min-height:130px;text-align:left;font:inherit;min-width:0;}
+.olive-duo>button{cursor:pointer;}.olive-duo .mini-ring{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;text-align:center;}.olive-duo .mini-ring svg{width:94px;height:94px;}.olive-duo .mini-ring span{font-size:12px;color:var(--hint);}.olive-next{display:flex;flex-direction:column;gap:7px;justify-content:center;}.olive-next svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;}.olive-next .k{font-size:12px;color:var(--hint);}.olive-next strong{font-size:23px;letter-spacing:-.8px;line-height:1.1;}.olive-next small{font-size:12px;overflow-wrap:anywhere;color:var(--hint);}
+.olive-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px;}.olive-metrics>div{padding:15px 12px;background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;min-width:0;}.olive-metrics .k{font-size:12px;color:var(--hint);}.olive-metrics .v{font-size:19px;font-weight:650;letter-spacing:-.5px;overflow-wrap:anywhere;margin-top:3px;}.olive-metrics small{font-size:11px;color:var(--hint);}
+.olive-ring{width:126px;height:126px;display:block;flex-shrink:0;}.olive-allocation{display:flex;align-items:center;gap:16px;padding:10px 0;}.olive-legend{flex:1;min-width:0;}.olive-legend div{display:flex;align-items:center;gap:7px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line);}.olive-legend div:last-child{border:0;}.olive-legend b{margin-left:auto;font-size:12px;white-space:nowrap;}.olive-legend i{width:9px;height:9px;border-radius:50%;flex:none;}
+.olive-bars{color:#BFCB91!important;}.olive-bars .bar{fill:#899467;}.olive-bars .bar:last-of-type{fill:#BFCB91;}.olive-bars .bar.selected{fill:#E5EACF;}.olive-bars .bar-grid{stroke:#B9BEB0;stroke-opacity:.17;stroke-dasharray:3 4;}.olive-bars .bar-axis{fill:#B9BEB0;font-size:10px;}.olive-bars .c-dot{display:none;}.olive-bars .c-cross{stroke:#D3D9C1;}
+.olive-section-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;background:#343A30;border-radius:13px;margin:15px 0 0;}.olive-section-tabs button{font:inherit;font-size:12px;min-height:44px;padding:5px 1px;border:0;border-radius:10px;background:transparent;color:#D2D5C9;cursor:pointer;}.olive-section-tabs button[aria-pressed=true]{background:#BFCB91;color:#222521;font-weight:650;}
+.olive-tools .row{min-height:54px;}.olive-tools .row .title{font-weight:560;}.olive-tools .icon{width:35px;height:35px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;flex:none;}.olive-tools .icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.olive-filter{display:flex;gap:6px;margin:12px 0 16px;}.olive-filter button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--hint);font:inherit;font-size:13px;}.olive-filter button.on{background:var(--brand);color:#fff;border-color:transparent;}html[data-theme=dark] .olive-filter button.on{color:#222521;}
+.olive-date{font-size:12px;font-weight:600;color:var(--hint);padding:10px 12px 5px;}.olive-tools a{color:var(--gold);}.olive-top .back{color:#D5DCC6;}.olive-top .market-status{color:#B9BEB0;}
+#splash,html[data-theme="dark"] #splash{background:#222521;}.sp-word{color:#F3F1E9;}.sp-word em{color:#BFCB91;}.sp-sq{stroke:#BFCB91;}.sp-core{fill:#BFCB91;}.ob-card{background:#222521;color:#F3F1E9;}.ob-card .k,.ob-card .s{color:#B9BEB0;}.pi-chart .ln{stroke:#BFCB91;}.pi-chart .ar{fill:#BFCB9120;}.pi-chart .ln.own{stroke:#899467;}.pi-chart .goal{stroke:#B9BEB0;}.pi-chart .gl,.pi-chart .ax{fill:#B9BEB0;}.pi-chart .dot{fill:#BFCB91;stroke:#222521;}.pi-bar{background:#343A30;}.pi-bar i{background:#BFCB91;}
+@media(max-width:360px){main{padding-left:14px;padding-right:14px;}.olive-top{padding-left:16px;padding-right:16px;}.olive-sheet{padding-left:14px;padding-right:14px;}.olive-duo>button{padding:10px;}.olive-allocation{gap:9px;}.olive-ring{width:105px;height:105px;}.olive-legend div{font-size:12px;}.olive-section-tabs button{font-size:11px;}.row{gap:8px;}.row .right{font-size:13px;}.olive-top .home-hero .big{letter-spacing:-1.3px;}.olive-metrics .v{font-size:17px;}}
+@media(min-width:561px){main.olive-split{border-inline:1px solid var(--line);}nav{border-inline:1px solid var(--line);}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
+/* Compact composition, legible at 320px and with the iOS safe area. */
+main.olive-split{background:var(--panel);}
+.olive-top{padding-top:calc(12px + var(--top-inset,0px));padding-bottom:18px;}
+.olive-top .brandbar{margin-bottom:13px;}.olive-top .chart{margin:12px 0 7px;}
+.olive-top .home-hero .big{margin:3px 0 4px;}.olive-top .hero .hero-top{min-height:18px;}
+.olive-top .seg button{min-height:36px;padding:6px 3px;}
+.olive-sheet{padding-top:17px;}.olive-sheet::before{margin-bottom:12px;}
+.olive-duo>button,.olive-duo>div{min-height:113px;padding:12px;}.olive-duo .mini-ring svg{width:90px;height:90px;}
+.olive-sheet .flat .row{min-height:61px;padding-top:10px;padding-bottom:10px;}
+.olive-chart-details{margin:5px 0 0;font-size:11px;line-height:1.45;color:var(--hint);}.olive-chart-details summary{cursor:pointer;min-height:24px;padding:3px 0;}.olive-chart-details p{margin:3px 0 8px;}
+.olive-top .brandbar .back{margin:0;padding:0;min-height:44px;}.olive-top .olive-back{margin-top:-6px;margin-bottom:8px;}
+.olive-top .olive-back .back{margin-bottom:0;min-height:32px;}
+.olive-metrics>div{padding:12px;}.olive-metrics .v{font-size:clamp(16px,4.7vw,21px);}
+nav{z-index:10;}.olive-filter button:active,.olive-section-tabs button:active{opacity:.8;}
+@supports(overflow:clip){body{overflow-x:clip;}}
+@media(max-width:360px){.olive-top .brandbar{margin-bottom:10px;}.olive-duo .mini-ring svg{width:80px;height:80px;}.olive-next strong{font-size:20px;}.olive-sheet .flat .row .right{font-size:13px;}.olive-sheet .flat .spark{width:34px;}.olive-sheet .flat .spark svg{width:34px;}.row .right,.row .right-stack{max-width:48%;}}
+/* Overlap preserves the rounded top edge while the bottom of the page stays milk-coloured. */
+.olive-top{padding-bottom:30px;}.olive-sheet{margin-top:-12px;}
+.pop{background:#222521;color:#F3F1E9;}.pop-star .sq,.pop-star .ray{stroke:#BFCB91;}.pop-star .core{fill:#BFCB91;}.pop-btn{background:#BFCB91;color:#222521;}
+.ob-ico{background:#535D3B;}.ob-ico svg,.upd svg{stroke:#BFCB91;}.upd b{color:#BFCB91;}.pi-tip{border-color:#BFCB91;}.steps li::before{background:var(--brand);color:white;}html[data-theme=dark] .steps li::before{color:#222521;}
+.olive-market{margin:12px 0;color:var(--hint);font-size:12px;line-height:1.5;}.olive-market summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;}.olive-market summary::-webkit-details-marker{display:none;}.olive-market summary::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--up);flex:none;}.olive-market.problem summary::before{background:var(--warn);}.olive-market summary::after{content:'›';margin-left:auto;font-size:18px;}.olive-market[open] summary::after{transform:rotate(90deg);}.olive-market p{margin:0 0 8px;padding:0 0 0 15px;}
+.olive-top .market-status,.olive-top .olive-market{color:#B9BEB0;}
+.pop-backdrop{background:#15181265;backdrop-filter:blur(3px);animation:fade-in .18s ease both;}.pop{max-width:330px;border-radius:24px;padding:24px 20px 20px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none;animation:fade-up .22s var(--ease) both;}.olive-confirm-icon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 14px;border-radius:16px;background:#BFCB91;color:#222521;}.olive-confirm-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}.pop-title{color:var(--text);font-size:19px;font-weight:650;}.pop-qty{font-size:27px;font-weight:650;}.pop-qty .u{font-size:18px;}.pop-sub{color:var(--hint);font-size:13px;}.pop-btn{background:var(--brand);color:#fff;min-height:48px;}html[data-theme=dark] .pop-btn{color:#222521;}.pop-qty,.pop-name,.pop-sub,.pop-btn{animation:none;}.pop-backdrop.closing,.pop-backdrop.closing .pop{animation-duration:.16s;}
+
+/* Presentation-only refinement. The approved palette is unchanged. */
+.olive-top{padding-inline:22px;padding-bottom:24px;}
+.olive-top .brandbar{margin-bottom:10px;}
+.olive-top .brandbar .logo{font-size:27px;font-weight:750;letter-spacing:-1.1px;}
+.olive-top .icon-btn{width:42px;height:42px;}
+.olive-top .home-hero .big{font-size:clamp(36px,12vw,52px);font-weight:720;letter-spacing:-2.1px;line-height:1.04;margin:6px 0;}
+.olive-top .hero-top,.olive-top .hint{color:#D2D5C9;}
+.olive-top .sub-line{font-size:13px;line-height:1.4;}
+.olive-top .sub-line .up,.olive-top .sub-line .pos{color:#BFCB91;font-weight:650;}
+.olive-top .chart{margin:10px 0 3px;}
+.olive-bars .bar{fill:#BFCB91;fill-opacity:.68;}
+.olive-bars .bar:last-of-type,.olive-bars .bar.selected{fill:#BFCB91;fill-opacity:1;}
+.olive-bars .bar-axis{fill:#D2D5C9;}
+.olive-top .seg button{min-height:38px;}
+.olive-sheet{padding-inline:20px;padding-top:16px;}
+.olive-duo{gap:10px;margin-bottom:8px;}
+.olive-duo>button{min-height:108px;padding:12px;border-radius:20px;}
+.olive-duo .mini-ring{background:var(--panel);border-color:var(--line);}
+.olive-duo .mini-ring svg{width:94px;height:94px;}
+.olive-next{gap:5px;}
+.olive-next .k{font-size:12px;font-weight:550;}
+.olive-next strong{font-size:25px;}
+.olive-next svg{width:19px;height:19px;}
+.olive-sheet .flat .row{min-height:58px;padding-block:9px;}
+.olive-sheet .row .title{font-size:15px;line-height:1.25;font-weight:620;}
+.olive-sheet .row .right{font-size:15px;font-weight:680;letter-spacing:-.25px;}
+.olive-sheet .row .sub{font-size:12px;line-height:1.35;}
+.olive-sheet .sec-ic{width:38px;height:38px;border-radius:13px;}
+.olive-sheet .flat .sec-ic{background:var(--bg2);}
+.olive-sheet .chev{font-size:19px;}
+.olive-sheet h2{font-size:19px;letter-spacing:-.5px;margin:20px 0 10px;}
+.olive-sheet .olive-metrics{gap:10px;margin-bottom:16px;}
+.olive-metrics>div{padding:14px 12px;border-radius:18px;}
+.olive-metrics .v{font-size:clamp(18px,5.5vw,23px);font-weight:700;}
+.olive-allocation{gap:17px;padding:8px 0 15px;}
+.olive-ring{width:132px;height:132px;}
+.olive-legend div{padding:8px 0;}
+.olive-filter{margin:4px 0 16px;gap:4px;padding:3px;background:var(--bg2);border-radius:14px;}
+.olive-filter button{border:0;background:transparent;min-height:38px;color:var(--text);}
+.olive-filter button.on{background:#BFCB91;color:#222521;font-weight:650;}
+.olive-filter+.group{border:0;border-radius:0;background:transparent;}
+.olive-filter+.group .row{padding-inline:0;}
+.olive-date{padding:12px 0 5px;font-weight:650;}
+.olive-tools.group{border:0;border-radius:0;background:transparent;}
+.olive-tools .row{padding-inline:0;min-height:54px;}
+.olive-tools .icon{width:38px;height:38px;border-radius:13px;}
+nav button{font-size:10px;}
+nav button.on svg{background:#BFCB91;color:#222521;}
+@media(max-width:360px){.olive-top,.olive-sheet{padding-inline:15px;}.olive-ring{width:108px;height:108px;}.olive-allocation{gap:9px;}.olive-duo .mini-ring svg{width:80px;height:80px;}.olive-sheet .row .right{font-size:13px;}.olive-sheet .row .title{font-size:14px;}}
+
+/* Dark theme refinement only: preserve Soft Olive accent and all light styles. */
+html[data-theme="dark"] {
+  --bg:#181A17; --panel:#181A17;
+  --card:#2B2F29; --panel-strong:#2B2F29; --bg2:#343932;
+  --text:#F3F1E9; --hint:#C3C7BA; --line:#474D42;
+  --nav-bg:#222521; --brand:#BFCB91; --gold:#BFCB91;
+  --up:#B6D6A4; --down:#F1A2A4; --warn:#E6C58A;
+}
+html[data-theme="dark"] .olive-sheet {border-top:1px solid #474D42;}
+html[data-theme="dark"] .olive-sheet::before {background:#777E70;}
+html[data-theme="dark"] .olive-duo .mini-ring {background:var(--panel-strong);}
+html[data-theme="dark"] .olive-sheet .flat .sec-ic,
+html[data-theme="dark"] .olive-tools .icon {background:var(--card);color:#BFCB91;--cut:var(--card);}
+html[data-theme="dark"] .olive-top .olive-bars .bar {fill:#BFCB91;fill-opacity:.82;}
+html[data-theme="dark"] .olive-top .olive-bars .bar:last-of-type,
+html[data-theme="dark"] .olive-top .olive-bars .bar.selected {fill:#BFCB91;fill-opacity:1;}
+html[data-theme="dark"] .olive-ring circle[stroke="#4E5838"] {stroke:#76835B;}
+html[data-theme="dark"] .olive-legend i[style*="#4E5838"] {background:#76835B!important;}
+html[data-theme="dark"] nav {border-top-color:#474D42;}
+html[data-theme="dark"] nav button:not(.on) {color:#C3C7BA;}
+html[data-theme="dark"] .seg:not(.hero .seg):not(.olive-top .seg)::before {background:#BFCB91;}
+html[data-theme="dark"] .seg:not(.hero .seg):not(.olive-top .seg) button.on {color:#222521;}
+html[data-theme="dark"] input::placeholder {color:#A8AFA0;opacity:1;}
+html[data-theme="dark"] .fr:focus-within {background:#343932;}
+html[data-theme="dark"] .btn:not(.ghost):not(.danger):active {background:#AEBB80;}
+html[data-theme="dark"] .pop-backdrop {background:#10120FD0;}
+html[data-theme="dark"] .ed-actions {background:var(--bg);}
+html[data-theme="dark"] :is(button,a):focus-visible {outline-color:#BFCB91;}
+
+
+/* NAMA / Soft Olive — Stage 01: shared visual foundations.
+   No changes to theme colors, markup, data, charts, navigation or scripts. */
+:root {
+  --ds-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --ds-xs:12px; --ds-sm:14px; --ds-body:16px; --ds-heading:20px;
+  --ds-title:30px; --ds-amount:clamp(35px, 11.5vw, 52px);
+  --ds-regular:400; --ds-medium:500; --ds-semibold:600; --ds-bold:700;
+  --ds-4:4px; --ds-8:8px; --ds-12:12px; --ds-16:16px; --ds-20:20px; --ds-24:24px;
+  --ds-radius-control:12px; --ds-radius-button:16px; --ds-radius-card:20px;
+  --ds-touch:44px;
+}
+body {font-family:var(--ds-font);font-size:var(--ds-body);font-weight:var(--ds-regular);line-height:1.45;}
+button,input,select,textarea {font-family:inherit;}
+h1 {font-size:var(--ds-title);font-weight:var(--ds-bold);letter-spacing:-.9px;line-height:1.14;}
+h2,.olive-sheet h2 {font-size:var(--ds-heading);font-weight:var(--ds-semibold);letter-spacing:-.35px;line-height:1.25;margin:var(--ds-24) 0 var(--ds-12);}
+.olive-top,.olive-sheet {padding-inline:var(--ds-20);}
+.olive-top .brandbar {margin-bottom:var(--ds-16);}
+.olive-top .brandbar .logo {font-size:28px;font-weight:var(--ds-bold);letter-spacing:-1px;line-height:1;}
+.olive-top .home-hero .big {font-size:var(--ds-amount);font-weight:var(--ds-bold);line-height:1.06;letter-spacing:-1.6px;margin:var(--ds-8) 0;}
+.hero .big,.hero .big.mid,.olive-top .big,.olive-metrics .v,.olive-next strong,.pop-qty,.ed-sum,.row .right,.row .right-stack,.chart-meta,.num,.result .line,.wh-amt .v {font-variant-numeric:tabular-nums lining-nums;}
+.hero .big,.hero .big.mid {font-weight:var(--ds-semibold);line-height:1.12;letter-spacing:-1px;}
+.olive-top .home-hero .hero-top,.olive-top .sub-line {font-size:var(--ds-sm);line-height:1.4;}
+.olive-top .chart-meta {font-size:var(--ds-xs);}
+.group,.form-card,.wheel-card,.mv,.lesson-card,.olive-duo>button,.olive-duo>div,.olive-metrics>div {border-radius:var(--ds-radius-card);}
+.olive-duo,.olive-sheet .olive-metrics {gap:var(--ds-12);}
+.olive-duo>button,.olive-duo>div,.olive-metrics>div {padding:var(--ds-12);}
+.olive-sheet .row,.row {gap:var(--ds-12);min-height:64px;}
+.olive-sheet .flat .row,.olive-tools .row {min-height:60px;padding-block:var(--ds-12);}
+.olive-sheet .row .title,.row .title {font-size:var(--ds-body);font-weight:var(--ds-semibold);line-height:1.25;}
+.olive-sheet .row .right,.olive-sheet .flat .row .right,.row .right {font-size:var(--ds-sm);font-weight:var(--ds-bold);letter-spacing:0;line-height:1.35;}
+.olive-sheet .row .sub,.row .sub,.note,.olive-metrics .k,.olive-metrics small,.olive-next .k,.olive-next small,.olive-date {font-size:var(--ds-xs);line-height:1.45;}
+.olive-date {font-weight:var(--ds-semibold);padding:var(--ds-16) 0 var(--ds-8);}
+.olive-next strong {font-weight:var(--ds-bold);letter-spacing:-.6px;}
+.olive-metrics .v {font-weight:var(--ds-bold);letter-spacing:-.4px;}
+.btn,.pop-btn {min-height:52px;border-radius:var(--ds-radius-button);font-size:var(--ds-body);font-weight:var(--ds-semibold);line-height:1.25;}
+.icon-btn,.olive-top .icon-btn {width:var(--ds-touch);height:var(--ds-touch);border-radius:var(--ds-radius-control);flex-shrink:0;}
+.icon-btn svg {width:22px;height:22px;}
+.sec-ic,html[data-theme] .sec-ic,.olive-sheet .sec-ic,.olive-tools .icon {width:40px;height:40px;flex-shrink:0;border-radius:var(--ds-radius-control);}
+.sec-ic svg,.olive-tools .icon svg {width:21px;height:21px;}
+.seg,.olive-section-tabs,.olive-filter {border-radius:var(--ds-radius-control);}
+.seg::before,.olive-section-tabs button,.olive-filter button {border-radius:9px;}
+.seg button,.olive-top .seg button,.olive-section-tabs button,.olive-filter button {min-height:var(--ds-touch);font-weight:var(--ds-medium);line-height:1.2;}
+.seg button.on,.olive-section-tabs button[aria-pressed=true],.olive-filter button.on {font-weight:var(--ds-semibold);}
+label.fr {min-height:60px;padding-inline:var(--ds-16);font-size:var(--ds-sm);gap:var(--ds-12);}
+.fr input,.fr select {font-size:var(--ds-body);min-height:var(--ds-touch);font-variant-numeric:tabular-nums;}
+input,select {border-radius:var(--ds-radius-control);}
+.fr input,.fr select {border-radius:0;}
+nav button {font-size:11px;font-weight:var(--ds-medium);min-height:58px;line-height:1.2;gap:var(--ds-4);}
+nav button svg {width:44px;height:34px;padding:7px 12px;border-radius:var(--ds-radius-control);}
+html[data-theme] nav button.on {font-weight:var(--ds-semibold);}
+/* Compact devices keep the same type scale where possible; preserve room for amounts. */
+@media(max-width:360px) {
+  .olive-top,.olive-sheet {padding-inline:var(--ds-16);}
+  h1 {font-size:28px;}
+  .olive-sheet .row,.row {gap:var(--ds-8);}
+  .olive-sheet .row .title,.row .title {font-size:var(--ds-sm);}
+  .olive-sheet .row .right,.olive-sheet .flat .row .right,.row .right {font-size:13px;}
+  .olive-sheet .sec-ic,.olive-tools .icon {width:36px;height:36px;}
+  nav button {font-size:10px;}
+  label.fr {padding-inline:var(--ds-12);gap:var(--ds-8);}
+}
+
+
+/* Stage 2: overview only; original palette and other tabs remain unchanged. */
+.olive-home .olive-top .home-hero .big{font-size:clamp(35px,12.4vw,55px);line-height:1.04;letter-spacing:-1.9px;overflow-wrap:anywhere;}
+.olive-home .olive-top .chart{margin:14px 0 6px;}
+.olive-home .home-chart-meta{min-height:26px;justify-content:space-between;gap:6px;align-items:baseline;}
+.olive-home .home-chart-meta .strong{font-size:16px;font-weight:650;}
+.olive-home .home-chart-meta .cm-b{white-space:nowrap;margin-left:auto;}
+.olive-home .home-chart-reset{background:transparent;color:#BFCB91;border:0;font:inherit;font-size:19px;width:32px;height:26px;padding:0;line-height:1;cursor:pointer;}
+.olive-home .home-chart-reset[hidden]{display:none;}
+.olive-home .olive-bars .bar{fill:#899467;transition:fill .16s ease;}
+.olive-home .olive-bars .bar.latest{fill:#BFCB91;}
+.olive-home .olive-bars .bar.selected{fill:#F3F1E9;}
+.olive-home .olive-bars .bar-marker{fill:#BFCB91;stroke:#222521;stroke-width:1.5;}
+.olive-home .olive-bars .bar-grid{stroke-opacity:.19;}
+.olive-home .olive-bars .bar-axis{font-size:10px;}
+.olive-home .home-chart-axis{font-size:11px;margin-top:3px;}
+.olive-home .home-chart-controls{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:2px 0 0;}
+.olive-home .home-chart-controls .olive-chart-details{flex:1;min-width:0;margin:0;}
+.olive-home .home-chart-controls summary{min-height:36px;padding:8px 0;font-size:11px;}
+.olive-home .home-chart-scale{flex:none;min-height:36px;border:0;background:transparent;color:#BFCB91;font:inherit;font-size:11px;padding:6px 0 6px 8px;cursor:pointer;}
+.olive-home .home-chart-scale span{margin-left:3px;}
+.olive-home .olive-sheet{border-radius:28px 28px 0 0;padding-top:16px;}
+.olive-home .olive-sheet::before{width:30px;height:4px;margin:-8px auto 13px;}
+.olive-home .olive-duo .mini-ring svg{width:99px;height:99px;}
+.olive-home .olive-duo .mini-ring,.olive-home .olive-next{min-height:124px;}
+.olive-home .olive-next strong{font-size:clamp(20px,6vw,26px);}
+@media(max-width:360px){.olive-home .olive-top .home-hero .big{letter-spacing:-1.1px;}.olive-home .home-chart-controls summary,.olive-home .home-chart-scale{font-size:10px;}.olive-home .olive-duo .mini-ring svg{width:88px;height:88px;}}
+
+
+/* Stage 3 — asset detail only. Reuses the approved theme tokens. */
+.olive-top.asset-detail-frame{padding-bottom:22px;}
+.asset-detail-top .asset-detail-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:12px;}
+.asset-detail-nav .back{margin:0;color:var(--text);min-height:44px;}
+.asset-detail-top .asset-identity{display:flex;align-items:center;gap:12px;min-width:0;margin:2px 0 12px;}
+.asset-detail-top .asset-identity .mono{width:48px;height:48px;flex-shrink:0;border-radius:50%;background:#F3F1E9;color:#535D3B;font-size:23px;}
+.asset-detail-top .asset-identity .mono img{width:100%;height:100%;object-fit:contain;}
+.asset-detail-top .asset-identity h1{font-size:clamp(20px,5.8vw,25px);line-height:1.16;letter-spacing:-.6px;margin:0 0 4px;overflow-wrap:anywhere;}
+.asset-detail-top .asset-ticker{font-size:12px;color:#C3C7BA;overflow-wrap:anywhere;}
+.asset-detail-top .asset-quote-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#D2D5C9;min-height:24px;}
+.asset-detail-top .asset-quote-value{font-size:clamp(30px,10.6vw,46px);font-weight:720;letter-spacing:-1.5px;line-height:1.08;margin:5px 0 6px;overflow-wrap:anywhere;}
+.asset-detail-top .asset-quote-state{font-size:12px;color:#C3C7BA;line-height:1.4;min-height:18px;}
+.asset-detail-top .asset-quote-state .up{color:#BFCB91;}
+.asset-detail-top .asset-chart-caption{font-size:11px;color:#C3C7BA;margin-top:8px;line-height:1.45;}
+.asset-detail-top .chart{margin:8px 0 6px;}
+.asset-detail-top .chart-svg .c-line{stroke-width:2;}
+.asset-detail-top .chart-svg .c-area{fill-opacity:.045;}
+.asset-detail-top .chart-svg.up{color:#BFCB91;}
+.asset-detail-top .chart-svg.down{color:#F0A4A4;}
+.asset-detail-sheet .asset-position-summary{padding:13px;background:var(--panel-strong);border:1px solid var(--line);border-radius:20px;}
+.asset-detail-sheet .asset-position-summary .asset-label{font-size:13px;color:var(--hint);line-height:1.4;}
+.asset-detail-sheet .asset-position-summary .asset-value{font-size:clamp(25px,8vw,34px);line-height:1.12;font-weight:720;letter-spacing:-.8px;margin:6px 0;overflow-wrap:anywhere;}
+.asset-detail-sheet .asset-position-summary .asset-result{font-size:14px;font-weight:650;line-height:1.4;margin-bottom:10px;overflow-wrap:anywhere;}
+.asset-detail-sheet .asset-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;border-top:1px solid var(--line);padding-top:10px;}
+.asset-detail-sheet .asset-stats>div{min-width:0;}
+.asset-detail-sheet .asset-stats .k{font-size:12px;color:var(--hint);line-height:1.4;}
+.asset-detail-sheet .asset-stats .v{font-size:15px;font-weight:650;line-height:1.35;margin-top:4px;overflow-wrap:anywhere;}
+.asset-detail-sheet .asset-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px;}
+.asset-detail-sheet .asset-actions .btn{margin:0;min-height:48px;padding:10px 8px;font-size:13px;}
+.asset-detail-sheet .asset-actions .btn:only-child{grid-column:1/-1;}
+.asset-detail-sheet .asset-lot{padding:12px 0;border-bottom:1px solid var(--line);}
+.asset-detail-sheet .asset-lot:last-child{border-bottom:0;}
+.asset-detail-sheet .asset-lot-main{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.asset-detail-sheet .asset-lot-main>div{min-width:0;overflow-wrap:anywhere;}
+.asset-detail-sheet .asset-lot-main .hint{font-size:12px;margin:4px 0 0;}
+.asset-detail-sheet .asset-info .detail-row{gap:12px;align-items:flex-start;}
+.asset-detail-sheet .asset-info .detail-row>span:last-child{text-align:right;max-width:62%;overflow-wrap:anywhere;}
+.asset-detail-sheet .asset-info .chip{white-space:normal;text-align:right;display:inline-block;}
+.asset-detail-sheet .asset-note{font-size:13px;line-height:1.55;color:var(--hint);margin:8px 0 0;}
+.asset-detail-sheet .asset-payout{padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong);}
+.asset-detail-sheet .asset-payout .asset-lot-main{align-items:center;}
+@media(max-width:360px){.asset-detail-top .asset-identity .mono{width:42px;height:42px;}.asset-detail-sheet .asset-position-summary{padding:13px;}.asset-detail-sheet .asset-stats .v{font-size:14px;}}
+
+
+/* Stage 4: purchase / sale only. Existing palette and other screens unchanged. */
+.trade-form{padding-bottom:12px}.trade-form h1{margin-bottom:3px}.trade-intro{font-size:13px;color:var(--hint);margin:0 0 16px}.trade-identity{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 18px;min-width:0}.trade-identity .mono{width:44px;height:44px;flex-shrink:0}.trade-identity>div{min-width:0}.trade-identity b{display:block;font-size:15px;overflow-wrap:anywhere;white-space:normal}.trade-identity small,.trade-identity .eh-main span{display:block;font-size:12px;color:var(--hint)}.trade-identity .eh-price{font-size:14px;max-width:40%;overflow-wrap:anywhere}.trade-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.trade-field{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;font-size:12px;color:var(--hint);font-weight:600}.trade-wide{grid-column:1/-1}.trade-field input,.trade-field select{box-sizing:border-box;min-width:0;width:100%;height:50px;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px;padding:10px 12px;font-variant-numeric:tabular-nums;box-shadow:none}.trade-field input:focus,.trade-field select:focus{outline:2px solid #BFCB91;outline-offset:1px}.trade-field input[type=date]{padding:6px 8px;min-width:0;font-size:13px}.trade-input-action{display:flex;flex-direction:column;gap:4px;position:relative}.trade-small{align-self:flex-end;background:transparent;color:var(--text);border:0;font-size:12px;font-weight:600;min-height:44px;padding:0 8px;cursor:pointer}.trade-help,.trade-foot{font-size:12px;color:var(--hint);line-height:1.5;margin:10px 0}.trade-summary{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px;margin:16px 0 12px;display:grid;gap:7px}.trade-summary-label{color:var(--hint);font-size:13px}.trade-summary>strong{font-size:30px;font-weight:750;line-height:1.13;letter-spacing:-.7px;overflow-wrap:anywhere}.trade-summary small{font-size:12px;color:var(--hint)}.trade-summary-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;padding-top:7px;border-top:1px solid var(--line)}.trade-summary-row span{color:var(--hint)}.trade-summary-row b{text-align:right;overflow-wrap:anywhere;min-width:0}.trade-submit{margin:8px 0 0}.trade-foot{text-align:center}.trade-form .btn.ghost,.trade-form .btn.danger{margin-top:8px}@media(max-width:350px){.trade-fields{gap:9px}.trade-field input,.trade-field select{padding-inline:8px}.trade-identity .eh-price{font-size:12px}.trade-summary>strong{font-size:26px}}
+
+/* Stage 4 alignment: consistent field header and input rows. */
+.trade-fields{align-items:start;gap:12px}
+.trade-fields .trade-field{display:flex;flex-direction:column;gap:4px;align-self:start;min-width:0}
+.trade-fields .trade-field>span,.trade-fields .trade-field>label{display:flex;align-items:center;min-height:32px;margin:0;padding:0;font:inherit;line-height:1.2;color:var(--hint)}
+.trade-fields div.trade-field{display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:32px 50px;column-gap:4px;row-gap:4px}
+.trade-fields div.trade-field>label{grid-row:1;grid-column:1;min-width:0}
+.trade-fields .trade-input-action{display:contents}
+.trade-fields .trade-input-action>input{grid-row:2;grid-column:1/-1}
+.trade-fields .trade-small{grid-row:1;grid-column:2;align-self:center;justify-self:end;min-height:32px;min-width:36px;line-height:1;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:11px;font-weight:650;white-space:nowrap}
+.trade-fields .trade-small:focus-visible{outline:2px solid #BFCB91;outline-offset:1px}
+.trade-fields input,.trade-fields select{margin:0}
+@media(max-width:350px){.trade-fields{gap:9px}.trade-fields .trade-field>span,.trade-fields .trade-field>label{font-size:11px}.trade-fields .trade-small{padding-inline:4px;font-size:10px}}
+/* Analytics: scoped components on the existing Soft Olive surfaces. */
+.an-top-label{font-size:13px;color:var(--hint);margin-top:14px}.an-top-total{font-size:clamp(34px,9vw,46px);letter-spacing:-1.6px;line-height:1.15;margin:5px 0 18px;font-weight:700;overflow-wrap:anywhere}.an-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--bg2);border-radius:14px}.an-tabs button{font:inherit;font-size:13px;min-height:44px;padding:5px 2px;color:var(--hint);background:transparent;border:0;border-radius:10px}.an-tabs button[aria-pressed=true]{background:#BFCB91;color:#222521;font-weight:650}.an-page h2{margin:23px 0 10px}.an-page>h2:first-child,.an-page>.an-heading:first-child h2{margin-top:0}.an-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.an-heading h2{min-width:0}.an-link{font:inherit;font-size:12px;min-height:44px;padding:4px;color:var(--brand);background:transparent;border:0}.an-card{padding:14px;background:var(--panel-strong);border:1px solid var(--line);border-radius:var(--ds-radius-card,18px);min-width:0}.an-ring{position:relative;width:min(180px,100%);aspect-ratio:1;margin:0 auto 6px;display:grid;place-items:center}.an-ring svg{width:100%;height:100%;display:block}.an-ring-center{position:absolute;inset:23%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center;min-width:0}.an-ring-center span,.an-ring-center small{font-size:11px;color:var(--hint);overflow-wrap:anywhere;max-width:100%}.an-ring-center strong{font-size:clamp(13px,3.8vw,16px);font-variant-numeric:tabular-nums;letter-spacing:-.4px;overflow-wrap:anywhere;max-width:100%}.an-allocation{display:grid}.an-alloc-row{display:grid;grid-template-columns:9px minmax(0,1fr) minmax(0,1.05fr) minmax(42px,.58fr);align-items:center;gap:8px;min-height:46px;padding:8px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left}.an-alloc-row[aria-pressed=true]{background:var(--bg2);border-radius:8px}.an-alloc-row i{width:9px;height:9px;border-radius:50%}.an-alloc-row b,.an-alloc-row small{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.an-alloc-row span{overflow-wrap:anywhere}.an-alloc-row small{color:var(--hint);font-size:12px}.an-concentration .an-heading span,.an-muted{font-size:13px;color:var(--hint)}.an-concentration .an-heading strong{font-size:20px;font-variant-numeric:tabular-nums}.an-concentration>b{display:block;font-size:15px;margin-top:8px;overflow-wrap:anywhere}.an-track{height:6px;border-radius:8px;background:var(--bg2);margin:12px 0 8px;overflow:hidden}.an-track i{height:100%;display:block;background:var(--brand);border-radius:8px}.an-card .note{margin:8px 0 0}.an-result{display:flex;flex-direction:column;gap:5px}.an-result-main{font-size:clamp(26px,7vw,34px);letter-spacing:-.9px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.an-result>small{font-size:12px;color:var(--hint)}.an-keyvals{display:grid;gap:9px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.an-keyvals>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;font-size:13px}.an-keyvals span{color:var(--hint)}.an-keyvals b{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.an-performance-row+ .an-performance-row{margin-top:16px}.an-performance-row>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px}.an-performance-row strong{overflow-wrap:anywhere;text-align:right}.an-diverge{position:relative;height:7px;background:var(--bg2);border-radius:6px;margin-top:8px;overflow:hidden}.an-diverge:after{content:'';position:absolute;left:50%;height:100%;width:1px;background:var(--hint);opacity:.65}.an-diverge i{position:absolute;top:0;height:100%;border-radius:5px}.an-diverge .positive{left:50%;background:var(--brand)}.an-diverge .negative{right:50%;background:var(--down)}.an-payout-row{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,.8fr);gap:10px;align-items:center;padding:11px 0;min-height:52px;font-size:13px}.an-payout-row+.an-payout-row{border-top:1px solid var(--line)}.an-payout-date{border-radius:10px;background:var(--bg2);padding:10px 4px;text-align:center;font-size:12px}.an-payout-name{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}.an-payout-name small{font-size:11px;color:var(--hint)}.an-payout-row strong{text-align:right;overflow-wrap:anywhere}.an-payouts+.btn{margin-top:12px}.an-page .group .detail-row{gap:12px}.an-page .group .detail-row>span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}.an-page .group .detail-row>span:first-child{min-width:0;overflow-wrap:anywhere}html[data-theme=dark] .an-ring circle[stroke="#4E5838"]{stroke:#76835B}html[data-theme=dark] .an-alloc-row i[style*="#4E5838"]{background:#76835B!important} @media(max-width:360px){.an-card{padding:11px}.an-alloc-row{gap:5px;font-size:12px;grid-template-columns:8px minmax(0,1fr) minmax(0,1fr) minmax(39px,.6fr)}.an-alloc-row small{font-size:11px}.an-payout-row{gap:6px;grid-template-columns:48px minmax(0,1fr) minmax(0,.8fr)}}
+
+
+/* Icon tiles: local decorative changes only. Preserve existing layout geometry. */
+html[data-theme] :is(.sec-ic,.olive-tools .icon) {background:var(--tile-bg,var(--bg2));color:var(--tile-ink,var(--text));--cut:var(--tile-bg,var(--bg2));}
+html[data-theme] .sec-ic svg,html[data-theme] .olive-tools .icon svg {fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+html[data-theme=light] {--tile-olive:#E2E8D9;--icon-olive:#42643B;--tile-violet:#E6E5F5;--icon-violet:#5650A5;--tile-amber:#F3E7D7;--icon-amber:#955B1D;--tile-teal:#DCECE8;--icon-teal:#29685F;--tile-rose:#F3E2E4;--icon-rose:#A24652;}
+html[data-theme=dark] {--tile-olive:#303B2B;--icon-olive:#BDD39F;--tile-violet:#34344D;--icon-violet:#C0BAF4;--tile-amber:#433626;--icon-amber:#EBC28A;--tile-teal:#253F3B;--icon-teal:#A0DBCF;--tile-rose:#442C32;--icon-rose:#F0ADB8;}
+.ic-sukuk,.olive-tools [data-go=committee] .icon,.olive-tools [data-go=passive] .icon {--tile-bg:var(--tile-olive);--tile-ink:var(--icon-olive);}
+.ic-stocks,.olive-tools [data-go=report] .icon,.olive-tools [data-act=feedback] .icon {--tile-bg:var(--tile-violet);--tile-ink:var(--icon-violet);}
+.ic-crypto,.olive-tools [data-go=income] .icon,.olive-tools [data-go=zakat] .icon {--tile-bg:var(--tile-amber);--tile-ink:var(--icon-amber);}
+.ic-cash,.olive-tools [data-go=lessons] .icon,.olive-tools [data-go=guide] .icon {--tile-bg:var(--tile-teal);--tile-ink:var(--icon-teal);}
+.olive-tools [data-go=purify] .icon {--tile-bg:var(--tile-rose);--tile-ink:var(--icon-rose);}
+.olive-next>svg {background:var(--tile-amber);color:var(--icon-amber);border-radius:6px;box-shadow:0 0 0 3px var(--tile-amber);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+html[data-theme] .olive-sheet .flat .sec-ic,html[data-theme] .olive-tools .icon {background:var(--tile-bg,var(--bg2));color:var(--tile-ink,var(--text));}
+
+
+/* Previously proposed neutral inversion; colors only, independent from icon work. */
+:root,html[data-theme=light]{--bg:#FAF9F6;--panel:#FAF9F6;--card:#FFFFFF;--panel-strong:#FFFFFF;--bg2:#EEEDE9;--text:#111111;--hint:#64645F;--line:#E2E1DD;--nav-bg:#FAF9F6;}
+html[data-theme=dark]{--bg:#111111;--panel:#111111;--card:#1D1D1D;--panel-strong:#1D1D1D;--bg2:#272727;--text:#FAF9F6;--hint:#C4C4BE;--line:#353535;--nav-bg:#111111;}
+html[data-theme=light] main.olive-split,html[data-theme=light] .olive-top{background:#111111;}
+html[data-theme=dark] main.olive-split,html[data-theme=dark] .olive-top{background:#FAF9F6;}
+html[data-theme=light] .olive-top,html[data-theme=light] .olive-top .hero{--text:#FAF9F6;--hint:#BDBDB8;--line:#343434;--bg:#111111;--bg2:#262626;--card:#262626;--hero-ink:#FAF9F6;--gold:#BFCB91;--up:#BFCB91;}
+html[data-theme=dark] .olive-top,html[data-theme=dark] .olive-top .hero{--text:#111111;--hint:#64645F;--line:#DAD9D5;--bg:#FAF9F6;--bg2:#EEEDE9;--card:#EEEDE9;--hero-ink:#111111;--gold:#535D3B;--up:#42643B;--down:#A63B42;--warn:#79551E;}
+html[data-theme] .olive-top{color:var(--text);}
+html[data-theme] .olive-top :is(h1,.big,.hero .big,.logo,.asset-quote-value,.asset-detail-nav .back){color:var(--text);}
+html[data-theme] .olive-top :is(.hero-top,.hint,.asset-ticker,.asset-quote-label,.asset-quote-state,.asset-chart-caption,.market-status,.olive-market,.note,.chart-axis){color:var(--hint);}
+html[data-theme] .olive-top :is(.logo em,.home-chart-reset,.home-chart-scale,.back){color:var(--gold);}
+html[data-theme] .olive-top .sub-line :is(.up,.pos),html[data-theme] .olive-top .asset-quote-state .up{color:var(--up);}
+html[data-theme] .olive-top .icon-btn{background:var(--bg2);color:var(--text);border-color:var(--line);}
+html[data-theme] .olive-top :is(.seg,.olive-section-tabs,.chart-empty){background:var(--bg2);}
+html[data-theme] .olive-top :is(.seg button,.olive-section-tabs button){color:var(--hint);}
+html[data-theme] .olive-top :is(.seg button.on,.olive-section-tabs button[aria-pressed=true]){color:#222521;}
+html[data-theme] .olive-top .olive-bars .bar-axis{fill:var(--hint);}
+html[data-theme] .olive-top .olive-bars .bar-grid{stroke:var(--hint);}
+html[data-theme=dark] .olive-top .olive-bars .bar{fill:#899467;fill-opacity:.88;}
+html[data-theme=dark] .olive-top .olive-bars :is(.bar.latest,.bar.selected){fill:#535D3B;fill-opacity:1;}
+html[data-theme=dark] .olive-top .olive-bars .bar-marker{fill:#535D3B;stroke:#FAF9F6;}
+html[data-theme=dark] .olive-top .chart-svg.up{color:#535D3B;}
+html[data-theme=dark] .olive-top .chart-svg.down{color:#A63B42;}
+html[data-theme=dark] .olive-sheet,html[data-theme=dark] nav{border-top-color:var(--line);}
+/* Matched dark lower surface: identical to light theme header. */
+html[data-theme=dark] .olive-home .olive-sheet .olive-duo>button,
+html[data-theme=dark] .olive-home .olive-sheet .olive-duo>div{background:var(--panel);}
+
+
+
+/* Soft depth: decorative surfaces only. No layout or logic changes. */
+html[data-theme=light] {
+  --depth-base:#FCFCFB;
+  --depth-olive:rgba(191,203,145,.38);
+  --depth-amber:rgba(229,196,157,.33);
+  --depth-violet:rgba(200,190,224,.31);
+  --depth-teal:rgba(160,207,192,.32);
+  --depth-rose:rgba(231,184,190,.25);
+  --depth-edge:rgba(110,108,99,.13);
+  --depth-shadow:0 8px 19px rgba(48,46,38,.075),0 2px 4px rgba(48,46,38,.035),inset 0 1px 0 rgba(255,255,255,.92);
+  --depth-text:#111111;--depth-hint:#64645F;--depth-line:#E2E1DD;
+  --depth-sub:#EEEDE9;--depth-positive:#42643B;--depth-negative:#A63B42;--depth-gold:#79551E;
+}
+html[data-theme=dark] {
+  --depth-base:#111111;
+  --depth-olive:rgba(191,203,145,.18);
+  --depth-amber:rgba(229,196,157,.14);
+  --depth-violet:rgba(200,190,224,.15);
+  --depth-teal:rgba(160,207,192,.14);
+  --depth-rose:rgba(231,184,190,.12);
+  --depth-edge:rgba(255,255,255,.13);
+  --depth-shadow:0 8px 19px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07);
+  --depth-text:#FAF9F6;--depth-hint:#C4C4BE;--depth-line:#353535;
+  --depth-sub:#272727;--depth-positive:#BFCB91;--depth-negative:#F0A4A4;--depth-gold:#E6C58A;
+}
+/* Two original overview cards; additional KPI cards below the asset list. */
+#app .olive-duo>.mini-ring,#app .an-card {--depth-tint:var(--depth-olive);}
+#app .olive-duo>.olive-next,#app .an-card.an-payouts,#app .an-page:has(.an-payouts) .an-result {--depth-tint:var(--depth-amber);}
+#app .olive-metrics>div:nth-child(1),#app .an-result {--depth-tint:var(--depth-teal);}
+#app .olive-metrics>div:nth-child(2),#app .an-concentration {--depth-tint:var(--depth-violet);}
+#app .an-performance {--depth-tint:var(--depth-olive);}
+#app :is(.olive-duo>.mini-ring,.olive-duo>.olive-next,.olive-metrics>div,.an-card) {
+  background-color:var(--depth-base);
+  background-image:radial-gradient(ellipse at 100% 0%,var(--depth-tint,var(--depth-olive)) 0%,transparent 73%);
+  border-color:var(--depth-edge);
+  box-shadow:var(--depth-shadow);
+}
+/* Apply the same material to existing calculator / payout summaries, not to their forms or lists. */
+#app #pi-hero {--depth-tint:var(--depth-olive);}
+#app #zk-result {--depth-tint:var(--depth-teal);}
+#app:not(.olive-split):has([data-go=purify])>.hero {--depth-tint:var(--depth-amber);}
+#app:not(.olive-split):has([data-go=lesson][data-id=purify])>.hero {--depth-tint:var(--depth-rose);}
+#app :is(#pi-hero,#zk-result),#app:not(.olive-split):is(:has([data-go=purify]),:has([data-go=lesson][data-id=purify]))>.hero {
+  background-color:var(--depth-base);
+  background-image:radial-gradient(ellipse at 100% 0%,var(--depth-tint,var(--depth-olive)) 0%,transparent 73%);
+  box-shadow:var(--depth-shadow),inset 0 0 0 1px var(--depth-edge);
+  --text:var(--depth-text);--hero-ink:var(--depth-text);--hint:var(--depth-hint);--line:var(--depth-line);--bg:var(--depth-base);--bg2:var(--depth-sub);--card:var(--depth-base);--up:var(--depth-positive);--down:var(--depth-negative);--gold:var(--depth-gold);
+  color:var(--depth-text);
+}
+#app :is(#pi-hero,#zk-result)::after,#app:not(.olive-split):is(:has([data-go=purify]),:has([data-go=lesson][data-id=purify]))>.hero::after {background:none;}
+#app #pi-hero .chart-svg.up {color:var(--depth-positive);}
+#app #pi-hero .pi-bar {background:var(--depth-sub);}
+
 </style>
 </head>
 <body>
@@ -704,22 +1129,12 @@
 </div></div>
 <main id="app"></main>
 
-<nav id="nav">
-  <button data-tab="home">
-    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Главная
-  </button>
-  <button data-tab="sukuk">
-    <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg>Сукук
-  </button>
-  <button data-tab="stocks">
-    <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Акции
-  </button>
-  <button data-tab="crypto">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h3.5a2 2 0 0 1 0 4H9.5zM9.5 12h4a2 2 0 0 1 0 4h-4zM9.5 7v10"/></svg>Крипто
-  </button>
-  <button data-tab="other">
-    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Другое
-  </button>
+<nav id="nav" aria-label="Основная навигация">
+<button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Обзор</button>
+<button data-tab="assets"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Активы</button>
+<button data-tab="analytics"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V4M19 20V9"/></svg>Аналитика</button>
+<button data-tab="trades"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</button>
+<button data-tab="other"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Ещё</button>
 </nav>
 
 <script id="nama-core">
@@ -801,7 +1216,7 @@ const NAMA = (() => {
       if(p._sold===1) {
         if(p.q!==0||!Number.isFinite(p.sq)||p.sq<=0||!dateOK(p.sd)||!Number.isFinite(p.sp)||p.sp<0||!Number.isFinite(p.sf)||p.sf<0) throw new Error('Invalid sale');
         const {sq,_sold,...rest}=p; closed.push({...rest,q:sq});
-      } else active.push(p);
+      } else { if(!Number.isFinite(p.q)||p.q<=0)throw new Error('Invalid quantity'); active.push(p); }
     }
     return {active,closed};
   }
@@ -826,7 +1241,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.5.0';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -998,6 +1413,9 @@ const $ = s => document.querySelector(s);
 let closed = {sukuk:[],stocks:[],crypto:[]};
 const storageUnsafe=new Set();
 let tradeBusy=false;
+const loadedRaw=new Map(),savingSections=new Set();
+const validAmount=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e15;
+function validatePortfolioRecord(p,sec){if(!p||typeof p!=='object'||typeof p.i!=='string'||!p.i||typeof p.n!=='string')throw new Error('Invalid record');if(sec==='cash'){if(!Object.hasOwn(CASH_CUR,p.cur)||!['cash','acc'].includes(p.k)||!validAmount(p.amt))throw new Error('Invalid cash');}else if(!validAmount(p.q)||p.q<=0||!validAmount(p.b)||!validAmount(p.p)||(p.f!=null&&!validAmount(p.f))||(p.c!=null&&!['rub','usd'].includes(p.c))||(p.d&&!NAMA.dateOK(p.d)))throw new Error('Invalid position');return p;}
 let pf = { sukuk: [], stocks: [], crypto: [], cash: [] };   // cash: { i, n, k: 'cash'|'acc', cur: 'USD', amt }
 let stack = [{ name: 'home' }];
 const zk = { basis: 'gold', gram: '', cash: '', inv: '', metal: '', recv: '', debt: '' };
@@ -1006,15 +1424,15 @@ const zk = { basis: 'gold', gram: '', cash: '', inv: '', metal: '', recv: '', de
 const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const nfq = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 8 });   // количество: 0,031 BTC не округляем до 0,03
 const round2 = v => Math.round(v * 100) / 100;
-const rub = v => Number.isFinite(v)?nf.format(round2(v))+' ₽':'—';
+const rub = v => Number.isFinite(v)?hid(nf.format(round2(v))+' ₽'):'—';
 const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '');
-const signedRub = v => Number.isFinite(v)?sign(v)+nf.format(Math.abs(round2(v)))+' ₽':'—';
+const signedRub = v => Number.isFinite(v)?hid(sign(v)+nf.format(Math.abs(round2(v)))+' ₽'):'—';
 const SYM = { rub: '₽', usd: '$' };
 // Дешёвые монеты (GALA, S и т. п.) показываем с тремя значащими цифрами, иначе 0,0198 превращается в 0,02
 const nfSmall = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 3 });
 const fmtAmt = v => (v !== 0 && Math.abs(v) < 1 ? nfSmall.format(v) : nf.format(round2(v)));
-const money = (v,c='rub') => Number.isFinite(v)?fmtAmt(v)+' '+SYM[c]:'—';
-const signedMoney = (v,c='rub') => Number.isFinite(v)?sign(v)+nf.format(Math.abs(round2(v)))+' '+SYM[c]:'—';
+const money = (v,c='rub') => Number.isFinite(v)?hid(fmtAmt(v)+' '+SYM[c]):'—';
+const signedMoney = (v,c='rub') => Number.isFinite(v)?hid(sign(v)+nf.format(Math.abs(round2(v)))+' '+SYM[c]):'—';
 // «Скрыть суммы»: числа в деньгах заменяются точками, проценты остаются
 let hideSums = false;
 let lessonsDone = [];      // id прочитанных уроков: на главной предлагаем следующий
@@ -1029,7 +1447,7 @@ let cryptoCur = 'rub';
 const dispCur = sec => (sec === 'crypto' ? cryptoCur : 'rub');
 const pctOf = (v, base) => Number.isFinite(v)&&Number.isFinite(base)&&base ? sign(v) + nf.format(Math.abs(round2(v / base * 100))) + '%' : '';
 const tone = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
-const num = s => { const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
+const num = s => { const t=String(s).trim().replace(/\s/g,'').replace(',','.'); if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t))return NaN; const n=Number(t);return Number.isFinite(n)&&Math.abs(n)<=1e15?n:NaN; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- хранение ----------
@@ -1061,8 +1479,9 @@ async function loadAll() {
   for (const s of SECTIONS.concat('cash')) {
     try {
       const raw=await readPortfolio('pf_'+s);
-      if(s==='cash') {const arr=raw?JSON.parse(raw):[]; if(!Array.isArray(arr)) throw new Error('Invalid cash'); pf[s]=arr;}
-      else {const x=NAMA.decodeSection(raw);pf[s]=x.active;closed[s]=x.closed;}
+      if(s==='cash') {const arr=raw?JSON.parse(raw):[]; if(!Array.isArray(arr)) throw new Error('Invalid cash'); arr.forEach(p=>validatePortfolioRecord(p,s));pf[s]=arr;}
+      else {const x=NAMA.decodeSection(raw);[...x.active,...x.closed].forEach(p=>validatePortfolioRecord(p,s));pf[s]=x.active;closed[s]=x.closed;}
+      loadedRaw.set(s,raw);storageUnsafe.delete(s);
     } catch(e) {storageUnsafe.add(s);}
   }
   const c = await storeGet('cur_crypto');
@@ -1090,8 +1509,13 @@ async function persist(sec) {
   if(storageUnsafe.has(sec)) {alertMsg('Не удалось прочитать сохранённые данные. Перезапустите приложение перед изменениями.');return false;}
   const data = sec==='cash'?JSON.stringify(pf[sec]):NAMA.encodeSection(pf[sec],closed[sec]);
   if (data.length > 4000 || Array.from(data).length>4000) { alertMsg('Хранилище раздела заполнено. Изменения не сохранены. Не удаляйте историю ради освобождения места.'); return false; }
-  let ok=false;
-  try {ok=await storeSet('pf_'+sec,data);} catch(e) {}
+  if(savingSections.has(sec)){alertMsg('Сохранение уже выполняется.');return false;}
+  savingSections.add(sec);let ok=false;
+  try {
+    const current=await readPortfolio('pf_'+sec);
+    if(!loadedRaw.has(sec)||current!==loadedRaw.get(sec)){storageUnsafe.add(sec);alertMsg('Портфель изменился на другом устройстве. Перезапустите приложение, чтобы не потерять изменения.');return false;}
+    ok=await storeSet('pf_'+sec,data);if(ok)loadedRaw.set(sec,data);
+  } catch(e) {} finally {savingSections.delete(sec);}
   if (!ok) alertMsg('Не удалось сохранить. Проверьте интернет и попробуйте ещё раз.');
   else if (reportCfg.enabled) syncReport();
   return ok;
@@ -1276,9 +1700,9 @@ function fxRate(code) {
   return null;
 }
 const cashSym = code => (CASH_CUR[code] || CASH_CUR.RUB).sym;
-const cashAmt = (v, code) => fmtAmt(v) + ' ' + cashSym(code);
+const cashAmt = (v, code) => hid(fmtAmt(v) + ' ' + cashSym(code));
 const cashValue = p => {const r=fxRate(p.cur);return r?p.amt*r:NaN;};
-const cashTotal = () => pf.cash.reduce((s, p) => s + cashValue(p), 0);
+const cashTotal = () => storageUnsafe.has('cash')?NaN:pf.cash.reduce((s, p) => s + cashValue(p), 0);
 // На сколько рублей изменились деньги за день из-за курса
 function cashDayChange() {
   let d = 0;
@@ -1306,13 +1730,16 @@ async function refreshPrices() {
     for(const id of moexIds) if(!moexFresh.has(id)) delete changes[id];
     flashes={};
     for(const id in prices) if(old[id]&&prices[id]!==old[id]) flashes[id]=prices[id]>old[id]?'up':'down';
-    if(!scrubbing&&['home','sukuk','stocks','crypto','asset','cash'].includes(cur().name)) render(false);
+    if(!scrubbing&&['home','assets','analytics','sukuk','stocks','crypto','asset','cash'].includes(cur().name)) render(false);
     flashes={};
   } finally {refreshing=false;}
 }
 const flashCls = id => (flashes[id] ? 'flash-' + flashes[id] : '');
 function priceAlert() {
-  return `<div class="market-status ${priceErr.moex||priceErr.cg||priceErr.fx?'problem':''}" role="status">${esc(priceStatus())}</div>`;
+  const problem=priceErr.moex||priceErr.cg||priceErr.fx;
+  if(storageUnsafe.size||!pricesAt)return `<div class="market-status ${storageUnsafe.size?'problem':''}" role="status">${esc(priceStatus())}</div>`;
+  const summary=problem?'Часть котировок недоступна':moexPrevious.size?'Котировки · есть предыдущие цены':'Котировки и источники';
+  return `<details class="olive-market ${problem?'problem':''}"><summary>${summary}</summary><p>${esc(priceStatus())}</p></details>`;
 }
 function priceStatus() {
   if(storageUnsafe.size) return 'Часть портфеля не загрузилась. Перезапустите приложение. Изменения в этих разделах заблокированы.';
@@ -1355,6 +1782,7 @@ const costOf = (p, c = 'rub') => conv(p.b + (p.q>0?NAMA.fee(p)/p.q:0), posCur(p)
 
 // ---------- расчёты ----------
 function secTotals(sec, c = 'rub') {
+  if(storageUnsafe.has(sec))return {value:NaN,cost:NaN,pl:NaN};
   return NAMA.totals(pf[sec],p=>priceOf(p,c),p=>costOf(p,c));
 }
 // value — вместе с деньгами; cost и pl — только по инвестициям, чтобы деньги не размывали доходность
@@ -1368,18 +1796,19 @@ const findAsset = (sec, id) => CATALOG[sec].find(a => a.id === id);
 
 // ---------- навигация ----------
 const cur = () => stack[stack.length - 1];
-function go(name, params) { stack.push(Object.assign({ name }, params || {})); render(true, 'push'); }
+function go(name, params) { if(name==='trades') oliveHistoryFilter='all'; stack.push(Object.assign({ name }, params || {})); render(true, 'push'); }
 function back() { if (stack.length > 1) { stack.pop(); render(true, 'pop'); } }
 function tab(name, anim = 'tab') {
   // Повторное нажатие на открытую вкладку — плавно наверх, как в обычных приложениях
-  if (stack.length === 1 && stack[0].name === name) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (stack.length === 1 && stack[0].name === name) { window.scrollTo({ top: 0, behavior: reduceMotion()?'auto':'smooth' }); return; }
   if (anim === 'tab') hapticSelect();
-  stack = [{ name }];
+  if(name==='trades') oliveHistoryFilter='all';
+  stack = OLIVE_SECS.includes(name) ? [{name:'assets'},{name}] : [{ name }];
   render(true, anim);
 }
 
 // ---------- общие куски разметки ----------
-const backLink = () => (!inTelegram && stack.length > 1) ? '<button class="back" data-act="back">Назад</button>' : '';
+const backLink = () => (stack.length > 1) ? '<button class="back" data-act="back">Назад</button>' : '';
 const DISCLAIMER = 'Информация носит образовательный характер и не является индивидуальной инвестиционной рекомендацией.';
 const disclaimer = '';   // раньше стояла внизу каждой страницы; теперь один раз — в «Другом»
 const chip = st => `<span class="chip ${st}">${STATUS[st]}</span>`;
@@ -1397,7 +1826,7 @@ function positionRow(sec, p) {
   const c = dispCur(sec);
   const price = priceOf(p, c);
   const value = p.q * price, pl = value - p.q * costOf(p, c);
-  return `<button class="row${p.i === justAdded ? ' just-added' : ''}" data-go="edit" data-sec="${sec}" data-pid="${esc(p.i)}">
+  return `<button class="row${p.i === justAdded ? ' just-added' : ''}" data-go="asset" data-sec="${sec}" data-pid="${esc(p.i)}">
     ${mono(p.n, p.a)}
     <div class="main"><div class="title">${esc(p.n)}</div><div class="sub num">${hid(nfq.format(p.q) + ' шт.')} по <span class="${p.a ? flashCls(p.a) : ''}">${money(price, c)}</span>${p.a ? changeHtml(p.a, c) : ''}${((moexIds.has(p.a) && !moexFresh.has(p.a)) || (cryptoIds.has(p.a) && !cryptoFresh.has(p.a))) && pricesAt ? ' · ' + (livePrice(p.a,c) ? 'сохранённая' : 'введённая') : ''}</div></div>
     <div class="right"><div>${hid(money0(value, c))}</div><div class="sub ${tone(pl)}">${hid(signedMoney0(pl, c))}</div></div>
@@ -1448,10 +1877,10 @@ const emptyState = (sec, title, text) => `<div class="empty-state"><span class="
 
 // Значки разделов на главной
 const SEC_ICONS = {
- 'sukuk': '<svg viewBox="0 0 24 24"><path d="M6.2 2.8h8.3l4.3 4.3v8.1a5 5 0 0 0-6.6 6.1H6.2a1.6 1.6 0 0 1-1.6-1.6V4.4a1.6 1.6 0 0 1 1.6-1.6z" class="f"/><path d="M8 9.2h6.4M8 12.4h4.4" class="cutl"/><circle cx="17.3" cy="18.2" r="3.4" class="f"/><path d="M15.9 18.2l1 1 1.8-2" class="cutl"/></svg>',
- 'stocks': '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="3.6" height="9" rx="1" class="f2"/><path d="M5.8 7v3M5.8 19v2" class="s2"/><rect x="10.2" y="6" width="3.6" height="9" rx="1" class="f"/><path d="M12 3v3M12 15v3" class="s"/><rect x="16.4" y="8.5" width="3.6" height="7" rx="1" class="f"/><path d="M18.2 5.5v3M18.2 15.5v2.5" class="s"/></svg>',
- 'crypto': '<svg viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" class="f"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z" class="cut"/></svg>',
- 'cash': '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.2" width="18.4" height="13" rx="3.2" class="f"/><path d="M5.5 6.2 15.6 3.3a1.6 1.6 0 0 1 2 1.1l.5 1.8" class="s"/><rect x="14.6" y="10.8" width="6.6" height="4" rx="2" class="cut"/><circle cx="16.9" cy="12.8" r=".9" class="f"/></svg>',
+ 'sukuk': '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7M14 3v5h5M14 3l5 5v4M8 11h6M8 15h3"/><circle cx="18" cy="17" r="4"/><path d="m16.5 17 1 1 2-2"/></svg>',
+ 'stocks': '<svg viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>',
+ 'crypto': '<svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9zM12 7l4.8 2.7v4.6L12 17l-4.8-2.7V9.7z"/></svg>',
+ 'cash': '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="m5 6 11-3 1 3M21 11h-5a2 2 0 0 0 0 4h5"/><path d="M16 13h.1"/></svg>',
 };
 
 // Дата под логотипом
@@ -1547,7 +1976,7 @@ function payInner(e) {
   const today = new Date(isoDay(new Date()) + 'T12:00:00');
   const d = new Date(e.date + 'T12:00:00');
   const days = Math.round((d - today) / 86400000);
-  const when = !e.future ? (e.kind === 'div' ? 'отсечка прошла' : 'выплачен') : days === 0 ? 'сегодня' : days === 1 ? 'завтра' : 'через ' + days + ' ' + plural(days, 'день', 'дня', 'дней');
+  const when = !e.future ? (e.kind === 'div' ? 'отсечка прошла' : 'дата выплаты прошла') : days === 0 ? 'сегодня' : days === 1 ? 'завтра' : 'через ' + days + ' ' + plural(days, 'день', 'дня', 'дней');
   const isDiv = e.kind === 'div';
   const approx = e.future ? '≈ ' : '';
   return `<span class="wh-date ${isDiv ? 'div' : 'cpn'}"><b>${d.getDate()}</b><span>${d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '')}</span></span>
@@ -1598,7 +2027,7 @@ function incomeTiles() {
 }
 
 // ---------- деньги: общие куски ----------
-const CASH_COLORS = ['#E2C06A', 'rgba(255,255,255,.88)', 'rgba(255,255,255,.55)', '#9FE0C6', 'rgba(255,255,255,.3)'];
+const CASH_COLORS = ['#BFCB91', '#D6D8C8', '#899467', '#D0C5DE', '#A8B09B'];
 
 function cashHomeRow(t) {
   const n = pf.cash.length;
@@ -1658,7 +2087,7 @@ function fmtSpan(n) {
   if (m) parts.push(m + ' мес.');
   return parts.join(' ') || 'меньше месяца';
 }
-const fmtMln = v => (v >= 1e6 ? nf.format(Math.round(v / 1e4) / 100) + ' млн ₽' : rub(Math.round(v)));
+const fmtMln = v => (v >= 1e6 ? hid(nf.format(Math.round(v / 1e4) / 100) + ' млн ₽') : rub(Math.round(v)));
 
 // Доходность выплат по каждой бумаге: дивиденды за 12 месяцев или купон в пересчёте на год — к текущей цене
 function assetYield(sec, a) {
@@ -1682,35 +2111,36 @@ function assetYield(sec, a) {
 
 // Выплаты портфеля в % годовых: now — как есть (крипта и деньги дают 0), best — если всё держать в бумагах с выплатами
 function portfolioYield() {
-  let payV = 0, payI = 0, other = 0, loading = false;
-  for (const sec of ['stocks', 'sukuk']) for (const p of pf[sec]) {
-    const a = p.a && findAsset(sec, p.a);
-    if (!a) continue;                                   // внесённые вручную: доходность неизвестна
-    const y = assetYield(sec, a);
-    if (y == null) { if (!incomeCache[(sec === 'stocks' ? 'div|' : 'cpn|') + a.id]) loading = true; continue; }
-    const v = p.q * priceOf(p);
-    payV += v; payI += v * y;
+  if(storageUnsafe.size)return {loading:false,none:true,missing:true};
+  let payV=0,payI=0,other=0,unknown=0,loading=false,total=0;
+  for(const sec of ['stocks','sukuk']) for(const p of pf[sec]) {
+    const v=p.q*priceOf(p); total+=v;
+    const a=p.a&&findAsset(sec,p.a),y=a?assetYield(sec,a):null;
+    if(y==null||!Number.isFinite(y)||y<0){unknown+=v;if(a&&!incomeCache[(sec==='stocks'?'div|':'cpn|')+a.id])loading=true;continue;}
+    payV+=v;payI+=v*y;
   }
-  for (const p of pf.crypto) other += p.q * priceOf(p);
-  other += cashTotal();
-  if(!Number.isFinite(payV)||!Number.isFinite(other))return {loading,none:true,missing:true};
-  if (!payV) return { loading, none: true };
-  return { now: payI / (payV + other), best: payI / payV, other, loading };
+  for(const p of pf.crypto) other+=p.q*priceOf(p);
+  other+=cashTotal(); total+=other;
+  if(![total,payV,payI,other,unknown].every(Number.isFinite))return {loading,none:true,missing:true};
+  if(total<=0)return {loading,none:true,empty:!OLIVE_SECS.some(sec=>pf[sec].length)};
+  return {now:payI/total,best:payV>0?payI/payV:0,other,unknown,loading,none:false};
 }
 
 function piCalc(yOverride) {
-  const val = (s, d) => { const n = num(s); return isNaN(n) ? d : n; };
+  const val = (s, d) => { const n = num(s); return String(s??'').trim()===''?d:n; };
   const goal = Math.max(0, val(pi.goal, 0));
   const py = portfolioYield();
   if((pi.start==null&&!Number.isFinite(allTotals().value))||(pi.yld==null&&py.missing&&yOverride==null))return {ok:false,missing:true,yld:0};
-  const autoY = py.none ? PI_DEF.yld / 100 : py.now;
+  const autoY = py.empty ? PI_DEF.yld/100 : py.none?0:py.now;
   const yld = yOverride != null ? yOverride : pi.yld == null ? autoY : val(pi.yld, PI_DEF.yld) / 100;
   const grow = val(pi.grow, 12.5) / 100, infl = val(pi.infl, 8) / 100;
   const c0 = Math.max(0, val(piStart(), 0));
+  if(![goal,yld,grow,infl,c0].every(Number.isFinite)||yld<0||yld>10||grow<=-1||infl<=-1||grow>10||infl>10||num(pi.goal)<0||(pi.start!=null&&num(pi.start)<0)||(pi.mode==='when'&&(!Number.isFinite(val(pi.contrib,0))||val(pi.contrib,0)<0)))return {ok:false,invalid:true,yld:0};
   const need = yld > 0 ? goal / (1 - TAX) * 12 / yld : Infinity;      // капитал, который платит goal в месяц на руки
   const rm = Math.pow((1 + grow) / (1 + infl), 1 / 12) - 1;           // реальный рост в месяц
   const r = { goal, yld, grow, infl, c0, need, rm, py, ok: goal > 0 && isFinite(need) };
   if (!r.ok) return r;
+  if(!Number.isFinite(rm)||!Number.isFinite(Math.pow(1+rm,1200))||!Number.isFinite(c0*Math.pow(1+rm,1200)))return {ok:false,invalid:true,yld:0};
   if (pi.mode === 'when') {
     const p = Math.max(0, val(pi.contrib, 0));
     let cap = c0, n = 0;
@@ -1745,7 +2175,7 @@ function piIncomeNow() {
 
 function piHero() {
   const r = piCalc();
-  if (!r.ok) return `<div class="hero-top"><span>Пассивный доход</span></div><div class="hero-empty">${r.missing?'Нет курса для полной оценки. Укажите капитал и доходность вручную или дождитесь курса.':'Укажите, сколько хотите получать в месяц, и доходность выше нуля.'}</div>`;
+  if (!r.ok) return `<div class="hero-top"><span>Пассивный доход</span></div><div class="hero-empty">${r.invalid?'Проверьте введённые числа и допущения расчёта.':r.missing?'Нет курса для полной оценки. Укажите капитал и доходность вручную или дождитесь курса.':r.py?.unknown>0?'Недостаточно данных о выплатах. Укажите доходность вручную или дождитесь котировок.':'Укажите цель и доходность выше нуля.'}</div>`;
   const when = r.months != null ? addMonths(r.months) : null;
   let big, sub;
   if (pi.mode === 'when') {
@@ -1767,19 +2197,19 @@ function piHero() {
     <div class="big mid num">${big}</div>
     <div class="sub-line">${sub}</div>
     ${r.path ? `<div class="pi-chart${piDraw ? ' draw' : ''}" id="pi-chart"></div>
-      <div class="cur-legend" style="margin:6px 0 2px"><span style="--k:#172300">Капитал</span><span style="--k:#607B29">Ваши взносы</span><span style="--k:#40531C">Цель</span></div>` : ''}
+      <div class="cur-legend" style="margin:6px 0 2px"><span style="--k:#BFCB91">Капитал</span><span style="--k:#899467">Ваши взносы</span><span style="--k:#B9BEB0">Цель</span></div>` : ''}
     <div class="hero-stats">
       <div><div class="k">Нужен капитал (в сегодняшних ценах)</div><div class="v num">${fmtMln(r.need)}</div></div>
       ${years >= 1
         ? `<div><div class="k">Это будет примерно в ${when.getFullYear()} году</div><div class="v num">≈ ${fmtMln(r.need * Math.pow(1 + r.infl, years))}</div><div class="k" style="margin-top:2px">с учётом роста цен ~${nf.format(r.infl * 100)}% в год</div></div>`
         : `<div><div class="k">До налога 13%</div><div class="v num">${rub(r.goal / (1 - TAX))} в месяц</div></div>`}
       ${split ? `<div><div class="k">Вложите сами</div><div class="v num">${fmtMln(split.own)}</div></div>
-      <div><div class="k">Добавит реинвестирование</div><div class="v num" style="color:#E2C06A">+${fmtMln(split.gain)}</div></div>` : ''}
+      <div><div class="k">Добавит реинвестирование</div><div class="v num" style="color:#BFCB91">+${fmtMln(split.gain)}</div></div>` : ''}
     </div>
     <div style="margin-top:14px">
       <div class="hero-top" style="min-height:0"><span>Уже есть: ${fmtMln(r.c0)}</span><span class="gold">${pct >= 1 || !r.c0 ? Math.floor(pct) : '<1'}%</span></div>
       <div class="pi-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      ${inc ? `<div class="sub-line" style="margin-top:8px;font-size:13px">За последний год портфель принёс ≈ ${rub(Math.round(inc))} в месяц на руки</div>` : ''}
+      ${inc ? `<div class="sub-line" style="margin-top:8px;font-size:13px">Расчётные выплаты за год ≈ ${rub(Math.round(inc))} в месяц на руки</div>` : ''}
     </div>
     ${piYieldBlock(r)}`;
 }
@@ -1790,10 +2220,10 @@ function piYieldBlock(r) {
   const py = r.py;
   let src;
   if (pi.yld != null) src = `Выплаты ${pct1(r.yld)} в год — ваше значение.`;
-  else if (py.none) src = py.loading ? 'Считаем выплаты по вашему портфелю…' : `В портфеле нет бумаг с выплатами, поэтому берём среднюю доходность рынка РФ: ${pct1(r.yld)} в год.`;
-  else src = `Выплаты вашего портфеля: ${pct1(py.now)} в год${py.other > 0 ? ' — крипта и деньги выплат не дают' : ''}.`;
+  else if (py.none) src = `Демонстрационное допущение для пустого портфеля: ${pct1(r.yld)} в год.`;
+  else src = `Известная доходность выплат относительно всего капитала: ${pct1(py.now)} в год.${py.unknown>0?' По части активов выплаты неизвестны; оценка неполная.':''}`;
   let tip = '';
-  if (pi.yld == null && !py.none && py.other > 0 && py.best > py.now * 1.02) {
+  if (pi.yld == null && !py.none && !py.unknown && py.other > 0 && py.best > py.now * 1.02) {
     const alt = piCalc(py.best);
     if (pi.mode === 'when' && r.months != null && alt.months != null && r.months - alt.months >= 1)
       tip = `Если переложить их в бумаги с выплатами, будет ${pct1(py.best)}, и цель наступит на ${fmtSpan(r.months - alt.months)} раньше.`;
@@ -1808,7 +2238,9 @@ function piYieldBlock(r) {
 function drawPiChart() {
   const el = $('#pi-chart');
   if (!el) return;
+  if(hideSums){el.innerHTML='<p class="note">График скрыт вместе с суммами.</p>';return;}
   const r = piCalc();
+  if(!r.ok||!r.path)return;
   const W = el.clientWidth || 300, H = el.clientHeight || 132, padB = 18, padT = 16;
   const v = r.path, n = v.length - 1;
   const max = Math.max(r.need, v[n]) * 1.06;
@@ -1828,7 +2260,7 @@ function drawPiChart() {
     <path class="ln" d="${d}" pathLength="1" stroke-dasharray="1 1"/>
     ${dot ? `<circle class="dot" cx="${dot[0].toFixed(1)}" cy="${dot[1].toFixed(1)}" r="5"/>` : ''}
     <text class="ax" x="0" y="${H - 3}">${startY}</text>
-    ${dot && labelX > 40 && labelX < W - 40 ? `<text class="ax dl" x="${labelX.toFixed(1)}" y="${H - 3}" text-anchor="middle" style="fill:#E2C06A">${dotYear}</text>` : ''}
+    ${dot && labelX > 40 && labelX < W - 40 ? `<text class="ax dl" x="${labelX.toFixed(1)}" y="${H - 3}" text-anchor="middle" style="fill:#BFCB91">${dotYear}</text>` : ''}
     ${!dot || W - labelX > 64 ? `<text class="ax" x="${W}" y="${H - 3}" text-anchor="end">${endYear}</text>` : ''}
   </svg>`;
   piDraw = false;
@@ -2007,20 +2439,11 @@ function avgRows(sec) {
   return [...map.values()].filter(r=>r.q>0).map(r=>`<div class="row static">${mono(r.n,r.a)}<div class="main"><div class="title">${esc(r.n)}</div><div class="sub">${hid(nfq.format(r.q)+' шт.')} · с комиссиями</div></div><div class="right">${hid(money(r.cost/r.q,r.c))}</div></div>`).join('');
 }
 const SCREENS = {
-  trades(c) {
-    const sec=SECTIONS.includes(c.sec)?c.sec:null;
-    const secs=sec?[sec]:SECTIONS;
-    const entries=[];
-    for(const s of secs){for(const p of tradeRows(s))entries.push({s,p,sale:false,date:p.d||''});for(const p of closed[s])entries.push({s,p,sale:true,date:p.sd});}
-    entries.sort((a,b)=>b.date.localeCompare(a.date)||Number(b.sale)-Number(a.sale));
-    const avg=avgRows(sec);
-    return `${backLink()}<div class="brandbar"><h1>История сделок</h1>${eyeBtn()}</div><p class="note">${sec?SECTION_INFO[sec].title:'Все инвестиции'}. Старые покупки сохранены; неизвестные даты и комиссии можно уточнить в открытых позициях. Результат без налогов и выплат, не годовая доходность. Валюты не смешиваются.</p>${tradeSummary(sec)}${avg?`<h2>Средняя цена покупки</h2><div class="group">${avg}</div>`:''}<h2>Операции</h2><div class="group">${entries.map(e=>historyRow(e.s,e.p,e.sale)).join('')||'<div class="empty">Пока нет сделок</div>'}</div><p class="note">Проданные части покупки показываются отдельно. Отмена записи о продаже возвращает её количество в портфель. Деньги учитываются отдельно.</p>`;
-  },
   sell(c) {
     const p=SECTIONS.includes(c.sec)?pf[c.sec].find(x=>x.i===c.pid):null;
     if(!p)return backLink()+'<p>Позиция не найдена.</p>';
     const cu=posCur(p);
-    return `${backLink()}<h1>Продать актив</h1><p>${esc(p.n)}</p><p class="hint">Доступно: ${nfq.format(p.q)} шт. · выбранная покупка</p><div class="form-card"><label class="fr"><span>Количество</span><input id="sale-q" type="text" inputmode="decimal" value="${esc(p.q)}"></label><label class="fr"><span>Дата продажи</span><input id="sale-d" type="date" value="${isoDay(new Date())}" min="${NAMA.dateOK(p.d)?esc(p.d):''}" max="${isoDay(new Date())}"></label><label class="fr"><span>Цена за шт., ${SYM[cu]}</span><input id="sale-p" type="text" inputmode="decimal" placeholder="Фактическая цена" value=""></label><label class="fr"><span>Комиссия, ${SYM[cu]}</span><input id="sale-f" type="text" inputmode="decimal" placeholder="0"></label></div><div class="ed-sum num" id="sale-sum"></div><p class="note">Укажите фактическую цену сделки. Это запись в учёте, а не биржевая заявка. Выручка не добавляется автоматически в раздел «Деньги».</p><button class="btn" data-act="sale-save">Записать продажу</button>`;
+    return `${backLink()}<div class="trade-form"><h1>Продажа</h1><p class="trade-intro">Запись сделки в портфеле</p><div class="trade-identity">${mono(p.n,p.a)}<div><b>${esc(p.n)}</b><small>Доступно: ${hid(fmtAmt(p.q))} ${esc(unitWord(c.sec,p.q,findAsset(c.sec,p.a)))}</small></div></div><div class="trade-fields"><div class="trade-field"><label for="sale-q">Количество</label><div class="trade-input-action"><input id="sale-q" type="text" inputmode="decimal" value="${esc(p.q)}"><button type="button" class="trade-small" data-act="sale-all">Всё</button></div></div><label class="trade-field"><span>Цена за единицу, ${SYM[cu]}</span><input id="sale-p" type="text" inputmode="decimal" placeholder="0,00" value=""></label><label class="trade-field"><span>Дата продажи</span><input id="sale-d" type="date" value="${isoDay(new Date())}" min="${NAMA.dateOK(p.d)?esc(p.d):''}" max="${isoDay(new Date())}"></label><label class="trade-field"><span>Комиссия, ${SYM[cu]}</span><input id="sale-f" type="text" inputmode="decimal" placeholder="0"></label></div><p class="trade-help">Комиссия за всю сделку. Укажите фактическую цену продажи.</p><div class="trade-summary num" id="sale-sum" aria-live="polite"></div><p class="trade-help">Выручка не добавляется автоматически в раздел «Деньги».</p><button class="btn trade-submit" data-act="sale-save">Записать продажу</button><p class="trade-foot">NAMA ведёт учёт, а не размещает биржевые заявки.</p></div>`;
   },
   report() {
     const c = reportCfg, on = c.enabled;
@@ -2089,7 +2512,7 @@ const SCREENS = {
         <summary>Допущения расчёта</summary>
         <div class="pi-3">${s3('yld', 'Выплаты, % в год')}${s3('grow', 'Рост капитала, %')}${s3('infl', 'Инфляция, %')}</div>
         ${pi.yld != null || pi.grow !== PI_DEF.grow || pi.infl !== PI_DEF.infl ? '<button class="btn ghost" data-act="pi-reset">Вернуть значения по умолчанию</button>' : ''}
-        <div class="field-hint" style="margin-top:10px"><b>Выплаты</b> считаем по вашему портфелю: дивиденды каждой акции за последние 12 месяцев и купон сукука в пересчёте на год — к текущей цене, с учётом долей. У крипты и денег выплат нет. Если бумаг с выплатами нет, берём 7% — примерно столько платил рынок РФ в последние годы.</div>
+        <div class="field-hint" style="margin-top:10px"><b>Выплаты</b> считаем по вашему портфелю: дивиденды каждой акции за последние 12 месяцев и купон сукука в пересчёте на год — к текущей цене, с учётом долей. У крипты и денег выплат нет. В знаменателе весь капитал; неизвестные выплаты не добавляются в доход. Только для пустого портфеля используется условное значение 7%.</div>
         <div class="field-hint" style="margin-top:8px"><b>Рост капитала</b> — история рынка РФ: индекс Мосбиржи полной доходности с 2004 по 2025 год рос в среднем на 13,1% в год вместе с дивидендами, после налога 13% — около 12,5%. Реинвестированные выплаты сами приносят выплаты — это и есть сложный процент, он уже учтён.</div>
         <div class="field-hint" style="margin-top:8px"><b>Инфляция</b> — в среднем 8,2% в год за тот же период по Росстату. Реальный рост капитала выходит около 4% в год. Шариатский индекс Мосбиржи существует недавно, поэтому для истории берём весь рынок.</div>
       </details>
@@ -2169,43 +2592,6 @@ const SCREENS = {
       ${p ? '<button class="btn danger" data-act="cash-delete">Удалить</button>' : ''}`;
   },
 
-  home() {
-    const t = allTotals();
-    const hasAny = SECTIONS.some(sec => pf[sec].length);
-    const hasHistoryTrades=SECTIONS.some(hasTrades);
-    const rows = SECTIONS.map(sec => {
-      const st = secTotals(sec);
-      const share=Number.isFinite(t.value)&&t.value>0?Math.round(st.value/t.value*100):null;
-      return `<button class="row" data-tab="${sec}">
-        <span class="sec-ic ic-${sec}" aria-hidden="true">${SEC_ICONS[sec]}</span>
-        <div class="main"><div class="title">${SECTION_INFO[sec].title}</div><div class="sub">${pf[sec].length ? (share===null?'Доля недоступна':share+'% портфеля') : 'Нет позиций'}</div></div>
-        ${pf[sec].length ? `<span class="spark" data-chart="spark" data-sec="${sec}" aria-hidden="true"></span>` : ''}
-        <div class="right"><div>${hid(rub(Math.round(st.value)))}</div><div class="sub ${tone(st.pl)}">${pf[sec].length ? hid(signedRub(Math.round(st.pl))) : ''}</div></div>
-      </button>`;
-    }).join('') + cashHomeRow(t);
-    return `
-      <div class="brandbar"><div class="logo">${STAR}<span>NAMA<em>.</em></span></div><div class="bb-btns">${eyeBtn()}${themeBtn()}</div></div>
-      ${greeting()}
-      ${hero(`
-        <div class="hero-top"><span>Стоимость портфеля</span><span class="gold">${assetCountLabel() || 'NAMA INVEST'}</span></div>
-        <div class="big num" id="total">${homeAmount(t.value)}</div>
-        <div class="sub-line num">${!Number.isFinite(t.value)?'Ожидаем курс валюты для расчёта':t.cash ? 'Из них деньги: ' + hid(rub(t.cash)) : hasAny ? 'Все ваши инвестиции' : 'Добавьте свой первый актив'}</div>
-        <div class="hero-stats">
-          <div><div class="k">Прибыль по открытым</div><div class="v num ${tone(t.pl)}">${hasAny ? hid(signedRub(Math.round(t.pl))) : '—'}</div><div class="stat-pct">${hasAny && Number.isFinite(t.cost) && Number.isFinite(t.pl) && t.cost ? pctOf(t.pl,t.cost) : 'По позициям'}</div></div>
-          <div><div class="k">Сегодня</div><div class="v num ${dayChange() ? tone(dayChange().d) : ''}">${dayChange() ? hid(signedRub(Math.round(dayChange().d))) : '—'}</div><div class="stat-pct">${dayChange() ? (sign(dayChange().pct)+nf.format(Math.abs(round2(dayChange().pct)))+'%') : 'Нет данных'}</div></div>
-        </div>
-      `, 'home-hero')}
-      ${hasHistoryTrades ? `<div class="group portfolio-chart"><div class="note" style="padding:8px 12px 0">Динамика инвестиций без денег · не доходность</div><div class="chart" data-chart="portfolio" data-h="96"></div>${periodSeg()}</div>` : ''}
-      ${hasHistoryTrades?`<button class="btn ghost" data-go="trades">История сделок и прибыль</button>`:''}
-      ${priceAlert()}
-      <h2>Разделы</h2>
-      <div class="group">${rows}</div>
-      ${moversBlock()}
-      ${hasIncomeAssets() ? payoutWheel() : ''}
-      ${lessonCard()}
-      ${disclaimer}`;
-  },
-
   section(c) {
     const sec = c.name;
     const info = SECTION_INFO[sec];
@@ -2281,58 +2667,7 @@ const SCREENS = {
     ).join('') + `<option value="" ${selected === '' ? 'selected' : ''}>Другой актив</option>`;
     const unit = sec === 'crypto' ? 'монету' : 'бумагу';
     const sym = SYM[editCur(c)];
-    return `
-      ${backLink()}
-      <h1>${p ? 'Изменить позицию' : 'Новая позиция'}</h1>
-      <div class="ed-head" id="f-head"></div>
-      <div class="form-card">
-        <label class="fr"><span>Актив</span><select id="f-asset">${options}</select></label>
-        <label class="fr" id="f-name-wrap" style="display:${selected === '' ? 'flex' : 'none'}"><span>Название</span>
-          <input id="f-name" type="text" maxlength="40" value="${p && !p.a ? esc(p.n) : ''}" placeholder="Например, другой сукук"></label>
-        <label class="fr"><span>Количество</span><input id="f-q" type="text" inputmode="decimal" value="${p ? p.q : ''}" placeholder="0"></label>
-        <label class="fr"><span>Дата покупки</span><input id="f-d" type="date" value="${p && p.d ? p.d : ''}" max="${isoDay(new Date())}"></label>
-        <label class="fr"><span>Цена покупки, ${sym}</span><input id="f-b" type="text" inputmode="decimal" value="${p ? p.b : ''}" placeholder="за ${unit}"></label>
-        <label class="fr"><span>Комиссия покупки, ${sym}</span><input id="f-fee" type="text" inputmode="decimal" value="${p&&NAMA.fee(p)?esc(NAMA.fee(p)):''}" placeholder="0"></label>
-        <label class="fr" id="f-p-wrap"><span>Цена сейчас, ${sym}</span><input id="f-p" type="text" inputmode="decimal" value="${p ? p.p : ''}" placeholder="как при покупке"></label>
-      </div>
-      <div class="form-hints">
-        Дата нужна для истории портфеля и расчёта дивидендов. Без неё история до сегодняшнего дня неизвестна. Комиссия указывается за всю покупку.
-        ${sec === 'sukuk' ? '<br>Брокер показывает цену сукука в процентах от номинала 1 000 ₽: 100,67% — это 1 006,70 ₽.' : ''}
-        <span id="f-p-hint"><br>Для этого актива цену сейчас вводите сами.</span>
-      </div>
-      <div id="f-live" style="display:none"></div>
-      <div class="ed-sum num" id="f-sum"></div>
-      <div class="ed-actions"><button class="btn" data-act="save">Сохранить</button></div>
-      ${p ? `<button class="btn ghost" data-go="sell" data-sec="${sec}" data-pid="${esc(p.i)}">Продать актив</button><button class="btn danger" data-act="delete">Удалить ошибочную позицию</button>` : ''}`;
-  },
-
-  other() {
-    const support = `<button class="row" data-act="feedback"><div class="main"><div class="title">Написать разработчику</div></div><span class="chev">›</span></button>`;
-    return `
-      <div class="brandbar"><h1 style="margin:0">Другое</h1>${themeBtn()}</div>
-      <h2>Халяль</h2>
-      <div class="group">
-        <button class="row" data-go="committee"><div class="main"><div class="title">Шариатский комитет</div></div><span class="chev">›</span></button>
-      </div>
-      <h2>Обучение</h2>
-      <div class="group">
-        <button class="row" data-go="lessons"><div class="main"><div class="title">Уроки</div></div><span class="chev">›</span></button>
-        <button class="row" data-go="guide"><div class="main"><div class="title">Как открыть брокерский счёт</div></div><span class="chev">›</span></button>
-      </div>
-      <h2>Инструменты</h2>
-      <div class="group">
-        ${ACCESS_URL ? `<button class="row" data-go="report"><div class="main"><div class="title">Отчёт в Telegram</div>${reportCfg.enabled ? '<div class="sub">Включён · ' + REP_FREQ[reportCfg.freq].toLowerCase() + ' в ' + hh(reportCfg.hour) + '</div>' : ''}</div><span class="chev">›</span></button>` : ''}
-        <button class="row" data-go="trades"><div class="main"><div class="title">История сделок</div></div><span class="chev">›</span></button>
-        <button class="row" data-go="passive"><div class="main"><div class="title">Пассивный доход</div></div><span class="chev">›</span></button>
-        <button class="row" data-go="income"><div class="main"><div class="title">Выплаты</div></div><span class="chev">›</span></button>
-        <button class="row" data-go="zakat"><div class="main"><div class="title">Калькулятор закята</div></div><span class="chev">›</span></button>
-      </div>
-      <h2>Связь</h2>
-      <div class="group">${support}</div>
-      <div class="logo" style="justify-content:center;margin-top:30px;font-size:15px;opacity:.75">${STAR}<span>NAMA<em>.</em></span></div>
-      <p class="note">Цены Мосбиржи — с задержкой 15 минут, обновляются каждые 30 секунд. Процент у цены — изменение за день.</p>
-      <p class="note">${DISCLAIMER}</p>
-      <p class="note" style="text-align:center;margin-top:6px">Версия ${APP_VERSION}</p>`;
+    return `${backLink()}<div class="trade-form"><h1>${p?'Изменить позицию':'Новая покупка'}</h1><p class="trade-intro">${p?'Исправление ранее внесённой записи':'Запись сделки в портфеле'}</p><div class="ed-head trade-identity" id="f-head"></div><div class="trade-fields"><label class="trade-field trade-wide"><span>Актив</span><select id="f-asset">${options}</select></label><label class="trade-field trade-wide" id="f-name-wrap" style="display:${selected===''?'flex':'none'}"><span>Название</span><input id="f-name" type="text" maxlength="40" value="${p&&!p.a?esc(p.n):''}" placeholder="Название актива"></label><label class="trade-field"><span>Количество</span><input id="f-q" type="text" inputmode="decimal" value="${p?p.q:''}" placeholder="0"></label><label class="trade-field"><span>Цена за ${unit}, ${sym}</span><input id="f-b" type="text" inputmode="decimal" value="${p?p.b:''}" placeholder="0,00"></label><div class="trade-field"><label for="f-d">Дата покупки</label><div class="trade-input-action"><input id="f-d" type="date" value="${p&&p.d?p.d:''}" max="${isoDay(new Date())}"><button type="button" class="trade-small" data-act="buy-today">Сегодня</button></div></div><label class="trade-field"><span>Комиссия, ${sym}</span><input id="f-fee" type="text" inputmode="decimal" value="${p&&NAMA.fee(p)?esc(NAMA.fee(p)):''}" placeholder="0"></label><label class="trade-field trade-wide" id="f-p-wrap"><span>Текущая цена, ${sym}</span><input id="f-p" type="text" inputmode="decimal" value="${p?p.p:''}" placeholder="Как при покупке"></label></div><p class="trade-help">Комиссия за всю покупку. Дата необязательна, но нужна для исторического графика и выплат. <span id="f-p-hint">Текущую цену при отсутствии котировки можно ввести вручную.</span></p>${sec==='sukuk'?'<p class="trade-help">Цена сукука в рублях: 100,67% от номинала 1 000 ₽ = 1 006,70 ₽.</p>':''}<div id="f-live" style="display:none"></div><div class="trade-summary num" id="f-sum" aria-live="polite"></div><button class="btn trade-submit" data-act="save">${p?'Сохранить изменения':'Записать покупку'}</button><p class="trade-foot">NAMA ведёт учёт, а не размещает биржевые заявки.</p>${p?`<button class="btn ghost" data-go="sell" data-sec="${sec}" data-pid="${esc(p.i)}">Продать актив</button><button class="btn danger" data-act="delete">Удалить ошибочную позицию</button>`:''}</div>`;
   },
 
   income() {
@@ -2348,15 +2683,15 @@ const SCREENS = {
       ${hero(`
         <div class="hero-top"><span>Ожидается</span><span>${upcoming.length} ${plural(upcoming.length, 'выплата', 'выплаты', 'выплат')}</span></div>
         <div class="big num">${hid(rub(Math.round(sum(upcoming))))}</div>
-        <div class="sub-line num">Получено за 12 месяцев: ${hid(rub(Math.round(sum(past))))}</div>
+        <div class="sub-line num">Расчёт за 12 месяцев: ${hid(rub(Math.round(sum(past))))}</div>
       `)}
       ${failed ? `<p class="note">Не удалось загрузить данные Мосбиржи по ${failed} из ${total} бумаг. Попробуем снова через пару минут.</p>` : ''}
       <h2>Впереди</h2>
       <div class="group">${list(upcoming, 'Объявленных выплат пока нет.')}</div>
       <h2>За 12 месяцев</h2>
-      <div class="group">${list(past, 'Выплат за год не было.')}</div>
+      <div class="group">${list(past, 'Подтверждённых датами покупок расчётных выплат нет.')}</div>
       <div class="group" style="margin-top:22px"><button class="row" data-go="purify"><div class="main"><div class="title">Очищение</div></div><span class="chev">›</span></button></div>
-      <p class="note">Суммы до налога 13%.</p>`;
+      <p class="note">Расчёт по датам покупок и отсечек, не подтверждение получения. Покупки без даты исключены из прошлых выплат. Суммы до налога.</p>`;
   },
 
   purify() {
@@ -2378,7 +2713,7 @@ const SCREENS = {
         <div class="big num">${rub(due)}</div>
         <div class="hero-stats">
           <div><div class="k">Ожидается</div><div class="v num">${rub(expected)}</div></div>
-          <div><div class="k">Получено за 12 месяцев</div><div class="v num">${rub(received)}</div></div>
+          <div><div class="k">Расчёт за 12 месяцев</div><div class="v num">${rub(received)}</div></div>
           ${done > 0 ? `<div><div class="k">Уже очищено</div><div class="v num">${rub(done)}</div></div>` : ''}
         </div>
       `)}
@@ -2388,7 +2723,7 @@ const SCREENS = {
       <div class="group">${list(upcoming, 'Объявленных выплат по вашим бумагам пока нет.')}</div>
 
       <h2>За последние 12 месяцев</h2>
-      <div class="group">${list(past, 'Выплат за год не было.')}</div>
+      <div class="group">${list(past, 'Подтверждённых датами покупок расчётных выплат нет.')}</div>
       ${past.some(e => e.purify) ? '<p class="note" style="margin-top:6px">Отдали на садака? Нажмите на выплату, чтобы отметить её очищенной.</p>' : ''}
 
       ${stocks.length ? `<h2>Процент очищения</h2>
@@ -2401,7 +2736,7 @@ const SCREENS = {
       <p class="note" style="margin-top:6px">Процент — доля запрещённого дохода компании в её выручке, обычно процентов по депозитам. Его берут из отчётности МСФО. Допускается до 5%: выше — бумага не проходит проверку.</p>` : ''}
 
       <button class="btn ghost" data-go="lesson" data-id="purify">Как работает очищение</button>
-      <p class="note">Суммы указаны до налога 13%: брокер удержит его сам. Очищение считаем от суммы до налога — так осторожнее. По акциям дата — это отсечка: чтобы получить дивиденд, бумага должна быть у вас хотя бы за один торговый день до неё. Выплата приходит позже, обычно в течение месяца.</p>
+      <p class="note">Суммы указаны до налога 13%: брокер удержит его сам. Очищение считаем от суммы до налога, как в отчётах бота. Прошлые выплаты по покупкам без даты не учитываются. По акциям дата — это отсечка: чтобы получить дивиденд, бумага должна быть у вас хотя бы за один торговый день до неё. Выплата приходит позже, обычно в течение месяца.</p>
       ${disclaimer}`;
   },
 
@@ -2505,12 +2840,141 @@ const SCREENS = {
   }
 };
 ['sukuk', 'stocks', 'crypto'].forEach(s => { SCREENS[s] = SCREENS.section; });
+// Soft Olive presentation. Uses the existing portfolio and market-data model.
+const OLIVE_NAMES={sukuk:'Сукук',stocks:'Акции',crypto:'Криптовалюта',cash:'Деньги'};
+const OLIVE_COLORS=['#4E5838','#BFCB91','#B6B6A9','#D0C5DE'];
+const OLIVE_SECS=[...SECTIONS,'cash'];
+const oliveHeader=(title='',extra='')=>`<div class="brandbar"><div class="logo">NAMA<em>.</em></div><div class="bb-btns">${eyeBtn()}${themeBtn()}</div></div>${title?`<h1>${title}</h1>`:''}${extra}`;
+const oliveSplit=(top,body,sticky=false)=>`<div class="olive-top${sticky?' sticky-top':''}">${top}</div><section class="olive-sheet">${body}</section>`;
+function oliveShares(t=allTotals()) {
+  const vals=OLIVE_SECS.map(s=>s==='cash'?t.cash:secTotals(s).value);
+  if(!Number.isFinite(t.value)||t.value<=0||vals.some(v=>!Number.isFinite(v)||v<0))return null;
+  return vals.map((v,i)=>({sec:OLIVE_SECS[i],value:v,share:v/t.value*100,color:OLIVE_COLORS[i]}));
+}
+function oliveRing(t=allTotals(),small=false){
+  const shares=oliveShares(t);let offset=0;
+  const arcs=shares?shares.filter(s=>s.share>0).map(s=>{const start=offset;offset+=s.share;const gap=small&&s.share>=3&&s.share<99.99?0.65:0;return `<circle cx="60" cy="60" r="47" pathLength="100" stroke="${s.color}" stroke-width="15" stroke-dasharray="${s.share-gap} ${100-s.share+gap}" stroke-dashoffset="${-start-gap/2}" fill="none" transform="rotate(-90 60 60)"/>`;}).join(''):'';
+  return `<svg class="olive-ring" viewBox="0 0 120 120" role="img" aria-label="${shares?'Распределение активов':'Распределение недоступно'}"><circle cx="60" cy="60" r="47" stroke="var(--line)" stroke-width="15" fill="none"/>${arcs}<text x="60" y="56" fill="currentColor" font-size="${small?11:12}" text-anchor="middle">${shares?'Структура':'Нет данных'}</text><text x="60" y="70" fill="currentColor" font-size="${small?10:11}" text-anchor="middle">${shares?'портфеля':''}</text></svg>`;
+}
+function oliveLegend(t){const sh=oliveShares(t);return sh?`<div class="olive-legend">${sh.map(s=>`<div><i style="background:${s.color}"></i><span>${OLIVE_NAMES[s.sec]}</span><b>${nf.format(round2(s.share))}%</b></div>`).join('')}</div>`:'<p class="hint">Распределение появится, когда будет известна стоимость всех активов.</p>';}
+function oliveNext(){const {ev,loading,failed}=incomeEvents();const next=ev.find(e=>e.future);return `<button class="olive-next" data-go="income"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span class="k">Ближайшая выплата</span>${next?`<strong>${fmtShort(next.date)}</strong><small>${esc(shortName(next.a))}${next.amount?' · ≈ '+hid(rub(next.amount)):' · сумма не объявлена'}</small>`:`<strong>—</strong><small>${loading?'Загружаем данные':failed?'Данные недоступны':'Нет объявленных выплат'}</small>`}</button>`;}
+function oliveRows(t=allTotals(),mini=false){
+  return OLIVE_SECS.map(sec=>{
+    const isCash=sec==='cash',v=isCash?t.cash:secTotals(sec).value,pl=isCash?null:secTotals(sec).pl;
+    const share=Number.isFinite(t.value)&&t.value>0&&Number.isFinite(v)?nf.format(round2(v/t.value*100))+'%':null;
+    return `<button class="row" data-tab="${sec}"><span class="sec-ic ic-${sec}" aria-hidden="true">${SEC_ICONS[sec]}</span><div class="main"><div class="title">${OLIVE_NAMES[sec]}</div><div class="sub">${pf[sec].length?(share||'Доля недоступна'):'Нет позиций'}</div></div>${mini&&!isCash&&pf[sec].length?`<span class="spark" data-chart="spark" data-sec="${sec}" aria-hidden="true"></span>`:''}<div class="right"><div>${hid(rub(Math.round(v)))}</div>${!isCash&&pf[sec].length?`<div class="sub ${tone(pl)}">${hid(signedRub(Math.round(pl)))}</div>`:''}</div><span class="chev">›</span></button>`;
+  }).join('');
+}
+function oliveCategories(active='all') {return `<div class="olive-section-tabs" role="group" aria-label="Категории активов">${[['all','Все'],['sukuk','Сукук'],['stocks','Акции'],['crypto','Крипто'],['cash','Деньги']].map(([s,l])=>`<button data-tab="${s==='all'?'assets':s}" aria-pressed="${active===s}">${l}</button>`).join('')}</div>`;}
+function oliveMetric(label,value,cls='',small=''){return `<div><div class="k">${label}</div><div class="v num ${cls}">${value}</div>${small?`<small>${small}</small>`:''}</div>`;}
+function oliveTool(name,label,desc,icon){return `<button class="row" data-go="${name}"><span class="icon" aria-hidden="true">${icon}</span><div class="main"><div class="title">${label}</div>${desc?`<div class="sub">${desc}</div>`:''}</div><span class="chev">›</span></button>`;}
+const OLIVE_ICONS={chart:'<svg viewBox="0 0 24 24"><path d="M3 19V5M3 19h18M7 15l4-4 4 2 5-7"/></svg>',calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M20 5c-3-3-7 0-8 2-1-2-5-5-8-2-5 5 1 11 8 15 7-4 13-10 8-15z"/></svg>',book:'<svg viewBox="0 0 24 24"><path d="M12 5v15M3 4c4 0 6 0 9 2 3-2 5-2 9-2v15c-4 0-6 0-9 2-3-2-5-2-9-2z"/></svg>',shield:'<svg viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg>',message:'<svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5z"/></svg>',calc:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h1m6 0h1m-8 4h1m6 0h1"/></svg>'};
+function oliveHome(){
+  const t=allTotals(),d=dayChange(),hasAny=SECTIONS.some(s=>pf[s].length),hasHist=SECTIONS.some(hasTrades);
+  const top=oliveHeader()+hero(`<div class="hero-top"><span>Стоимость портфеля</span><span>${assetCountLabel()}</span></div><div class="big num" id="total">${homeAmount(t.value)}</div><div class="sub-line num"><span class="${tone(t.pl)}">${hasAny?hid(signedRub(Math.round(t.pl))):'—'}${hasAny&&t.cost&&Number.isFinite(t.pl)?' ('+hid(pctOf(t.pl,t.cost))+')':''}</span> по открытым позициям</div>${!Number.isFinite(t.value)?'<p class="note">Ожидаем курс валюты для расчёта</p>':''}${hasHist?`<div class="chart" data-chart="portfolio" data-chart-style="bars" data-h="120"></div>${periodSeg()}`:'<div class="chart-empty" style="margin-top:16px">График появится после добавления активов.</div>'}`,'home-hero');
+  const body=`<div class="olive-duo"><button class="mini-ring" data-tab="analytics" aria-label="Структура портфеля">${oliveRing(t,true)}</button>${oliveNext()}</div><div class="group flat">${oliveRows(t)}</div><button class="btn" data-go="choose-add">Добавить актив</button><div class="olive-metrics" style="margin-top:20px">${oliveMetric('Сегодня',d?hid(signedRub(Math.round(d.d))):'—',d?tone(d.d):'',d?pctOf(d.d,t.value-d.d):'Нет данных')}${oliveMetric('Вложено',hasAny?hid(rub(Math.round(t.cost))):'—','','Без денежных остатков')}</div>${priceAlert()}${moversBlock()}${lessonCard()}`;
+  return oliveSplit(top,body,true);
+}
+function oliveAssets(){const t=allTotals();return oliveSplit(oliveHeader('Активы')+`<div class="big num">${homeAmount(t.value)}</div><div class="hint">Стоимость портфеля</div>${oliveCategories()}`,`<div class="group flat">${oliveRows(t,true)}</div><button class="btn" data-go="choose-add">Добавить актив</button><p class="note">Выберите категорию, чтобы увидеть свои позиции и доступные активы.</p>${priceAlert()}`);}
+// Analytics presentation only. No changes to the portfolio storage or trading model.
+function analysisConcentration(t){
+  if(!Number.isFinite(t.inv)||t.inv<=0)return null;
+  const map=new Map();
+  for(const s of SECTIONS)for(const p of pf[s]){
+    const value=p.q*priceOf(p);if(!Number.isFinite(value)||value<0)return null;
+    const key=JSON.stringify([s,p.a||null,p.a?'':p.i]);
+    const a=map.get(key)||{name:p.n,sec:s,value:0};a.value+=value;map.set(key,a);
+  }
+  return [...map.values()].filter(a=>a.value>0).sort((a,b)=>b.value-a.value).map(a=>({...a,share:a.value/t.inv*100}));
+}
+const anRub=v=>hid(rub(Math.round(v)));
+const anSigned=v=>hid(signedRub(Math.round(v)));
+const anPct=v=>Number.isFinite(v)?hid(nf.format(round2(v))+'%'):'—';
+function analysisRing(t,sh,selected){
+  const choice=sh?.find(s=>s.sec===selected);let offset=0;
+  const arcs=!hideSums&&sh?sh.filter(s=>s.share>0).map(s=>{const start=offset;offset+=s.share;return `<circle cx="80" cy="80" r="60" pathLength="100" stroke="${s.color}" stroke-width="${choice?.sec===s.sec?17:14}" stroke-dasharray="${s.share} ${100-s.share}" stroke-dashoffset="${-start}" fill="none" opacity="${choice&&choice.sec!==s.sec ? .30 : 1}" transform="rotate(-90 80 80)"/>`;}).join(''):'';
+  return `<div class="an-ring"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="60" stroke="var(--line)" stroke-width="14" fill="none"/>${arcs}</svg><div class="an-ring-center"><span>${choice?OLIVE_NAMES[choice.sec]:'Весь капитал'}</span><strong>${choice?anPct(choice.share):anRub(t.value)}</strong>${choice?`<small>${anRub(choice.value)}</small>`:''}</div></div>`;
+}
+function analysisStructure(t,c){
+  const sh=oliveShares(t),selected=OLIVE_SECS.includes(c.selected)?c.selected:null;
+  const largest=analysisConcentration(t),top=largest?.[0];
+  return `<div class="an-heading"><h2>Распределение капитала</h2>${selected?'<button class="an-link" data-act="an-select" data-v="all">Сбросить</button>':''}</div><div class="an-card">${analysisRing(t,sh,selected)}${sh?`<div class="an-allocation">${sh.map(s=>`<button class="an-alloc-row" data-act="an-select" data-v="${s.sec}" aria-pressed="${selected===s.sec}"><i style="background:${s.color}"></i><span>${OLIVE_NAMES[s.sec]}</span><b>${anRub(s.value)}</b><small>${anPct(s.share)}</small></button>`).join('')}</div>`:'<p class="note">Распределение недоступно: нет активов или не хватает цен и курсов.</p>'}</div><h2>Концентрация инвестиций</h2>${top?`<div class="an-card an-concentration"><div class="an-heading"><span>Крупнейшая позиция</span><strong>${anPct(top.share)}</strong></div><b>${esc(top.name)}</b><div class="an-track"><i style="width:${hideSums?0:Math.min(100,top.share)}%"></i></div><p class="note">Доля в инвестициях без денежных остатков. Позиций с известной стоимостью: ${largest.length}.</p></div>`:'<div class="an-card"><p class="note">Недостаточно данных для оценки концентрации.</p></div>'}<div class="an-heading"><h2>Инструменты</h2></div><div class="group olive-tools">${oliveTool('passive','Пассивный доход','Расчёт финансовой цели',OLIVE_ICONS.chart)}${oliveTool('purify','Очищение','Учёт очищения дивидендов',OLIVE_ICONS.heart)}${oliveTool('zakat','Закят','Калькулятор',OLIVE_ICONS.calc)}</div>`;
+}
+function analysisResult(t){
+ const active=SECTIONS.some(s=>pf[s].length),history=SECTIONS.some(hasTrades),vals=SECTIONS.map(s=>({s,...secTotals(s)})),max=Math.max(0,...vals.map(s=>Number.isFinite(s.pl)?Math.abs(s.pl):0));
+ return `<h2>Открытые позиции</h2><div class="an-card an-result"><span class="an-muted">Нереализованный результат</span><strong class="an-result-main ${tone(t.pl)}">${active?anSigned(t.pl):'—'}</strong><small>${active&&t.cost>0?hid(pctOf(t.pl,t.cost))||'—':'—'} от затрат на открытые позиции</small><div class="an-keyvals"><div><span>Вложено с комиссиями</span><b>${anRub(t.cost)}</b></div><div><span>Текущая стоимость</span><b>${anRub(t.inv)}</b></div></div></div><h2>Результат по категориям</h2><div class="an-card an-performance">${vals.map(a=>`<div class="an-performance-row"><div><b>${OLIVE_NAMES[a.s]}</b><strong class="${tone(a.pl)}">${pf[a.s].length?anSigned(a.pl):'—'}</strong></div><div class="an-diverge"><i class="${a.pl<0?'negative':'positive'}" style="width:${!hideSums&&Number.isFinite(a.pl)&&max>0?Math.abs(a.pl)/max*50:0}%"></i></div></div>`).join('')}</div><h2>Покупки и продажи</h2>${hideSums?'<div class="an-card"><p class="note">Финансовые показатели скрыты.</p></div>':tradeSummary(null)||'<div class="an-card"><p class="note">Пока нет записанных сделок.</p></div>'}<p class="note">Результат сделок без налогов и выплат, не годовая доходность. Итоги сделок разделены по валютам.</p>${history?`<h2>Историческая стоимость инвестиций</h2>${hero(`<div class="chart" data-chart="portfolio" data-h="120"></div>${periodSeg()}`)}`:''}`;
+}
+function analysisPayouts(){
+ const {ev,loading,failed}=incomeEvents();const future=ev.filter(e=>e.future);const known=future.filter(e=>e.amount!=null);const total=known.reduce((n,e)=>n+e.amount,0);
+ return `<h2>Объявленные события</h2><div class="an-card an-result"><span class="an-muted">Оценка объявленных сумм</span><strong class="an-result-main">${known.length?anRub(total):'—'}</strong><small>${future.length?`Событий: ${future.length} · без суммы: ${future.length-known.length}`:'Нет объявленных событий'}</small><p class="note">Дивиденды по дате отсечки, сукук по дате выплаты. Оценка по имеющимся данным, не зачисленные деньги.</p>${loading||failed?'<p class="note">Часть сведений ещё загружается или недоступна.</p>':''}</div><h2>Ближайшие события</h2><div class="an-card an-payouts">${future.length?future.slice(0,8).map(e=>`<div class="an-payout-row"><div class="an-payout-date"><b>${esc(fmtShort(e.date))}</b></div><div class="an-payout-name"><b>${esc(shortName(e.a))}</b><small>${e.kind==='div'?'Отсечка дивидендов':'Выплата сукука'}</small></div><strong>${e.amount==null?'—':'≈ '+anRub(e.amount)}</strong></div>`).join(''):'<p class="note">'+(loading?'Загружаем данные…':failed?'Данные частично недоступны.':'Нет объявленных событий.')+'</p>'}</div><button class="btn ghost" data-go="income">Все выплаты и очищение</button><p class="note">Количество бумаг определяется по записанным датам покупок. При неизвестной дате или изменении состава портфеля оценка может быть неточной.</p>`;
+}
+function oliveAnalytics(c){
+ const t=allTotals(),mode=['structure','result','payouts'].includes(c.mode)?c.mode:'structure';
+ const heading=oliveHeader('Аналитика')+`<div class="an-top-label">${mode==='result'?'Стоимость инвестиций без денег':'Стоимость портфеля'}</div><div class="big num an-top-total">${homeAmount(mode==='result'?t.inv:t.value)}</div><div class="an-tabs" role="group" aria-label="Раздел аналитики">${[['structure','Структура'],['result','Результат'],['payouts','Выплаты']].map(([v,n])=>`<button data-act="an-mode" data-v="${v}" aria-pressed="${mode===v}">${n}</button>`).join('')}</div>`;
+ return oliveSplit(heading,`<div class="an-page">${storageUnsafe.size?'<p class="note" role="status">Часть портфеля не загрузилась; показатели могут быть неполными.</p>':''}${mode==='structure'?analysisStructure(t,c):mode==='result'?analysisResult(t):analysisPayouts()}${priceAlert()}</div>`);
+}
+
+let oliveHistoryFilter='all';
+function oliveHistory(c){const sec=SECTIONS.includes(c.sec)?c.sec:null,secs=sec?[sec]:SECTIONS,entries=[];for(const s of secs){for(const p of tradeRows(s))entries.push({s,p,sale:false,date:p.d||''});for(const p of closed[s])entries.push({s,p,sale:true,date:p.sd});}entries.sort((a,b)=>b.date.localeCompare(a.date)||Number(b.sale)-Number(a.sale));const visible=entries.filter(e=>oliveHistoryFilter==='all'||(oliveHistoryFilter==='sell')===e.sale);let last=null;const rows=visible.map(e=>{const heading=e.date!==last?`<div class="olive-date">${e.date?esc(fmtDay(e.date)):'Дата не указана'}</div>`:'';last=e.date;return heading+historyRow(e.s,e.p,e.sale);}).join('');const avg=avgRows(sec);return oliveSplit(oliveHeader('История сделок')+ (stack.length>1?`<div class="olive-back">${backLink()}</div>`:'')+`<div class="hint">${sec?SECTION_INFO[sec].title:'Все инвестиции'}</div>`,`<div class="olive-filter" role="group" aria-label="Тип сделки">${[['all','Все'],['buy','Покупки'],['sell','Продажи']].map(([v,l])=>`<button class="${v===oliveHistoryFilter?'on':''}" data-act="olive-filter" data-v="${v}" aria-pressed="${v===oliveHistoryFilter}">${l}</button>`).join('')}</div><div class="group">${rows||'<div class="empty">Нет сделок в этой категории.</div>'}</div><h2>Результат сделок</h2>${tradeSummary(sec)||'<div class="group empty">Нет данных для расчёта.</div>'}${avg?`<h2>Средняя цена покупки</h2><div class="group">${avg}</div>`:''}<p class="note">Результат без налогов и выплат, не годовая доходность. Валюты не смешиваются. Проданные части покупки показываются отдельно. Отмена продажи возвращает количество в портфель. Деньги учитываются отдельно.</p>`);}
+function oliveOther(){const support=`<button class="row" data-act="feedback"><span class="icon" aria-hidden="true">${OLIVE_ICONS.message}</span><div class="main"><div class="title">Написать разработчику</div></div><span class="chev">›</span></button>`;return oliveSplit(oliveHeader('Ещё')+`<div class="hint">Инструменты и настройки</div>`,`<h2>Исламские финансы</h2><div class="group olive-tools">${oliveTool('committee','Шариатский комитет','Принципы отбора активов',OLIVE_ICONS.shield)}${oliveTool('zakat','Калькулятор закята','',OLIVE_ICONS.calc)}${oliveTool('purify','Очищение доходов','',OLIVE_ICONS.heart)}</div><h2>Инвестиции</h2><div class="group olive-tools">${oliveTool('income','Выплаты','',OLIVE_ICONS.calendar)}${oliveTool('passive','Пассивный доход','',OLIVE_ICONS.chart)}${ACCESS_URL?oliveTool('report','Отчёт в Telegram',reportCfg.enabled?'Включён':'Настроить уведомления',OLIVE_ICONS.message):''}</div><h2>Обучение и связь</h2><div class="group olive-tools">${oliveTool('lessons','Уроки','',OLIVE_ICONS.book)}${oliveTool('guide','Как открыть брокерский счёт','',OLIVE_ICONS.book)}${support}</div><p class="note">Цены Мосбиржи с задержкой, обновляются каждые 30 секунд. ${DISCLAIMER}</p><p class="note" style="text-align:center">NAMA Invest · ${APP_VERSION}</p>`);}
+function oliveChooseAdd(){return `${backLink()}<h1>Добавить актив</h1><p class="hint">Выберите категорию. Вы записываете сделку в портфель, а не размещаете биржевой ордер.</p><div class="group">${OLIVE_SECS.map(s=>`<button class="row" data-go="${s==='cash'?'cash-edit':'edit'}" ${s==='cash'?'':`data-sec="${s}"`}><span class="sec-ic ic-${s}">${SEC_ICONS[s]}</span><span class="main"><span class="title">${OLIVE_NAMES[s]}</span></span><span class="chev">›</span></button>`).join('')}</div>`;}
+
+Object.assign(SCREENS,{home:oliveHome,assets:oliveAssets,analytics:oliveAnalytics,trades:oliveHistory,other:oliveOther,'choose-add':oliveChooseAdd});
+// Add the approved split layout to existing category screens without modifying their financial logic.
+for(const sec of OLIVE_SECS){const old=SCREENS[sec];SCREENS[sec]=function(c){const raw=old(c),end=raw.indexOf('</section>');if(end<0)return raw;const first=raw.indexOf('<section class="hero');if(first<0)return raw;return oliveSplit(oliveHeader(OLIVE_NAMES[sec])+raw.slice(first,end+10)+oliveCategories(sec),raw.slice(end+10));};}
+
+
+
+// Stage 3: asset view, separate from the existing transaction forms.
+function oliveAssetDetail(c) {
+  const sec=c.sec;
+  if(!SECTIONS.includes(sec))return backLink()+'<p>Актив не найден.</p>';
+  const selected=c.pid?pf[sec].find(p=>p.i===c.pid):null;
+  if(c.pid&&!selected)return backLink()+'<p>Позиция не найдена.</p>';
+  const a=findAsset(sec,selected?selected.a:c.id),cu=dispCur(sec);
+  if(!a&&!selected)return backLink()+'<p>Актив не найден.</p>';
+  const name=a?a.name:selected.n, ticker=a?(a.ticker||SECTION_INFO[sec].title):'Внесён вручную';
+  const lots=selected?[selected]:pf[sec].filter(p=>p.a===a.id);
+  const live=a?livePrice(a.id,cu):null;
+  const quote=live??(selected?conv(selected.p,posCur(selected),cu):NaN);
+  const stale=a&&((moexIds.has(a.id)&&!moexFresh.has(a.id))||(cryptoIds.has(a.id)&&!cryptoFresh.has(a.id)));
+  const previous=a&&moexPrevious.has(a.id);
+  const change=a&&live&&!stale&&!previous?changeHtml(a.id,cu):'';
+  const quoteStatus=live?(stale?'Сохранённая котировка':previous?'Предыдущая цена':change?change+' за день':'Последняя полученная котировка'):(selected?'Цена из вашей записи':pricesAt?'Котировка недоступна':'Загрузка котировки…');
+  const top=`<div class="asset-detail-top"><div class="asset-detail-nav">${backLink()}<div class="bb-btns">${eyeBtn()}${themeBtn()}</div></div><div class="asset-identity">${mono(name,a?.id)}<div><h1>${esc(name)}</h1><div class="asset-ticker">${esc(ticker)} · ${SECTION_INFO[sec].title}</div></div></div><div class="asset-quote-label"><span>${live?'Рыночная цена':selected?'Цена за единицу':'Рыночная цена'}</span>${sec==='crypto'?curSwitch():''}</div><div class="asset-quote-value num ${a?flashCls(a.id):''}">${money(quote,cu)}</div><div class="asset-quote-state">${quoteStatus}</div>${hasHistory(sec,a)?`<div class="chart" data-chart="asset" data-sec="${sec}" data-id="${esc(a.id)}" data-h="96"></div>${periodSeg()}<div class="asset-chart-caption">История цены за единицу${sec==='crypto'&&cu==='rub'?' · пересчёт по текущему USD/RUB':sec==='crypto'?'':' · Мосбиржа'}</div>`:'<div class="asset-chart-caption">История котировок для этой записи недоступна.</div>'}</div>`;
+  const newBtn=`<button class="btn" data-go="edit" data-sec="${sec}" ${a?`data-asset="${esc(a.id)}"`:'data-asset=""'}>Добавить покупку</button>`;
+  const actions=p=>`<div class="asset-actions"><button class="btn ghost" data-go="edit" data-sec="${sec}" data-pid="${esc(p.i)}">Изменить</button><button class="btn ghost" data-go="sell" data-sec="${sec}" data-pid="${esc(p.i)}">Записать продажу</button></div>`;
+  let body='';
+  if(lots.length){
+    const t=NAMA.totals(lots,p=>priceOf(p,cu),p=>costOf(p,cu));
+    const q=lots.reduce((sum,p)=>sum+p.q,0),fee=lots.reduce((sum,p)=>sum+conv(NAMA.fee(p),posCur(p),cu),0);
+    const metric=(label,v)=>`<div><div class="k">${label}</div><div class="v num">${v}</div></div>`;
+    body+=`<div class="asset-position-summary"><div class="asset-label">${selected?'Моя позиция':'Мои позиции'}</div><div class="asset-value num">${hid(money0(t.value,cu))}</div><div class="asset-result ${tone(t.pl)}">${hid(signedMoney0(t.pl,cu))}${pctOf(t.pl,t.cost)?' ('+pctOf(t.pl,t.cost)+')':''} <span class="asset-label">по открытым позициям</span></div><div class="asset-stats">${metric('Количество',hid(nfq.format(q))+' '+esc(unitWord(sec,q,a)))}${metric('Вложено',hid(money0(t.cost,cu)))}${metric('Средняя цена с комиссией',hid(money(t.cost/q,cu)))}${metric('Комиссии покупки',hid(money(fee,cu)))}</div></div>`;
+    if(lots.length===1){body+=actions(lots[0]);if(lots[0].d)body+=`<p class="asset-note">Дата покупки: ${esc(fmtDay(lots[0].d))}</p>`;else body+='<p class="asset-note">Дата покупки не указана.</p>';}
+    else{body+='<h2>Покупки</h2>'+lots.map(p=>`<div class="asset-lot"><div class="asset-lot-main"><div><b>${hid(nfq.format(p.q))} ${esc(unitWord(sec,p.q,a))}</b><div class="hint">${p.d?esc(fmtDay(p.d)):'Дата не указана'}</div></div><div class="num">${hid(money0(p.q*priceOf(p,cu),cu))}</div></div>${actions(p)}</div>`).join('');}
+    if(a)body+=`<div class="asset-actions">${newBtn}</div>`;
+  }else{body+=`<div class="asset-position-summary"><div class="asset-label">Нет открытой позиции в портфеле</div><div class="asset-actions">${newBtn}</div></div>`;}
+  if(a&&sec!=='crypto'){
+    const next=incomeEvents().ev.find(e=>e.sec===sec&&e.a.id===a.id&&e.future);
+    if(next)body+=`<h2>${sec==='sukuk'?'Ближайший купон':'Ближайшая дивидендная отсечка'}</h2><div class="asset-payout"><div class="asset-lot-main"><div><b>${esc(fmtDay(next.date))}</b><div class="hint">${next.per?money(next.per,'rub')+' за единицу':'Сумма не объявлена'}</div></div><b class="num">${next.amount?'≈ '+hid(money0(next.amount,'rub')):'—'}</b></div><p class="asset-note">Оценка по всем позициям этого актива, до налога.</p></div>`;
+  }
+  if(a){
+    body+=`<h2>Об активе</h2><div class="group asset-info">${a.ticker?`<div class="detail-row"><span>${sec==='sukuk'?'Код (ISIN)':'Тикер'}</span><span>${esc(a.ticker)}</span></div>`:''}<div class="detail-row"><span>${sec==='sukuk'?'Тип':sec==='crypto'?'Назначение':'Отрасль'}</span><span>${esc(a.sector)}</span></div><div class="detail-row"><span>Шариатский статус</span><span>${chip(a.status)}</span></div></div>`;
+    const note=a.statusNote||DEFAULT_NOTE[sec];if(note)body+=`<p class="asset-note">${esc(note)}</p>`;
+    if(a.about)body+=`<h2>Описание</h2><p class="asset-note">${esc(a.about)}</p>`;
+  }
+  body+=priceAlert();
+  return oliveSplit(top,`<div class="asset-detail-sheet">${body}</div>`).replace('class="olive-top"','class="olive-top asset-detail-frame"');
+}
+SCREENS.asset=oliveAssetDetail;
 
 function zakatResult() {
-  const v = k => { const n = num(zk[k]); return isNaN(n) ? 0 : n; };
+  const keys=['cash','inv','metal','recv','debt'];
+  const v=k=>String(zk[k]).trim()===''?0:num(zk[k]);
+  if(keys.some(k=>!Number.isFinite(v(k))||v(k)<0))return '<div class="hint">Проверьте суммы: допустимы только неотрицательные числа.</div>';
   const grams = zk.basis === 'gold' ? 85 : 595;
   const gram = num(zk.gram);
-  const net = v('cash') + v('inv') + v('metal') + v('recv') - v('debt');
+  const net = Math.max(0,v('cash') + v('inv') + v('metal') + v('recv') - v('debt'));
   if (!(gram > 0)) return '<div class="hint">Введите цену грамма, чтобы рассчитать нисаб.</div>';
   const nisab = grams * gram;
   let out = `<div class="line"><span class="hint">Нисаб</span><span>${rub(nisab)}</span></div>
@@ -2533,7 +2997,8 @@ async function savePosition() {
   if (!(q > 0)) return warn('Укажите количество больше нуля.');
   if (!Number.isFinite(b) || b < 0) return warn('Укажите цену покупки.');
   if(!Number.isFinite(fee)||fee<0||!Number.isFinite(q*b+fee))return warn('Проверьте комиссию покупки.');
-  if (isNaN(price) || price < 0) price = b;
+  if (String($('#f-p').value).trim()==='') price=b;
+  else if (!Number.isFinite(price)||price<0) return warn('Проверьте текущую цену.');
   const fc = editCur(c);
   const live = asset ? livePrice(asset.id, fc) : null;
   if (live) price = live;
@@ -2584,55 +3049,13 @@ function unitWord(sec, q, asset) {
 }
 
 function showAddedPopup({ title, q, unit, name, sub }) {
-  return new Promise(resolve => {
-    const rays = Array.from({ length: 8 }, (_, i) => {
-      const ang = i * Math.PI / 4 - Math.PI / 2, c = Math.cos(ang), s2 = Math.sin(ang);
-      return `<line class="ray" pathLength="1" stroke-dasharray="1 1" x1="${(60 + 50 * c).toFixed(1)}" y1="${(60 + 50 * s2).toFixed(1)}" x2="${(60 + 64 * c).toFixed(1)}" y2="${(60 + 64 * s2).toFixed(1)}"/>`;
-    }).join('');
-    const wrap = document.createElement('div');
-    wrap.className = 'pop-backdrop';
-    wrap.innerHTML = `<div class="pop" role="dialog" aria-live="polite" aria-label="${esc(title)}">${ORNAMENT}
-      <div class="pop-star"><svg viewBox="0 0 120 120" aria-hidden="true">
-        ${rays}
-        <g class="turn">
-          <rect class="sq" pathLength="1" x="30" y="30" width="60" height="60"/>
-          <rect class="sq sq2" pathLength="1" x="30" y="30" width="60" height="60" transform="rotate(45 60 60)"/>
-        </g>
-        <circle class="core" cx="60" cy="60" r="9"/>
-      </svg></div>
-      <div class="pop-title">${esc(title)}</div>
-      <div class="pop-qty"><span class="pop-n">+${fmtAmt(q)}</span><span class="u">${esc(unit)}</span></div>
-      <div class="pop-name">${esc(name)}</div>
-      ${sub ? `<div class="pop-sub">${sub}</div>` : ''}
-      <button class="pop-btn" type="button">Отлично</button>
-    </div>`;
-    document.body.appendChild(wrap);
-    haptic('success');
-
-    // количество «докручивается» с нуля
-    const nEl = wrap.querySelector('.pop-n');
-    if (!reduceMotion()) {
-      const start = performance.now() + 350, dur = 700, int = Number.isInteger(q);
-      const step = now => {
-        const k = Math.max(0, Math.min(1, (now - start) / dur));
-        const v = q * (1 - Math.pow(1 - k, 3));
-        nEl.textContent = '+' + (k < 1 ? (int ? nf.format(Math.round(v)) : fmtAmt(v)) : fmtAmt(q));
-        if (k < 1 && wrap.isConnected) requestAnimationFrame(step);
-      };
-      nEl.textContent = '+0';
-      requestAnimationFrame(step);
-    }
-
-    let closed = false;
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      wrap.classList.add('closing');
-      setTimeout(() => { wrap.remove(); resolve(); }, reduceMotion() ? 0 : 280);
-    };
-    wrap.querySelector('.pop-btn').addEventListener('click', e => { e.stopPropagation(); close(); });
-    wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
-    setTimeout(close, 2800);
+  return new Promise(resolve=>{
+    const wrap=document.createElement('div');wrap.className='pop-backdrop';
+    wrap.innerHTML=`<div class="pop" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="olive-confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></div><div class="pop-title">${esc(title)}</div><div class="pop-qty">+${hid(fmtAmt(q))} <span class="u">${esc(unit)}</span></div><div class="pop-name">${esc(name)}</div>${sub?`<div class="pop-sub">${hideSums?'Запись сохранена':sub}</div>`:''}<button type="button" class="pop-btn">Готово</button></div>`;
+    document.body.appendChild(wrap);const nav=document.getElementById('nav');app.inert=true;if(nav)nav.inert=true;haptic('success');
+    const btn=wrap.querySelector('.pop-btn');btn.focus();let closed=false;
+    const close=()=>{if(closed)return;closed=true;wrap.classList.add('closing');setTimeout(()=>{wrap.remove();app.inert=false;if(nav)nav.inert=false;resolve();},reduceMotion()?0:160);};
+    btn.addEventListener('click',close);wrap.addEventListener('click',e=>{if(e.target===wrap)close();});wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){e.preventDefault();btn.focus();}});
   });
 }
 
@@ -2641,7 +3064,7 @@ async function saveCash() {
   const c = cur();
   c.n = $('#f-cn').value.trim(); c.amt = $('#f-ca').value;
   const amt = num(c.amt);
-  if (!(amt > 0)) return warn('Укажите сумму больше нуля.');
+  if (!(amt > 0) || round2(amt)<=0 || amt>1e15) return warn('Укажите корректную сумму не менее 0,01.');
   const data = { n: c.n || cashDefaultName(c.k, c.cur), k: c.k, cur: c.cur, amt: round2(amt) };
   const before = JSON.stringify(pf.cash);
   const fromTotal = cashTotal();
@@ -2668,15 +3091,15 @@ async function saveCash() {
 
 // Возврат на экран «Деньги» после сохранения или удаления
 function backToCash() {
-  stack.pop();
-  if (cur().name !== 'cash') stack.push({ name: 'cash' });
+  stack = [{name:'assets'},{name:'cash'}];
   render(true, 'pop');
 }
 
 function deleteCash() {
   const c = cur();
   confirmMsg('Удалить эту запись?', async ok => {
-    if (!ok) return;
+    if (!ok || tradeBusy) return;
+    return onceTrade(async()=>{
     const before = pf.cash, fromTotal = cashTotal();
     const index = pf.cash.findIndex(x => x.i === c.pid);
     const removed = pf.cash[index];
@@ -2687,6 +3110,7 @@ function deleteCash() {
       countFrom = { sec: 'cash', from: fromTotal };
       backToCash();
     } else pf.cash = before;
+    });
   });
 }
 
@@ -2716,8 +3140,8 @@ function saleInput() {
   return NAMA.splitSale(p,NAMA.decimal($('#sale-q').value),NAMA.decimal($('#sale-p').value),NAMA.decimal($('#sale-f').value,true),$('#sale-d').value,isoDay(new Date()),tradeId());
 }
 function salePreview() {
-  const el=$('#sale-sum'); if(!el)return;
-  try {const {sold}=saleInput(),cu=posCur(sold),r=NAMA.realized(sold);el.innerHTML=`<span>Выручка после комиссии</span><b>${hid(money(sold.q*sold.sp-sold.sf,cu))}</b><span class="${tone(r)}">Результат: ${hid(signedMoney(r,cu))}</span>`;} catch(e){el.textContent='';}
+  const el=$('#sale-sum');if(!el)return;
+  try {const {sold,remaining}=saleInput(),cu=posCur(sold),r=NAMA.realized(sold);el.innerHTML=`<span class="trade-summary-label">Выручка после комиссии</span><strong>${hid(money(sold.q*sold.sp-sold.sf,cu))}</strong>${tradeSummaryRow('Комиссия',hid(money(sold.sf,cu)))}${tradeSummaryRow('Затраты на покупку',hid(money(NAMA.basis(sold),cu)))}${tradeSummaryRow('Результат продажи',hid(signedMoney(r,cu)),tone(r))}${tradeSummaryRow('Останется в позиции',hid(fmtAmt(remaining?remaining.q:0)))}`;}catch(e){el.innerHTML='<span class="trade-summary-label">Выручка после комиссии</span><strong>—</strong><small>Проверьте количество, цену, комиссию и дату.</small>';}
 }
 async function saveSale() {
   const c=cur(),sec=c.sec;let x;
@@ -2749,9 +3173,14 @@ async function onceTrade(fn) {
 }
 const ACTIONS = {
   back,
+  'an-mode':el=>{if(cur().name==='analytics'&&['structure','result','payouts'].includes(el.dataset.v)){cur().mode=el.dataset.v;render(false);window.scrollTo(0,0);}},
+  'an-select':el=>{if(cur().name==='analytics'){cur().selected=cur().selected===el.dataset.v||el.dataset.v==='all'?null:el.dataset.v;render(false);}},
+  'olive-filter':el=>{oliveHistoryFilter=el.dataset.v;render(false);},
   save: ()=>onceTrade(savePosition),
   delete: deletePosition,
-  'sale-save':()=>onceTrade(saveSale),
+  'sale-save':()=>{if(tradeBusy)return;try{saleInput();}catch(e){return warn(e.message);}const c=cur();confirmMsg('Записать продажу? Количество актива будет уменьшено.',ok=>{if(ok&&cur()===c)onceTrade(saveSale);});},
+  'sale-all':()=>{const c=cur(),p=pf[c.sec]?.find(x=>x.i===c.pid);if(p){$('#sale-q').value=String(p.q);salePreview();}},
+  'buy-today':()=>{const el=$('#f-d');if(el)el.value=isoDay(new Date());},
   'restore-sale':restoreSale,
   support: () => {
     const url = 'https://t.me/' + SUPPORT_USERNAME;
@@ -2779,7 +3208,7 @@ const ACTIONS = {
   period: el => {
     if (chartPeriod === el.dataset.v) return;
     const idx = PERIODS.findIndex(p => p.id === el.dataset.v);
-    slideSeg(el, idx, () => { chartPeriod = el.dataset.v; chartAnimate = true; render(false); });
+    slideSeg(el, idx, () => { chartPeriod = el.dataset.v; oliveBarChoice=null; chartAnimate = true; render(false); });
   },
   'open-doc': el => {
     const d = COMMITTEE.documents[+el.dataset.i];
@@ -2814,7 +3243,7 @@ const ACTIONS = {
   'rep-quiet': () => setReport({ quiet: !reportCfg.quiet }),
   'rep-block': el => setReport({ blocks: Object.assign({}, reportCfg.blocks, { [el.dataset.v]: !reportCfg.blocks[el.dataset.v] }) }),
   'rep-test': testReport,
-  'cash-save': saveCash,
+  'cash-save': ()=>onceTrade(saveCash),
   'cash-delete': deleteCash,
   'cash-kind': el => {
     const c = cur();
@@ -2883,15 +3312,14 @@ function updatePriceField() {
   updateEditSum();
 }
 // Под формой: сколько позиция стоит сейчас и прибыль — пересчитывается при вводе
+function tradeSummaryRow(label,value,cls=''){return `<div class="trade-summary-row"><span>${label}</span><b class="${cls}">${value}</b></div>`;}
 function updateEditSum() {
-  const el = $('#f-sum'); if (!el) return;
-  const c = cur(), fc = editCur(c);
-  const q = num($('#f-q').value), b = num($('#f-b').value);
-  const live = livePrice($('#f-asset').value, fc);
-  const pNow = live || num($('#f-p').value) || b;
-  if (!(q > 0) || !(pNow > 0)) { el.innerHTML = ''; return; }
-  const value = q * pNow, pl = b >= 0 ? value - q * b - (NAMA.decimal($('#f-fee').value,true)||0) : 0;
-  el.innerHTML = `<span>Сейчас стоит</span><b>${hid(money0(value, fc))}</b>${b > 0 ? `<span class="${tone(pl)}">${hid(signedMoney0(pl, fc))}</span>` : ''}`;
+  const el=$('#f-sum');if(!el)return;
+  const c=cur(),fc=editCur(c),q=NAMA.decimal($('#f-q').value),b=NAMA.decimal($('#f-b').value),fee=NAMA.decimal($('#f-fee').value,true),raw=NAMA.decimal($('#f-p').value),live=livePrice($('#f-asset').value,fc);
+  const valid=q>0&&Number.isFinite(b)&&Number.isFinite(fee)&&Number.isFinite(q*b+fee);
+  if(!valid){el.innerHTML='<span class="trade-summary-label">Затраты с комиссией</span><strong>—</strong><small>Введите количество, цену и корректную комиссию.</small>';return;}
+  const basis=q*b+fee,pNow=live??(Number.isFinite(raw)?raw:b),value=q*pNow,pl=value-basis;
+  el.innerHTML=`<span class="trade-summary-label">Затраты с комиссией</span><strong>${hid(money(basis,fc))}</strong>${tradeSummaryRow('Стоимость без комиссии',hid(money(q*b,fc)))}${tradeSummaryRow('Комиссия',hid(money(fee,fc)))}${Number.isFinite(value)?tradeSummaryRow('Оценка позиции',hid(money(value,fc)))+tradeSummaryRow('Результат',hid(signedMoney(pl,fc)),tone(pl)):''}`;
 }
 document.addEventListener('input', e => { if (['f-q', 'f-b', 'f-p','f-fee'].includes(e.target.id)) updateEditSum(); });
 
@@ -2914,10 +3342,12 @@ document.addEventListener('change', e => {
 // anim: 'push' — вглубь, 'pop' — назад, 'tab' — смена вкладки, null — без анимации (обновление цен)
 function render(resetScroll = true, anim = null) {
   const c = cur();
+  if(resetScroll || c.name!=='home') oliveBarChoice=null;
+  const oldScroll=window.scrollY,chartOpen=!resetScroll&&!!app.querySelector(".olive-chart-details[open]"),marketOpen=!resetScroll&&!!app.querySelector(".olive-market[open]");
   const screen = SCREENS[c.name] || SCREENS.home;
   if (anim && c.name === 'passive') piDraw = true;
   // Переход «вглубь» и «назад»: старый экран остаётся картинкой и уезжает, новый въезжает целиком
-  const slide = (anim === 'push' || anim === 'pop') && !reduceMotion() && app.innerHTML;
+  const slide = false; // Native scrolling + lightweight transition, no duplicated interactive DOM.
   if (slide) {
     document.querySelectorAll('.screen-ghost').forEach(g => g.remove());
     const g = document.createElement('main');
@@ -2929,7 +3359,15 @@ function render(resetScroll = true, anim = null) {
     g.addEventListener('animationend', () => g.remove(), { once: true });
     setTimeout(() => g.remove(), 800);
   }
+  const tradeDraft=!resetScroll&&['edit','sell'].includes(c.name)?Array.from(app.querySelectorAll('.trade-form input,.trade-form select')).map(el=>[el.id,el.value]):[];
   app.innerHTML = screen(c);
+  for(const [id,value] of tradeDraft){const el=document.getElementById(id);if(el)el.value=value;}
+  app.classList.toggle('olive-split',!!app.querySelector('.olive-sheet'));
+  app.classList.toggle('olive-home',c.name==='home');
+  document.documentElement.dataset.split=app.classList.contains('olive-split')?'1':'0';
+  syncOliveChrome();
+  if(chartOpen)app.querySelectorAll('[data-chart="portfolio"]').forEach(el=>el.dataset.noteOpen="1");
+  if(marketOpen)app.querySelectorAll(".olive-market").forEach(el=>el.open=true);
   if (!app.dataset.slideEnd) {
     app.dataset.slideEnd = '1';
     app.addEventListener('animationend', e => { if (e.target === app) app.classList.remove('slide-push', 'slide-pop'); });
@@ -2940,7 +3378,8 @@ function render(resetScroll = true, anim = null) {
     app.classList.add(slide ? 'slide-' + anim : 'anim-' + anim);
   }
   const root = stack[0].name;
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === root));
+  document.querySelectorAll('#nav button').forEach(b => {const active=b.dataset.tab === root || (b.dataset.tab==='assets'&&OLIVE_SECS.includes(root));b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(hideSums) app.querySelectorAll('input[data-zk],input[data-pi="goal"],input[data-pi="contrib"],input[data-pi="start"],#f-ca,#f-q,#f-b,#f-p,#f-fee,#sale-q,#sale-p,#sale-f').forEach(el=>{el.type='password';el.autocomplete='off';});
   if (c.name === 'edit') updatePriceField();
   if (c.name === 'sell') salePreview();
   if (c.name === 'home' && !document.getElementById('splash')) countTotal();
@@ -2962,7 +3401,7 @@ function render(resetScroll = true, anim = null) {
   if (c.name === 'passive') drawPiChart();
   justAdded = null;
   if (inTelegram && atLeast('6.1')) { stack.length > 1 ? tg.BackButton.show() : tg.BackButton.hide(); }
-  if (resetScroll) window.scrollTo(0, 0);
+  if (resetScroll) window.scrollTo(0, 0);else window.scrollTo(0,oldScroll);
 }
 
 // ---------- движение ----------
@@ -3001,7 +3440,7 @@ function countTotal() {
   shownTotal = to;
   cancelAnimationFrame(countRaf);
   if (!Number.isFinite(from)||!Number.isFinite(to)||from === to || reduceMotion() || hideSums) { el.innerHTML = homeAmount(to); return; }
-  const start = performance.now(), dur = from === 0 ? 1100 : 800;
+  const start = performance.now(), dur = 350;
   const step = now => {
     const k = Math.min(1, (now - start) / dur);
     const e = 1 - Math.pow(1 - k, 3);
@@ -3080,9 +3519,12 @@ function incomeAssets() {
 }
 const hasIncomeAssets = () => incomeAssets().length > 0;
 
-// Сколько бумаг было на дату отсечки. Без даты покупки считаем, что бумага была.
+// Прошлые отсечки только по подтверждённым датам; будущие — по текущим позициям.
 function qtyOn(sec, id, recDate) {
-  return tradeRows(sec).filter(p => p.a === id && (!p.d || p.d < recDate) && (!p.sd || p.sd > recDate)).reduce((s, p) => s + p.q, 0);
+  if(!NAMA.dateOK(recDate))return 0;
+  const today=isoDay(new Date());
+  if(recDate>today)return pf[sec].filter(p=>p.a===id&&(!NAMA.dateOK(p.d)||p.d<recDate)).reduce((sum,p)=>sum+p.q,0);
+  return tradeRows(sec).filter(p=>p.a===id&&NAMA.dateOK(p.d)&&p.d<recDate&&(!p.sd||p.sd>recDate)).reduce((sum,p)=>sum+p.q,0);
 }
 const purifyOf = a => (purifyPct[a.id] != null ? purifyPct[a.id] : (a.purify != null ? a.purify : null));
 
@@ -3127,7 +3569,7 @@ function incomeTeaser() {
 
 function mountIncome() {
   const name = cur().name;
-  if (name !== 'income' && name !== 'purify' && name !== 'home' && name !== 'passive') return;
+  if (name !== 'income' && name !== 'purify' && name !== 'home' && name !== 'analytics' && name !== 'passive') return;
   const need = incomeAssets().filter(({ a, kind }) => {
     const c = incomeCache[kind + '|' + a.id];
     return !c || Date.now() - c.at >= (c.err ? 120000 : INCOME_TTL);
@@ -3142,7 +3584,7 @@ function mountIncome() {
 
 function incomeRow(e) {
   const isDiv = e.kind === 'div';
-  const what = (isDiv ? 'Отсечка ' : 'Выплата ') + fmtDay(e.date) + (e.per ? ', ' + rub(e.per) + (isDiv ? ' на акцию' : ' на бумагу') : '') + ', ' + nf.format(e.q) + ' шт.';
+  const what = (isDiv ? 'Отсечка ' : 'Выплата ') + fmtDay(e.date) + (e.per ? ', ' + rub(e.per) + (isDiv ? ' на акцию' : ' на бумагу') : '') + ', ' + hid(nf.format(e.q)) + ' шт.';
   let right2;
   if (!isDiv) right2 = '<div class="sub">сукук, очищать не нужно</div>';
   else if (e.purify == null) right2 = '<div class="sub">укажите % очищения</div>';
@@ -3526,6 +3968,7 @@ const pathOf = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)
 function drawChart(el, s, cu, animate) {
   el.classList.remove('loading');
   if (!s || s.v.length < 2) { chartNote(el,'Недостаточно исторических котировок для графика. '+(s?.note||'')); return; }
+  if(el.dataset.chartStyle==='bars') return drawOliveBars(el,s,cu);
   const P = periodOf(chartPeriod);
   const W = Math.max(200, Math.round(el.clientWidth || 340)), H = +el.dataset.h || 160;
   const pts = geometry(s.v, W, H, 10, 10, 6), n = pts.length;
@@ -3541,13 +3984,14 @@ function drawChart(el, s, cu, animate) {
       <line class="c-cross" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/>
       <circle class="c-dot" cx="${pts[n - 1][0]}" cy="${pts[n - 1][1]}" r="4"/>
     </svg>
-    <div class="chart-axis"><span>${fmtDate(s.t[0])}</span><span>${fmtDate(s.t[n - 1])}</span></div>${s.note?`<div class="note" style="font-size:11px;margin:4px 0">${esc(s.note)}${s.reference||el.dataset.chart==='asset'?'':'Изменение стоимости включает покупки и продажи.'}</div>`:''}`;
+    <div class="chart-axis"><span>${fmtDate(s.t[0])}</span><span>${fmtDate(s.t[n - 1])}</span></div>${s.note?(el.dataset.chart==='portfolio'?`<details class="olive-chart-details"><summary>Инвестиции без денег · не доходность</summary><p>${esc(s.note)}</p></details>`:`<div class="note" style="font-size:11px;margin:4px 0">${esc(s.note)}${s.reference||el.dataset.chart==='asset'?'':'Изменение стоимости включает покупки и продажи.'}</div>`):''}`;
 
+  const detail=el.querySelector('.olive-chart-details');if(detail){detail.open=el.dataset.noteOpen==='1';detail.addEventListener('toggle',()=>el.dataset.noteOpen=detail.open?'1':'0');}
   const svg = el.querySelector('svg'), cross = svg.querySelector('.c-cross'), dot = svg.querySelector('.c-dot');
   const a = el.querySelector('.cm-a'), b = el.querySelector('.cm-b');
   const base = s.v[0];
   const pv = el.dataset.chart === 'asset' ? (x => x) : hid;   // цена бумаги — не секрет, суммы портфеля — да
-  svg.setAttribute('aria-label', P.word + ': ' + signedMoney(ch, cu) + (base && el.dataset.chart==='asset' ? ', ' + pctOf(ch, base) : ''));
+  svg.setAttribute('aria-label', P.word + ': ' + pv(signedMoney(ch, cu)) + (base && el.dataset.chart==='asset' ? ', ' + pctOf(ch, base) : ''));
 
   const idle = () => {
     a.className = 'cm-a hint'; a.textContent = el.dataset.chart==='asset'?P.word:s.reference?'Справочная динамика':'Изм. стоимости';
@@ -3579,6 +4023,61 @@ function drawChart(el, s, cu, animate) {
   });
   svg.addEventListener('blur', idle);
   idle();
+}
+
+
+function oliveBarSamples(s,max=22){
+  if(!s||!Array.isArray(s.v)||!Array.isArray(s.t)||s.v.length!==s.t.length)return {v:[],t:[]};
+  const points=s.v.map((v,i)=>({v,t:s.t[i]})).filter(x=>Number.isFinite(x.v)&&x.v>=0&&Number.isFinite(x.t));
+  if(points.length<=max)return {v:points.map(x=>x.v),t:points.map(x=>x.t)};
+  const selected=Array.from({length:max},(_,i)=>points[Math.round(i*(points.length-1)/(max-1))]);
+  return {v:selected.map(x=>x.v),t:selected.map(x=>x.t)};
+}
+// Home chart: explicit zero or detailed scale. Values always come from the existing series.
+let oliveBarScale='detail', oliveBarChoice=null;
+function oliveBarBounds(values,mode){
+  const min=Math.min(...values),max=Math.max(...values);
+  if(!Number.isFinite(min)||!Number.isFinite(max)||min<0)return {floor:0,ceiling:1};
+  if(max===0)return {floor:0,ceiling:1,tick:.25};
+  const zero=mode==='zero'||min===0;
+  const range=zero?max:Math.max(max-min,max*.035),rawStep=range/4;
+  const power=10**Math.floor(Math.log10(rawStep));
+  const step=[1,2,2.5,5,10].map(x=>x*power).find(x=>x>=rawStep)||10*power;
+  const floor=zero?0:Math.max(0,Math.floor((min-range*.12)/step)*step);
+  const ceiling=Math.max(floor+step,Math.ceil((max+range*.06)/step)*step);
+  return {floor,ceiling,tick:step};
+}
+function drawOliveBars(el,s,cu){
+  const P=periodOf(chartPeriod), sample=oliveBarSamples(s,22),n=sample.v.length;
+  if(n<2){chartNote(el,'Недостаточно исторических котировок для графика.');return;}
+  const W=Math.max(200,Math.round(el.clientWidth||340)),H=+el.dataset.h||120;
+  const axisW=hideSums?4:57,plotW=W-axisW,step=plotW/n,bw=Math.max(3,Math.min(11,step*.60)),bottom=H-9,top=10;
+  const {floor,ceiling,tick}=oliveBarBounds(sample.v,oliveBarScale);
+  const y=v=>bottom-(v-floor)/(ceiling-floor)*(bottom-top),x=i=>step*(i+.5);
+  const fmtAxis=v=>v>=1e6?nf.format(Math.round(v/1e4)/100)+' млн':v>=1e3?nf.format(Math.round(v/100)/10)+' тыс.':nf.format(round2(v));
+  const ticks=Array.from({length:Math.round((ceiling-floor)/tick)+1},(_,i)=>floor+tick*i).map(val=>{return `<line class="bar-grid" x1="0" x2="${plotW}" y1="${y(val)}" y2="${y(val)}"/>${hideSums?'':`<text class="bar-axis" x="${plotW+6}" y="${Math.max(10,Math.min(bottom+3,y(val)+3))}">${fmtAxis(val)}</text>`}`;}).join('');
+  const bars=sample.v.map((v,i)=>{const h=Math.max(0,bottom-y(v));return `<rect class="bar${i===n-1?' latest':''}" x="${x(i)-bw/2}" y="${bottom-h}" width="${bw}" height="${h}" rx="${Math.min(3,bw/2,h/2)}"/>`;}).join('');
+  const change=sample.v.at(-1)-sample.v[0];
+  const midpoint=sample.t[Math.floor((n-1)/2)];
+  el.innerHTML=`<div class="chart-meta home-chart-meta" aria-live="polite"><span class="cm-a hint"></span><span class="cm-b"></span><button class="home-chart-reset" type="button" aria-label="Сбросить выбранную дату" hidden>×</button></div><svg class="chart-svg olive-bars" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0">${ticks}${bars}<line class="c-cross" y1="${top}" y2="${bottom}" visibility="hidden"/><circle class="bar-marker" r="3" visibility="hidden"/></svg><div class="chart-axis home-chart-axis"><span>${fmtDate(sample.t[0])}</span><span>${fmtDate(midpoint)}</span><span>${fmtDate(sample.t.at(-1))}</span></div><div class="home-chart-controls"><details class="olive-chart-details"><summary>Без денег · не доходность</summary><p>${esc(s.note||'Изменение стоимости включает покупки и продажи.')} ${floor>0?'Детальная шкала начинается выше нуля; высота столбиков не пропорциональна полной стоимости. ':''}Выбор столбика показывает расчётную стоимость на дату.</p></details><button class="home-chart-scale" type="button" aria-pressed="${oliveBarScale==='zero'}" aria-label="${oliveBarScale==='zero'?'Включить детальный масштаб':'Показать шкалу от нуля'}">${floor>0?'От '+(hideSums?'••••':fmtAxis(floor)):'От нуля'} <span aria-hidden="true">⇅</span></button></div>`;
+  const detail=el.querySelector('.olive-chart-details');if(detail){detail.open=el.dataset.noteOpen==='1';detail.addEventListener('toggle',()=>el.dataset.noteOpen=detail.open?'1':'0');}
+  const svg=el.querySelector('svg'),cross=svg.querySelector('.c-cross'),marker=svg.querySelector('.bar-marker'),a=el.querySelector('.cm-a'),b=el.querySelector('.cm-b'),nodes=[...svg.querySelectorAll('.bar')],resetBtn=el.querySelector('.home-chart-reset');let idx=n-1,active=null;
+  svg.setAttribute('aria-label',P.word+': '+hid(signedMoney0(change,cu))+'. '+(floor>0?'Детальная шкала выше нуля. ':'Шкала от нуля. ')+'Стрелки для выбора даты; Escape для сброса.');
+  const idle=()=>{resetBtn.hidden=true;idx=n-1;nodes.forEach(q=>q.classList.remove('selected'));cross.setAttribute('visibility','hidden');marker.setAttribute('visibility','hidden');a.className='cm-a hint';a.textContent=s.reference?'Справочная динамика':'Изменение стоимости';b.className='cm-b '+tone(change);b.textContent=hid(signedMoney0(change,cu));};
+  const show=(i,remember=true)=>{idx=Math.max(0,Math.min(n-1,i));if(remember)oliveBarChoice={period:P.id,t:sample.t[idx]};resetBtn.hidden=false;nodes.forEach((q,j)=>q.classList.toggle('selected',j===idx));cross.setAttribute('x1',x(idx));cross.setAttribute('x2',x(idx));cross.setAttribute('visibility','visible');marker.setAttribute('cx',x(idx));marker.setAttribute('cy',y(sample.v[idx]));marker.setAttribute('visibility','visible');a.className='cm-a strong';a.textContent=hid(money0(sample.v[idx],cu));b.className='cm-b hint';b.textContent=fmtDate(sample.t[idx],P.id==='1W'||P.id==='1M');};
+  const indexAt=e=>{const r=svg.getBoundingClientRect();return Math.floor((e.clientX-r.left)*W/r.width/step);};
+  const reset=()=>{oliveBarChoice=null;idle();};
+  const end=()=>{active=null;scrubbing=false;};
+  svg.addEventListener('pointerdown',e=>{if(active!==null)return;active=e.pointerId;scrubbing=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}show(indexAt(e));});
+  svg.addEventListener('pointermove',e=>{if(active===e.pointerId)show(indexAt(e));else if(active===null&&e.pointerType==='mouse'&&!oliveBarChoice)show(indexAt(e),false);});
+  svg.addEventListener('pointerup',e=>{if(e.pointerId===active)end();});
+  svg.addEventListener('pointercancel',()=>{end();reset();});svg.addEventListener('lostpointercapture',end);
+  svg.addEventListener('pointerleave',()=>{if(active===null&&!oliveBarChoice)idle();});
+  svg.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();show(e.key==='Home'?0:e.key==='End'?n-1:idx+(e.key==='ArrowLeft'?-1:1));}if(e.key==='Escape'){end();reset();}});
+  svg.addEventListener('blur',()=>{end();if(!oliveBarChoice)idle();});
+  resetBtn.addEventListener('click',()=>{reset();svg.focus({preventScroll:true});});
+  el.querySelector('.home-chart-scale').addEventListener('click',()=>{oliveBarScale=oliveBarScale==='zero'?'detail':'zero';drawOliveBars(el,s,cu);el.querySelector('.home-chart-scale').focus({preventScroll:true});});
+  idle();if(oliveBarChoice?.period===P.id){const target=oliveBarChoice.t;let nearest=0;sample.t.forEach((t,i)=>{if(Math.abs(t-target)<Math.abs(sample.t[nearest]-target))nearest=i;});show(nearest,false);}
 }
 
 // Плавная кривая через точки (Катмулл-Ром → кривые Безье)
@@ -3630,7 +4129,8 @@ window.addEventListener('resize', () => {
 // themePref: 'light' или 'dark', если пользователь выбрал вручную; null — как в Telegram.
 let themePref = null;
 try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') themePref = t; } catch (e) {}
-const THEME_BG = { light: '#EEF0ED', dark: '#121214' };
+const THEME_BG = { light: '#FAF9F6', dark: '#111111' };
+function syncOliveChrome(){if(!inTelegram||!atLeast('6.1'))return;try{const t=currentTheme(),bg=document.documentElement.dataset.split==='1'?(t==='dark'?'#FAF9F6':'#111111'):THEME_BG[t];if(atLeast('6.9'))tg.setHeaderColor(bg);tg.setBackgroundColor(bg);if(atLeast('7.10')&&tg.setBottomBarColor)tg.setBottomBarColor(THEME_BG[t]);}catch(e){}}
 
 function systemTheme() {
   if (inTelegram) return tg.colorScheme === 'dark' ? 'dark' : 'light';
@@ -3648,7 +4148,8 @@ function applyScheme() {
     try {
       if (atLeast('6.9')) tg.setHeaderColor(THEME_BG[t]); else tg.setHeaderColor('bg_color');
       tg.setBackgroundColor(THEME_BG[t]);
-      if (atLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor(t === 'dark' ? '#222226' : '#FFFFFF');
+      if (atLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor(THEME_BG[t]);
+      syncOliveChrome();
     } catch (e) {}
   }
 }
@@ -3709,7 +4210,7 @@ document.addEventListener('click', () => { if (isPhone() && !tg.isFullscreen) go
 
 
 // ---------- заставка ----------
-const SPLASH_BG = { light: '#D1F83B', dark: '#D1F83B' };
+const SPLASH_BG = { light: '#222521', dark: '#222521' };
 function splashHeader() {
   if (!inTelegram || !document.getElementById('splash')) return;
   try {
@@ -3738,7 +4239,7 @@ function hideSplash() {
 
 // ---------- знакомство при первом запуске ----------
 function onboardSlides() {
-  const chart = '<svg viewBox="0 0 300 70" style="display:block;width:100%;margin-top:12px"><path d="M0 55 C40 50 60 30 95 36 S150 58 185 40 S240 12 300 8" fill="none" stroke="#40531C" stroke-width="2.4" stroke-linecap="round"/><circle cx="298" cy="8" r="4" fill="#172300"/></svg>';
+  const chart = '<svg viewBox="0 0 300 70" style="display:block;width:100%;margin-top:12px"><path d="M0 55 C40 50 60 30 95 36 S150 58 185 40 S240 12 300 8" fill="none" stroke="#BFCB91" stroke-width="2.4" stroke-linecap="round"/><circle cx="298" cy="8" r="4" fill="#BFCB91"/></svg>';
   const row = (title, sub, right) => `<div class="row static"><div class="main"><div class="title">${title}</div><div class="sub">${sub}</div></div>${right}</div>`;
   const ico = `<span class="ob-ico">${STAR}</span>`;
   const tool = (t, s) => `<div class="row static">${ico}<div class="main"><div class="title">${t}</div><div class="sub">${s}</div></div></div>`;
