@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-MxGmvMaChXvQ1+X7dtjaOjT8wba+GJDg7nSccgteFDQ=' 'sha256-fn7E8E2mFyWszDybH9HFQqyacNS8maUuqlydUdlrjyU=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-MxGmvMaChXvQ1+X7dtjaOjT8wba+GJDg7nSccgteFDQ=' 'sha256-HFqhbR03ia0uWVD0NlNYt0TgMZYk93zgsdbyC+KmdFc=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -772,7 +772,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.3.2';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -1048,6 +1048,18 @@ try { const r = parseFloat(localStorage.getItem('usd_rub')); if (r > 0) usdRub =
 const priceErr = { moex: false, cg: false, fx: false };
 let pricesAt = null, moexAt = 0, moexRoute = '', refreshing = false;
 const moexFresh = new Set(), moexPrevious = new Set();
+const cryptoIds = new Set(CATALOG.crypto.map(a=>a.id));
+const cryptoFresh = new Set(), cryptoAt = {};
+let cryptoRoute = '', cryptoAttemptAt = 0;
+try {
+  const cached = JSON.parse(localStorage.getItem('nama_crypto_quotes_v1') || '{}');
+  for(const id of cryptoIds) {
+    const q=cached[id];
+    if(q && NAMA.positive(q.rub) && NAMA.positive(q.usd) && NAMA.positive(q.at) && q.at<=Date.now()+60000) {
+      prices[id]=q.rub; pricesUsd[id]=q.usd; cryptoAt[id]=q.at;
+    }
+  }
+} catch(e) {}
 const moexIds = new Set([...CATALOG.stocks,...CATALOG.sukuk].map(a=>a.id));
 try {
   const c = JSON.parse(localStorage.getItem('nama_moex_quotes_v1') || '{}');
@@ -1113,27 +1125,50 @@ async function loadSukukPrices() {
   }
 }
 
-async function loadCryptoPrices() {
-  const ids = CATALOG.crypto.map(a => a.cg).filter(Boolean).join(',');
-  if (!ids) return;
-  const j = await cgFetch('https://api.coingecko.com/api/v3/simple/price?ids=' + ids + '&vs_currencies=rub,usd&include_24hr_change=true');
-  const rates = []; let received=0;
-  CATALOG.crypto.forEach(a => {
-    const d = j[a.cg];
+// A batch of current prices never waits behind the historical chart queue.
+// Preserve RUB/USD pairs together; never replace a missing quote with a zero.
+function applyCryptoQuotes(j, route) {
+  if(!j || typeof j !== 'object') return;
+  for(const a of CATALOG.crypto) {
+    if(cryptoFresh.has(a.id)) continue;
+    const d=j[a.cg];
+    if(!d || !firstPositive(d.rub) || !firstPositive(d.usd)) continue;
+    const now=Date.now();
+    const at=firstPositive(d.last_updated_at) ? d.last_updated_at*1000 : now;
+    if(at>now+60000 || now-at>15*60000 || at<(cryptoAt[a.id]||0)) continue;
+    prices[a.id]=d.rub; pricesUsd[a.id]=d.usd; cryptoAt[a.id]=at;
     delete changes[a.id]; delete changesUsd[a.id];
-    if (!d) return;
-    if (firstPositive(d.rub)) prices[a.id] = d.rub;
-    if (firstPositive(d.usd)) pricesUsd[a.id] = d.usd;
-    if(firstPositive(d.rub)&&firstPositive(d.usd)) received++;
-    if (d.rub > 0 && d.usd > 0) rates.push(d.rub / d.usd);
-    setChange(a.id, d.rub_24h_change);
-    setChange(a.id, d.usd_24h_change, changesUsd);
-  });
-  if (rates.length) {
-    usdRub = rates.reduce((s, r) => s + r, 0) / rates.length;
-    try { localStorage.setItem('usd_rub', String(usdRub)); } catch (e) {}
+    if(d.rub_24h_change>-100) setChange(a.id,d.rub_24h_change);
+    if(d.usd_24h_change>-100) setChange(a.id,d.usd_24h_change,changesUsd);
+    cryptoFresh.add(a.id); cryptoRoute=cryptoRoute && cryptoRoute!==route?'напрямую и через сервер':route;
   }
-  if(received!==CATALOG.crypto.length) throw new Error('Неполные котировки криптовалют');
+}
+async function loadCryptoPrices() {
+  if(Date.now()-cryptoAttemptAt<60000) {
+    if(cryptoFresh.size!==cryptoIds.size) throw new Error('Неполные котировки криптовалют');
+    return;
+  }
+  cryptoAttemptAt=Date.now(); cryptoFresh.clear(); cryptoRoute='';
+  const ids = CATALOG.crypto.map(a=>a.cg).join(',');
+  try {
+    const j=await fetchJSON('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=rub,usd&include_24hr_change=true&include_last_updated_at=true',6000);
+    applyCryptoQuotes(j,'напрямую');
+  } catch(e) {}
+  if(cryptoFresh.size!==cryptoIds.size) {
+    try {
+      const r=await apiCall('crypto_data',{});
+      if(r.status==='approved' && r.ok) applyCryptoQuotes(r.data,'через сервер');
+    } catch(e) {}
+  }
+  const rates=[...cryptoFresh].map(id=>prices[id]/pricesUsd[id]).filter(v=>Number.isFinite(v)&&v>0).sort((a,b)=>a-b);
+  if(rates.length) {
+    const i=Math.floor(rates.length/2);
+    usdRub=rates.length%2?rates[i]:(rates[i-1]+rates[i])/2;
+    try {localStorage.setItem('usd_rub',String(usdRub));} catch(e) {}
+  }
+  for(const id of cryptoIds) if(!cryptoFresh.has(id)) {delete changes[id];delete changesUsd[id];}
+  try {localStorage.setItem('nama_crypto_quotes_v1',JSON.stringify(Object.fromEntries([...cryptoIds].filter(id=>cryptoAt[id]&&prices[id]>0&&pricesUsd[id]>0).map(id=>[id,{rub:prices[id],usd:pricesUsd[id],at:cryptoAt[id]}]))));} catch(e) {}
+  if(cryptoFresh.size!==cryptoIds.size) throw new Error('Неполные котировки криптовалют');
 }
 
 // ---------- курсы валют ЦБ (для раздела «Деньги») ----------
@@ -1195,7 +1230,6 @@ async function refreshPrices() {
     const [st,su,cr,fxr]=await Promise.allSettled([loadStockPrices(),loadSukukPrices(),loadCryptoPrices(),loadFx()]);
     priceErr.moex=st.status==='rejected'||su.status==='rejected';
     priceErr.cg=cr.status==='rejected'; priceErr.fx=fxr.status==='rejected';
-    if(priceErr.cg) for(const a of CATALOG.crypto){delete changes[a.id];delete changesUsd[a.id];}
     pricesAt=new Date();
     if(moexFresh.size) {
       if(!priceErr.moex) moexAt=Date.now();
@@ -1218,7 +1252,8 @@ function priceStatus() {
   if(priceErr.moex) s='Мосбиржа: получено '+moexFresh.size+' из '+moexIds.size+' котировок. Недоступные цены: сохранённые или введённые вручную.';
   else s='Мосбиржа · '+new Date(moexAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · данные с задержкой.';
   if(moexPrevious.size) s+=' Для '+moexPrevious.size+' бумаг — предыдущая цена.';
-  if(priceErr.cg) s+=' CoinGecko: часть цен недоступна или сохранена.';
+  if(priceErr.cg) s+=' CoinGecko: получено '+cryptoFresh.size+' из '+cryptoIds.size+' котировок. Остальные — сохранённые или введённые вручную.';
+  else s+=' CoinGecko · '+cryptoRoute+'.';
   if(priceErr.fx) s+=' Курсы валют неполные или недоступны.';
   if(pf.cash.some(p=>!fxRate(p.cur))) s+=' Итог не включает валюты без курса.';
   return s;
@@ -1236,7 +1271,7 @@ function changeHtml(id, c = 'rub') {
 function priceLine(id, c = 'rub') {
   const v = livePrice(id, c);
   if (!v) return pricesAt ? '<span class="quote-stale">Нет котировки</span>' : '<span class="skel" aria-label="Загрузка цены"></span>';
-  return `<span class="num"><span class="${flashCls(id)}">${money(v, c)}</span>${changeHtml(id, c)}${moexIds.has(id) ? (!moexFresh.has(id) ? '<small class="quote-stale">Сохранённая</small>' : moexPrevious.has(id) ? '<small class="quote-stale">Пред. цена</small>' : '') : ''}</span>`;
+  return `<span class="num"><span class="${flashCls(id)}">${money(v, c)}</span>${changeHtml(id, c)}${moexIds.has(id) ? (!moexFresh.has(id) ? '<small class="quote-stale">Сохранённая</small>' : moexPrevious.has(id) ? '<small class="quote-stale">Пред. цена</small>' : '') : cryptoIds.has(id) && !cryptoFresh.has(id) ? '<small class="quote-stale">Сохранённая</small>' : ''}</span>`;
 }
 // Перевод суммы между рублём и долларом по текущему курсу.
 function conv(v, from, to) {
@@ -1293,7 +1328,7 @@ function positionRow(sec, p) {
   const value = p.q * price, pl = value - p.q * costOf(p, c);
   return `<button class="row${p.i === justAdded ? ' just-added' : ''}" data-go="edit" data-sec="${sec}" data-pid="${esc(p.i)}">
     ${mono(p.n, p.a)}
-    <div class="main"><div class="title">${esc(p.n)}</div><div class="sub num">${hid(nfq.format(p.q) + ' шт.')} по <span class="${p.a ? flashCls(p.a) : ''}">${money(price, c)}</span>${p.a ? changeHtml(p.a, c) : ''}${moexIds.has(p.a) && !moexFresh.has(p.a) && pricesAt ? ' · ' + (livePrice(p.a,c) ? 'сохранённая' : 'введённая') : ''}</div></div>
+    <div class="main"><div class="title">${esc(p.n)}</div><div class="sub num">${hid(nfq.format(p.q) + ' шт.')} по <span class="${p.a ? flashCls(p.a) : ''}">${money(price, c)}</span>${p.a ? changeHtml(p.a, c) : ''}${((moexIds.has(p.a) && !moexFresh.has(p.a)) || (cryptoIds.has(p.a) && !cryptoFresh.has(p.a))) && pricesAt ? ' · ' + (livePrice(p.a,c) ? 'сохранённая' : 'введённая') : ''}</div></div>
     <div class="right"><div>${hid(money0(value, c))}</div><div class="sub ${tone(pl)}">${hid(signedMoney0(pl, c))}</div></div>
   </button>`;
 }
@@ -2095,7 +2130,7 @@ const SCREENS = {
       ${hero(`
         <div class="hero-top"><span>${esc(c.sec === 'sukuk' ? a.sector : a.ticker || SECTION_INFO[c.sec].title)}</span>${chip(a.status)}</div>
         <div class="big mid num"><span class="${flashCls(a.id)}">${livePrice(a.id, cu) ? money(livePrice(a.id, cu), cu) : '—'}</span></div>
-        <div class="sub-line num">${livePrice(a.id, cu) ? (moexIds.has(a.id) && !moexFresh.has(a.id) ? 'Сохранённая цена' : moexPrevious.has(a.id) ? 'Предыдущая цена' : changeHtml(a.id, cu) ? changeHtml(a.id, cu).trim() + ' за день' : 'Текущая цена') : (pricesAt ? 'Цена сейчас недоступна' : 'Загружаем цену…')}</div>
+        <div class="sub-line num">${livePrice(a.id, cu) ? (((moexIds.has(a.id) && !moexFresh.has(a.id)) || (cryptoIds.has(a.id) && !cryptoFresh.has(a.id))) ? 'Сохранённая цена' : moexPrevious.has(a.id) ? 'Предыдущая цена' : changeHtml(a.id, cu) ? changeHtml(a.id, cu).trim() + ' за день' : 'Текущая цена') : (pricesAt ? 'Цена сейчас недоступна' : 'Загружаем цену…')}</div>
         ${hasHistory(c.sec, a) ? `<div class="chart" data-chart="asset" data-sec="${c.sec}" data-id="${a.id}" data-h="100"></div>${periodSeg()}` : ''}
       `)}
       <div class="group" style="margin-top:14px">
