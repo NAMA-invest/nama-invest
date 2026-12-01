@@ -1,0 +1,50 @@
+name: CSP Security
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  csp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install CSP Evaluator
+        run: npm install --no-save --ignore-scripts csp_evaluator@1.1.8
+
+      - name: Evaluate CSP
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { CspParser } from 'csp_evaluator/dist/parser.js';
+          import { CspEvaluator } from 'csp_evaluator/dist/evaluator.js';
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          const match = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
+
+          if (!match) {
+            throw new Error('CSP policy not found');
+          }
+
+          const parsed = new CspParser(match[1]).csp;
+          const findings = new CspEvaluator(parsed).evaluate();
+
+          console.log('CSP:', match[1]);
+          console.log(JSON.stringify(findings, null, 2));
+
+          if (findings.length) {
+            console.log('::warning::CSP findings require review');
+          }
+          JS
