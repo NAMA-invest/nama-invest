@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-rCPXCRJpZgpK+hFS+CaFKshs83LNqpHhfEsBxzDjcFI=' 'sha256-yHO6916cbXQScBoEcOBLZt0LPc1o5YNSGv+cz85p0I8=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-rCPXCRJpZgpK+hFS+CaFKshs83LNqpHhfEsBxzDjcFI=' 'sha256-KsfnK6aIK9O2FcBlUNAZP8Ko/0vvRgzPA9kZSQc4fYM=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -826,7 +826,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.4.1';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -2195,7 +2195,7 @@ const SCREENS = {
           <div><div class="k">Сегодня</div><div class="v num ${dayChange() ? tone(dayChange().d) : ''}">${dayChange() ? hid(signedRub(Math.round(dayChange().d))) : '—'}</div><div class="stat-pct">${dayChange() ? (sign(dayChange().pct)+nf.format(Math.abs(round2(dayChange().pct)))+'%') : 'Нет данных'}</div></div>
         </div>
       `, 'home-hero')}
-      ${hasHistoryTrades ? `<div class="group portfolio-chart"><div class="note" style="padding:8px 12px 0">История инвестиций без денег · изменение стоимости, не доходность</div><div class="chart" data-chart="portfolio" data-h="96"></div>${periodSeg()}</div>` : ''}
+      ${hasHistoryTrades ? `<div class="group portfolio-chart"><div class="note" style="padding:8px 12px 0">Динамика инвестиций без денег · не доходность</div><div class="chart" data-chart="portfolio" data-h="96"></div>${periodSeg()}</div>` : ''}
       ${hasHistoryTrades?`<button class="btn ghost" data-go="trades">История сделок и прибыль</button>`:''}
       ${priceAlert()}
       <h2>Разделы</h2>
@@ -3182,10 +3182,24 @@ function periodSeg() {
 const hasHistory = (sec, a) => !!(a && (sec === 'crypto' ? a.cg : sec === 'sukuk' ? a.moex : a.ticker));
 // История крипты всегда хранится в долларах (так её отдают биржи), в рубли переводим по текущему курсу.
 const rawKey = (sec, id, period) => [sec, id, period, sec === 'crypto' ? 'usd' : 'rub'].join('|');
+function normalizeHistory(raw) {
+  const points=new Map();
+  if(raw && Array.isArray(raw.t) && Array.isArray(raw.v)) {
+    for(let i=0;i<Math.min(raw.t.length,raw.v.length);i++) {
+      const t=Number(raw.t[i]),v=Number(raw.v[i]);
+      if(Number.isFinite(t)&&t>0&&Number.isFinite(v)&&v>0) points.set(t,v);
+    }
+  }
+  const pairs=[...points].sort((a,b)=>a[0]-b[0]);
+  return {t:pairs.map(p=>p[0]),v:pairs.map(p=>p[1])};
+}
 function rawSync(sec, id, period) {
   const key = rawKey(sec, id, period);
   if (!rawCache[key]) {
-    try { const c = JSON.parse(localStorage.getItem('h:' + key)); if (c && Array.isArray(c.t)) rawCache[key] = c; } catch (e) {}
+    try {
+      const c=JSON.parse(localStorage.getItem('h:'+key));
+      if(c&&!c.err) {const r=normalizeHistory(c);if(r.t.length>=2)rawCache[key]={...c,...r};}
+    } catch(e) {}
   }
   return rawCache[key];
 }
@@ -3293,7 +3307,7 @@ function histMemo(key, fn) {
 function sliceDays(r, days) {
   const from = Date.now() - days * 86400000;
   const i = r.t.findIndex(x => x >= from);
-  return i <= 0 ? r : { t: r.t.slice(i), v: r.v.slice(i) };
+  return i < 0 ? {t:[],v:[]} : i === 0 ? r : { t: r.t.slice(i), v: r.v.slice(i) };
 }
 
 function ensureRaw(n) {
@@ -3301,8 +3315,9 @@ function ensureRaw(n) {
   if (isFresh(rawSync(n.sec, n.a.id, n.period))) return Promise.resolve(rawCache[key]);
   if (!rawPending[key]) {
     rawPending[key] = fetchRaw(n.sec, n.a, n.period)
-      .then(r => {
-        if(!Array.isArray(r.t)||r.t.length<2||r.t.length!==r.v.length) throw new Error('Нет истории котировок');
+      .then(raw => {
+        const r=normalizeHistory(raw);
+        if(r.t.length<2) throw new Error('Нет истории котировок');
         rawCache[key] = { at: Date.now(), t: r.t, v: r.v };
         try { localStorage.setItem('h:' + key, JSON.stringify(rawCache[key])); } catch (e) {}
         return rawCache[key];
@@ -3342,9 +3357,16 @@ function portfolioNeeds(period, cu, onlySec) {
   return out;
 }
 function completeSeries(t,v,note) {
-  let lastBad=-1;
-  for(let i=0;i<v.length;i++)if(!Number.isFinite(v[i]))lastBad=i;
-  return {t:t.slice(lastBad+1),v:v.slice(lastBad+1),note:(lastBad>=0?'Часть периода недоступна: нет дат или котировок. ':'')+note};
+  // Select the longest continuous interval of known observations; never bridge missing data.
+  let bestStart=0,bestEnd=0,start=0;
+  for(let i=0;i<=v.length;i++) {
+    if(i===v.length||!Number.isFinite(v[i])) {
+      if(i-start>=bestEnd-bestStart){bestStart=start;bestEnd=i;}
+      start=i+1;
+    }
+  }
+  const partial=bestEnd-bestStart!==v.length;
+  return {t:t.slice(bestStart,bestEnd),v:v.slice(bestStart,bestEnd),note:(partial?'Часть периода недоступна: нет дат или котировок. ':'')+note,partial};
 }
 // Recorded holdings only. No today's cash or fallback price is invented for earlier dates.
 function buildPortfolio(period,cu) {
@@ -3373,14 +3395,64 @@ function buildPortfolio(period,cu) {
   return {total:completeSeries(t,total,'Без денежных остатков. '+fxNote+'Последняя точка может использовать сохранённые цены. '),bySec};
 }
 
+// A separate reference series for existing positions when actual ownership history is incomplete.
+// This is NOT a portfolio balance or investment return in the past.
+function referenceSeries(period,cu,only) {
+  const now=Date.now(),from=now-periodOf(period).days*86400000;
+  const groups=new Map();let excluded=0,totalLots=0;
+  for(const sec of SECTIONS) {
+    if(only&&sec!==only)continue;
+    for(const p of pf[sec]) {
+      totalLots++;
+      const a=p.a&&findAsset(sec,p.a),raw=a&&rawSync(sec,a.id,period);
+      if(!hasHistory(sec,a)||!raw||raw.err||raw.t.length<2||!(p.q>0)||!Number.isFinite(p.q)||(sec==='crypto'&&cu==='rub'&&!Number.isFinite(conv(1,'usd','rub')))){excluded++;continue;}
+      const key=sec+'|'+a.id;
+      if(!groups.has(key))groups.set(key,{sec,raw,q:0});
+      groups.get(key).q+=p.q;
+    }
+  }
+  if(!groups.size)return null;
+  const list=[...groups.values()];
+  const start=Math.max(from,...list.map(x=>x.raw.t[0]));
+  const end=Math.min(now,...list.map(x=>x.raw.t.at(-1)));
+  if(!(end>start))return null;
+  const t=Array.from({length:90},(_,i)=>start+(end-start)*i/89);
+  const v=t.map(ms=>{
+    let total=0;
+    for(const g of list){
+      const price=NAMA.historical(g.raw,ms,g.sec==='crypto'?2*86400000:5*86400000);
+      if(price===null)return null;
+      const x=toCur(g.sec,price,cu);if(!Number.isFinite(x))return null;
+      total+=x*g.q;
+    }
+    return Number.isFinite(total)?total:null;
+  });
+  const note='Справочно: динамика текущих рыночных позиций, без учёта дат сделок и денег. '+
+    (excluded?'Учтено позиций: '+(totalLots-excluded)+' из '+totalLots+'. ':'')+
+    (cu==='rub'&&list.some(g=>g.sec==='crypto')?'Крипто в ₽ по текущему USD/RUB. ':'');
+  const result=completeSeries(t,v,note);
+  return {...result,reference:true};
+}
+function portfolioChartSeries(period,cu,only) {
+  const b=buildPortfolio(period,cu),actual=only?b.bySec[only]:b.total;
+  const incomplete=(only?[only]:SECTIONS).some(sec=>tradeRows(sec).some(p=>!NAMA.dateOK(p.d)||!hasHistory(sec,p.a&&findAsset(sec,p.a))));
+  // Prefer known ownership history, unless only a tiny fragment survives or the underlying records are incomplete.
+  if(!incomplete&&actual.v.length>=2&&(!actual.partial||actual.t.at(-1)-actual.t[0]>=periodOf(period).days*86400000/4))return actual;
+  const reference=referenceSeries(period,cu,only);
+  if(reference&&reference.v.length>=2)return reference;
+  return actual;
+}
+
 function assetSeries(sec, a, period, cu) {
   const raw = rawSync(sec, a.id, period);
   if (!raw || !raw.t.length) return null;
   if(sec==='crypto'&&cu==='rub'&&!Number.isFinite(conv(1,'usd','rub')))return null;
-  const t = raw.t.slice(), v = raw.v.map(x => toCur(sec, x, cu));
-  const live = livePrice(a.id, cu);
-  if (live) { t.push(Date.now()); v.push(live); }
-  return { t, v };
+  const valid=normalizeHistory(raw);
+  const t=valid.t.slice(), v=valid.v.map(x=>toCur(sec,x,cu));
+  const live=livePrice(a.id,cu),now=Date.now();
+  const fresh=sec==='crypto'?cryptoFresh.has(a.id):moexFresh.has(a.id);
+  if(fresh&&live&&now>t.at(-1)){t.push(now);v.push(live);}
+  return completeSeries(t,v,'');
 }
 
 function chartSpec(el) {
@@ -3393,7 +3465,7 @@ function chartSpec(el) {
   const only = kind === 'portfolio' ? null : sec;
   return {
     kind, cur: cu, needs: portfolioNeeds(period, cu, only),
-    build: () => { const b = buildPortfolio(period, cu); return only ? b.bySec[only] : b.total; }
+    build: () => portfolioChartSeries(period,cu,only)
   };
 }
 
@@ -3453,7 +3525,7 @@ const pathOf = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)
 
 function drawChart(el, s, cu, animate) {
   el.classList.remove('loading');
-  if (!s || s.v.length < 2) { chartNote(el,s?.note||'Нет данных для графика'); return; }
+  if (!s || s.v.length < 2) { chartNote(el,'Недостаточно исторических котировок для графика. '+(s?.note||'')); return; }
   const P = periodOf(chartPeriod);
   const W = Math.max(200, Math.round(el.clientWidth || 340)), H = +el.dataset.h || 160;
   const pts = geometry(s.v, W, H, 10, 10, 6), n = pts.length;
@@ -3469,7 +3541,7 @@ function drawChart(el, s, cu, animate) {
       <line class="c-cross" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/>
       <circle class="c-dot" cx="${pts[n - 1][0]}" cy="${pts[n - 1][1]}" r="4"/>
     </svg>
-    <div class="chart-axis"><span>${fmtDate(s.t[0])}</span><span>${fmtDate(s.t[n - 1])}</span></div>${s.note?`<div class="note" style="font-size:11px;margin:4px 0">${esc(s.note)}Изменение стоимости включает покупки и продажи.</div>`:''}`;
+    <div class="chart-axis"><span>${fmtDate(s.t[0])}</span><span>${fmtDate(s.t[n - 1])}</span></div>${s.note?`<div class="note" style="font-size:11px;margin:4px 0">${esc(s.note)}${s.reference||el.dataset.chart==='asset'?'':'Изменение стоимости включает покупки и продажи.'}</div>`:''}`;
 
   const svg = el.querySelector('svg'), cross = svg.querySelector('.c-cross'), dot = svg.querySelector('.c-dot');
   const a = el.querySelector('.cm-a'), b = el.querySelector('.cm-b');
@@ -3478,7 +3550,7 @@ function drawChart(el, s, cu, animate) {
   svg.setAttribute('aria-label', P.word + ': ' + signedMoney(ch, cu) + (base && el.dataset.chart==='asset' ? ', ' + pctOf(ch, base) : ''));
 
   const idle = () => {
-    a.className = 'cm-a hint'; a.textContent = el.dataset.chart==='asset'?P.word:'Изм. стоимости';
+    a.className = 'cm-a hint'; a.textContent = el.dataset.chart==='asset'?P.word:s.reference?'Справочная динамика':'Изм. стоимости';
     b.className = 'cm-b ' + tone(ch); b.textContent = pv(signedMoney0(ch, cu)) + (base && el.dataset.chart==='asset' ? ' (' + pctOf(ch, base) + ')' : '');
     cross.setAttribute('visibility', 'hidden');
     dot.setAttribute('cx', pts[n - 1][0]); dot.setAttribute('cy', pts[n - 1][1]);
@@ -3522,6 +3594,7 @@ function smoothPath(p) {
 let sparkSeq = 0;
 function drawSpark(el, s) {
   if (!s || s.v.length < 2) { el.innerHTML = ''; return; }
+  if(s.reference)el.title='Справочная динамика текущих рыночных позиций'; else el.removeAttribute('title');
   // Не больше ~24 точек: мелкие зубцы прячем, форма остаётся
   const step = Math.max(1, Math.ceil(s.v.length / 24));
   const v = s.v.filter((_, i) => i % step === 0);
