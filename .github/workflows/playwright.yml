@@ -1,0 +1,70 @@
+name: Playwright Security and UI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Playwright
+        run: |
+          python3 -m venv "$RUNNER_TEMP/nama-pw"
+          "$RUNNER_TEMP/nama-pw/bin/python" -m pip install playwright==1.57.0
+          "$RUNNER_TEMP/nama-pw/bin/python" -m playwright install --with-deps chromium
+      - name: Test NAMA and script policy
+        run: |
+          "$RUNNER_TEMP/nama-pw/bin/python" - <<'PYTEST'
+          from pathlib import Path
+          import re, hashlib, base64
+          from playwright.sync_api import sync_playwright
+          import json
+          original = Path('index.html').read_text(encoding='utf-8')
+          meta = re.search(r'<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"', original, re.I)
+          assert meta, 'CSP meta tag missing'
+          policy = meta.group(1)
+          if not re.search(r'(?:^|;)\s*script-src\s', policy):
+              scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script\s*>', original, re.I | re.S)
+              scripts = [s for s in scripts if s.strip()]
+              assert scripts, 'No inline scripts found'
+              hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(s.encode('utf-8')).digest()).decode() + "'" for s in scripts]
+              strict_policy = policy.rstrip('; ') + '; script-src ' + ' '.join(hashes) + " https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'"
+              html = original[:meta.start(1)] + strict_policy + original[meta.end(1):]
+              print('Testing proposed CSP without publishing it')
+          else:
+              html = original
+              print('Testing existing script-src policy')
+          sdk="""window.Telegram={WebApp:{platform:'ios',initData:'test-only',initDataUnsafe:{user:{id:123}},colorScheme:'light',isVersionAtLeast:()=>true,ready(){},expand(){},onEvent(){},requestFullscreen(){},disableVerticalSwipes(){},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){},BackButton:{onClick(){},show(){},hide(){}},CloudStorage:{getItem(k,cb){cb(null,k==='onboarded'?'1':null)},setItem(k,v,cb){cb(null,true)}},HapticFeedback:{notificationOccurred(){},impactOccurred(){},selectionChanged(){}}}};"""
+          with sync_playwright() as p:
+           b=p.chromium.launch(headless=True); page=b.new_page(viewport={'width':390,'height':844}, reduced_motion='reduce'); errors=[]; violations=[]
+           page.on('pageerror',lambda e: errors.append(str(e)))
+           page.add_init_script("window.__violations=[];document.addEventListener('securitypolicyviolation',e=>window.__violations.push([e.violatedDirective,e.blockedURI]));")
+           def route(r):
+            u=r.request.url
+            if u.startswith('https://nama.test/') and (u.endswith('/') or '?check=' in u): r.fulfill(status=200,content_type='text/html',body=html)
+            elif u=='https://telegram.org/js/telegram-web-app.js':r.fulfill(status=200,content_type='application/javascript',body=sdk)
+            elif 'functions.yandexcloud.net' in u:
+             data=r.request.post_data_json or {} if r.request.method=='POST' else {};  r.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'status':'approved','ok':False} if data.get('action') else {'status':'approved'}))
+            elif r.request.resource_type=='image':r.fulfill(status=404,body='')
+            else:r.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body='{}')
+           page.route('**/*',route);page.goto('https://nama.test/',wait_until='domcontentloaded');page.locator('#splash').wait_for(state='detached',timeout=15000)
+           assert page.locator('#nav').is_visible(); print('APP RUNS')
+           for tab in ['sukuk','stocks','crypto','other','home']:
+            page.locator(f'#nav [data-tab="{tab}"]').click(); page.wait_for_timeout(250); assert page.locator('#app').inner_text().strip();print('TAB',tab,'OK')
+           page.locator('[data-act="theme"]').first.click(); page.wait_for_timeout(200); print('THEME',page.locator('html').get_attribute('data-theme')); assert page.locator('html').get_attribute('data-theme')=='dark'
+           print('errors',errors,'violations',page.evaluate('window.__violations')); assert not errors; assert not page.evaluate('window.__violations')
+           page.evaluate("(()=>{let s=document.createElement('script');s.textContent='window.__bad=1';document.head.appendChild(s)})()")
+           page.wait_for_function("window.__violations.some(v => v[0].startsWith('script-src'))"); assert page.evaluate('window.__bad===undefined'); print('UNAUTHORIZED INLINE BLOCKED',page.evaluate('window.__violations')); b.close()
+          PYTEST
