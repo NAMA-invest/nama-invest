@@ -1,0 +1,109 @@
+name: NAMA Financial Tests
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  finance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test financial calculations and storage
+        run: |
+          node <<'NAMA_TEST'
+          // Run: node test-finance.cjs index.html. Tests the actual shipped JS in a simulated DOM, not a browser.
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
+          const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).filter(x=>x.trim());
+          assert.equal(scripts.length,2);
+          for(const s of scripts) assert(html.includes("'sha256-"+crypto.createHash('sha256').update(s).digest('base64')+"'"));
+          assert(!html.match(/script-src[^;]*'unsafe-inline'/));
+          const mem=new Map(),fields=new Map(), alerts=[];
+          const sandbox={console, setTimeout,clearTimeout, setInterval,clearInterval, URL,URLSearchParams,AbortController,Intl,Date,Math,Promise,fetch:()=>Promise.reject(Error('offline')),window:{addEventListener(){},innerWidth:390,matchMedia:()=>({matches:false,addEventListener(){}})},document:{addEventListener(){},getElementById(){return {}},querySelector(s){return fields.get(s)||null}},localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)},alert:s=>alerts.push(s),confirm:()=>true};
+          vm.createContext(sandbox);
+          vm.runInContext(scripts[0],sandbox);
+          vm.runInContext(scripts[1].replace(/\binit\(\);\s*$/,''),sandbox);
+          const ev=s=>vm.runInContext(s,sandbox),json=s=>JSON.parse(ev('JSON.stringify('+s+')'));
+          let n=0; const test=async(name,fn)=>{await fn();n++;console.log('PASS',name);};
+          const near=(a,b)=>assert(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+          const p={i:'old',a:'YDEX',n:'Яндекс',q:10,b:100,p:120,c:'rub',d:'2026-10-01',f:20};
+          const pstr=JSON.stringify(p);
+          (async()=>{
+          await test('old array migration retains original fields',()=>{let x=json(`NAMA.decodeSection(${JSON.stringify(JSON.stringify([p]))})`);assert.deepEqual(x,{active:[p],closed:[]});});
+          await test('empty old storage',()=>assert.deepEqual(json('NAMA.decodeSection(null)'),{active:[],closed:[]}));
+          await test('purchase basis includes fee',()=>near(ev(`NAMA.basis(${pstr})`),1020));
+          await test('partial sale allocates cost and purchase fee',()=>{let x=json(`NAMA.splitSale(${pstr},4,130,5,'2026-11-01','2026-12-01','s1')`);near(x.remaining.q,6);near(x.remaining.f,12);near(x.sold.f,8);near(ev(`NAMA.realized(${JSON.stringify(x.sold)})`),107);});
+          await test('full sale removes lot',()=>{let x=json(`NAMA.splitSale(${pstr},10,90,3,'2026-11-01','2026-12-01','s1')`);assert.equal(x.remaining,null);near(ev(`NAMA.realized(${JSON.stringify(x.sold)})`),-123);});
+          await test('oversell and zero rejected',()=>{for(const q of [11,0,-1])assert.throws(()=>ev(`NAMA.splitSale(${pstr},${q},130,5,'2026-11-01','2026-12-01','s1')`));});
+          await test('invalid and future dates rejected',()=>{for(const d of ['2026-02-30','2026-09-01','2027-01-01'])assert.throws(()=>ev(`NAMA.splitSale(${pstr},4,130,5,'${d}','2026-12-01','s1')`));});
+          await test('same day sale permitted',()=>assert(ev(`NAMA.splitSale(${pstr},1,100,0,'2026-10-01','2026-12-01','s1').sold.q===1`)));
+          await test('decimal input supports comma and small crypto',()=>{near(ev('NAMA.decimal("0,00000001")'),1e-8);near(ev('NAMA.decimal("1e-8")'),1e-8);assert(Number.isNaN(ev('NAMA.decimal("12abc")')));});
+          await test('floating-point full close',()=>assert.equal(json(`NAMA.splitSale({...${pstr},q:0.3-0.1},0.2,100,0,'2026-11-01','2026-12-01','s1')`).remaining,null));
+          await test('archive roundtrip keeps sold quantity out of active holdings',()=>{let x=json(`(()=>{const z=NAMA.splitSale(${pstr},4,130,5,'2026-11-01','2026-12-01','s1');return NAMA.decodeSection(NAMA.encodeSection([z.remaining],[z.sold]));})()`);assert.equal(x.active[0].q,6);assert.equal(x.closed[0].q,4);});
+          await test('invalid archive rejected',()=>assert.throws(()=>ev(`NAMA.decodeSection('[{"_sold":1,"q":0,"sq":0}]')`)));
+          await test('holding starts on purchase date',()=>{assert.equal(ev(`NAMA.held(${pstr},'2026-09-30','2026-12-01')`),false);assert.equal(ev(`NAMA.held(${pstr},'2026-10-01','2026-12-01')`),true);});
+          await test('sold units excluded from sale date',()=>{assert.equal(ev(`NAMA.held({...${pstr},sd:'2026-11-01'},'2026-11-01','2026-12-01')`),false);assert.equal(ev(`NAMA.held({...${pstr},sd:'2026-11-01'},'2026-10-31','2026-12-01')`),true);});
+          await test('unknown date is not invented',()=>{assert.equal(ev(`NAMA.held({...${pstr},d:''},'2026-11-30','2026-12-01')`),null);assert.equal(ev(`NAMA.held({...${pstr},d:''},'2026-12-01','2026-12-01')`),true);});
+          await test('historical price never backfilled from a future quote',()=>{assert.equal(ev('NAMA.historical({t:[100,200],v:[10,20]},50)'),null);assert.equal(ev('NAMA.historical({t:[100,200],v:[10,20]},150)'),10);assert.equal(ev('NAMA.historical({t:[100,200],v:[10,20]},300,50)'),null);});
+          await test('load old data through real loadAll',async()=>{mem.set('pf_stocks',JSON.stringify([p]));await ev('loadAll()');assert.deepEqual(json('pf.stocks'),[p]);assert.equal(ev('closed.stocks.length'),0);});
+          await test('main and section totals include commission but exclude archived lots',()=>{ev(`pf.stocks=[${pstr}];closed.stocks=[];prices.YDEX=120;`);assert.deepEqual(json("secTotals('stocks')"),{value:1200,cost:1020,pl:180});});
+          await test('sale action persists active and archive together',async()=>{ev("stack=[{name:'stocks'},{name:'sell',sec:'stocks',pid:'old'}];tab=()=>{};");for(const [k,v] of Object.entries({'#sale-q':'4','#sale-p':'130','#sale-f':'5','#sale-d':'2026-11-01'}))fields.set(k,{value:v});await ev('saveSale()');assert.equal(ev('pf.stocks[0].q'),6);assert.equal(ev('closed.stocks[0].q'),4);let stored=JSON.parse(mem.get('pf_stocks'));assert.equal(stored[1]._sold,1);assert.equal(stored[1].q,0);assert.equal(stored[1].sq,4);});
+          await test('reload preserves closed trades',async()=>{await ev('loadAll()');assert.equal(ev('pf.stocks[0].q'),6);assert.equal(ev('closed.stocks[0].q'),4);});
+          await test('server report excludes closed holdings',()=>{let x=json('reportSnapshot()');assert.equal(x.items.length,1);assert.equal(x.items[0].q,6);});
+          await test('record-date calculation accounts for previously sold shares',()=>{near(ev("qtyOn('stocks','YDEX','2026-10-15')"),10);near(ev("qtyOn('stocks','YDEX','2026-11-15')"),6);});
+          await test('purchase/sale history screen renders',()=>{const h=ev("SCREENS.trades({sec:'stocks'})");assert(h.includes('История сделок'));assert(h.includes('Продажа'));assert(h.includes('Средняя цена покупки'));assert(h.includes('107'));});
+          await test('restore original trade after sale record cancellation',async()=>{ev('render=()=>{}');ev("restoreSale({dataset:{sec:'stocks',pid:closed.stocks[0].i}})");await new Promise(r=>setImmediate(r));assert.equal(ev('closed.stocks.length'),0);near(ev('pf.stocks.reduce((n,p)=>n+p.q,0)'),10);near(ev('pf.stocks.reduce((n,p)=>n+NAMA.fee(p),0)'),20);});
+          await test('graph honors purchase and sale dates, excludes cash',()=>{ev(`(()=>{const today=isoDay(new Date()),d=x=>isoDay(new Date(Date.now()-x*86400000));pf.stocks=[{...${pstr},d:d(10),q:6}];closed.stocks=[{...${pstr},d:d(10),q:4,sd:d(5),sp:130,sf:5}];pf.cash=[{cur:'RUB',amt:100000}];const start=Date.now()-31*86400000;rawCache[rawKey('stocks','YDEX','1M')]={t:Array.from({length:32},(_,i)=>start+i*86400000),v:Array(32).fill(100)};prices.YDEX=120;})()`);let x=json("buildPortfolio('1M','rub')");assert(x.total.v.includes(0));assert(x.total.v.includes(1000));assert(x.total.v.includes(600));near(x.total.v.at(-1),720);});
+          await test('missing dates suppress reconstructed past',()=>{ev("pf.stocks[0].d='';closed.stocks=[]");let x=json("buildPortfolio('1M','rub')");assert(x.total.v.length<=1);});
+          await test('failed section storage refuses to overwrite',async()=>{const old=mem.get('pf_stocks');ev("storageUnsafe.add('stocks')");assert.equal(await ev("persist('stocks')"),false);assert.equal(mem.get('pf_stocks'),old);ev("storageUnsafe.delete('stocks')");});
+          await test('capacity failure rolls back sale',async()=>{ev(`pf.stocks=[${pstr}];closed.stocks=Array.from({length:2000},(_,i)=>({...${pstr},i:'sold'+i,sd:'2026-11-01',sp:120,sf:0}));stack=[{name:'sell',sec:'stocks',pid:'old'}]`);const before=ev('JSON.stringify([pf.stocks,closed.stocks])');await ev('saveSale()');assert.equal(ev('JSON.stringify([pf.stocks,closed.stocks])'),before);});
+          await test('missing exchange rate does not turn dollars into rubles',()=>{ev("usdRub=null;fx={};pf.stocks=[];closed.stocks=[];pf.crypto=[{i:'c',a:'',n:'manual',q:1,b:100,p:120,c:'usd',d:'2026-10-01'}];pf.cash=[];");assert(Number.isNaN(ev("conv(100,'usd','rub')")));assert(Number.isNaN(ev('allTotals().value')));assert.equal(ev('rub(allTotals().value)'),'—');assert.equal(ev("secTotals('crypto','usd').value"),120);});
+          await test('official USD rate is used as fallback for conversion',()=>{ev('fx={USD:90}');near(ev("conv(100,'usd','rub')"),9000);near(ev('allTotals().value'),10800);});
+          await test('foreign cash without FX does not disappear from total',()=>{ev("pf.crypto=[];pf.cash=[{cur:'EUR',amt:100}];fx={}");assert(Number.isNaN(ev('cashTotal()')));assert.equal(ev('rub(allTotals().value)'),'—');});
+          await test('missing FX prevents automatic passive income forecast',()=>{assert.equal(ev('piCalc().missing'),true);});
+          await test('new purchase persists commission and real date',async()=>{ev("pf.stocks=[];closed.stocks=[];pf.cash=[];stack=[{name:'edit',sec:'stocks'}];showAddedPopup=async()=>{};tab=()=>{};prices.YDEX=120;");for(const [k,v] of Object.entries({'#f-asset':'YDEX','#f-q':'3','#f-b':'100','#f-p':'120','#f-fee':'7','#f-d':'2026-11-01'}))fields.set(k,{value:v});await ev('savePosition()');assert.equal(ev('pf.stocks.length'),1);assert.equal(ev('pf.stocks[0].f'),7);near(ev("secTotals('stocks').cost"),307);});
+          await test('failed storage write reverts sale',async()=>{const before=ev('JSON.stringify([pf.stocks,closed.stocks])');ev("stack=[{name:'sell',sec:'stocks',pid:pf.stocks[0].i}];storeSet=async()=>false;");fields.set('#sale-q',{value:'1'});fields.set('#sale-d',{value:'2026-11-02'});await ev('saveSale()');assert.equal(ev('JSON.stringify([pf.stocks,closed.stocks])'),before);});
+          console.log(`${n} tests passed (plus CSP hashes)`);
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+
+          NAMA_TEST
+      - name: Test failures and storage migration
+        run: |
+          node <<'NAMA_RESILIENCE'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
+          const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).filter(x=>x.trim());
+          const mem=new Map(),alerts=[];let failWrite='',hangWrite='',hangRead=false,hangBatch=false,failPage=false;
+          const cs={getItem(k,cb){if(!hangRead)cb(null,mem.get(k)||'')},getItems(keys,cb){if(!hangBatch)cb(null,Object.fromEntries(keys.map(k=>[k,mem.get(k)||''])))},setItem(k,v,cb){if(k===hangWrite)return;if(k===failWrite||failPage&&k.includes('_v2_'))return cb(Error('write failed'));assert(v.length<=4096);mem.set(k,v);cb(null,true)},removeItems(keys,cb){keys.forEach(k=>mem.delete(k));cb(null,true)}};
+          const sandbox={console,setTimeout:(f,n,...a)=>setTimeout(f,n>=220?Math.min(n/50,80):n,...a),clearTimeout,setInterval,clearInterval,URL,URLSearchParams,AbortController,Intl,Date,Math,Promise,fetch:()=>Promise.reject(Error('offline')),window:{Telegram:{WebApp:{platform:'ios',isVersionAtLeast:()=>true,CloudStorage:cs,showAlert:s=>alerts.push(s),initDataUnsafe:{user:{id:123}}}},addEventListener(){},innerWidth:390,matchMedia:()=>({matches:false,addEventListener(){}})},document:{addEventListener(){},getElementById(){return {}},querySelector(){return null}},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},alert:s=>alerts.push(s),confirm:()=>true};
+          vm.createContext(sandbox);vm.runInContext(scripts[0],sandbox);vm.runInContext(scripts[1].replace(/\binit\(\);\s*$/,''),sandbox);
+          const ev=s=>vm.runInContext(s,sandbox),json=s=>JSON.parse(ev('JSON.stringify('+s+')'));
+          const p={i:'old',a:'YDEX',n:'Яндекс 😀',q:10,b:100,p:120,c:'rub',d:'2026-10-01',f:20};let n=0;
+          async function test(name,fn){await fn();n++;console.log('PASS',name)}
+          (async()=>{
+          mem.set('pf_stocks',JSON.stringify([p]));
+          await test('legacy portfolio read unchanged',async()=>{await ev('loadAll()');assert.deepEqual(json('pf.stocks'),[p]);});
+          await test('large portfolio migration preserves 200 lots and emoji',async()=>{ev(`pf.stocks=Array.from({length:200},(_,i)=>({...${JSON.stringify(p)},i:'lot'+i}))`);const before=json('pf.stocks');assert.equal(await ev("persist('stocks')"),true);assert.equal(JSON.parse(mem.get('pf_stocks')).v,2);assert(JSON.parse(mem.get('pf_stocks')).n>1);await ev('loadAll()');assert.deepEqual(json('pf.stocks'),before);});
+          await test('failed page write leaves old root and records intact',async()=>{const old=mem.get('pf_stocks');ev('pf.stocks[0].q=11');failPage=true;assert.equal(await ev("persist('stocks')"),false);failPage=false;assert.equal(mem.get('pf_stocks'),old);await ev('loadAll()');assert.equal(ev('pf.stocks[0].q'),10);});
+          await test('successful second generation removes old pages',async()=>{const old=JSON.parse(mem.get('pf_stocks'));ev('pf.stocks[0].q=12');assert(await ev("persist('stocks')"));assert(![...mem.keys()].some(k=>k.includes(old.g)));await ev('loadAll()');assert.equal(ev('pf.stocks[0].q'),12);});
+          await test('same-length corruption fails closed',async()=>{const old=JSON.parse(mem.get('pf_stocks')),key='pf_stocks_v2_'+old.g+'_0',value=mem.get(key);mem.set(key,value.replace('lot0','lot9'));await ev('loadAll()');assert(ev("storageUnsafe.has('stocks')"));assert.equal(await ev("persist('stocks')"),false);mem.set(key,value);await ev('loadAll()');assert(!ev("storageUnsafe.has('stocks')"));});
+          await test('batch hang falls back to individual reads',async()=>{hangBatch=true;await ev('loadAll()');assert.equal(ev('pf.stocks.length'),200);hangBatch=false;});
+          await test('all reads hanging fails closed, privacy hidden',async()=>{hangRead=hangBatch=true;await ev('loadAll()');assert.equal(ev('storageUnsafe.size'),4);assert(ev('hideSums'));hangRead=hangBatch=false;await ev('loadAll()');assert.equal(ev('storageUnsafe.size'),0);});
+          await test('commit callback timeout blocks further edits without replacing root',async()=>{const old=mem.get('pf_stocks');hangWrite='pf_stocks';ev('pf.stocks[0].q=13');assert.equal(await ev("persist('stocks')"),false);assert(ev("storageUnsafe.has('stocks')"));assert.equal(mem.get('pf_stocks'),old);hangWrite='';ev("uncertainWrites.clear()");await ev('loadAll()');});
+          await test('preference write failure surfaces warning',async()=>{failWrite='hide_sums';const before=alerts.length;assert.equal(await ev("savePref('hide_sums','1')"),false);assert(alerts.length>before);failWrite='';await ev('loadAll()');});
+          await test('unknown date and stale quote cannot contribute daily return',()=>{ev(`pf={stocks:[${JSON.stringify(p)}],sukuk:[],crypto:[],cash:[]};storageUnsafe.clear();refreshing=false;moexFresh.clear();moexPrevious.clear();rememberQuote(CATALOG.stocks[0],{PREVPRICE:100},{LAST:120,TIME:'12:00:00',SYSTIME:'2020-01-01 12:00:00'});`);assert.equal(ev('dayChange()'),null);assert.equal(ev('changes.YDEX'),undefined);});
+          await test('valid complete quote contributes daily return, missing second quote suppresses it',()=>{ev(`{const now=new Date(Date.now()+3*3600000).toISOString();rememberQuote(CATALOG.stocks[0],{PREVPRICE:100},{LAST:120,SYSTIME:now.slice(0,19),TIME:now.slice(11,19)});}`);assert(Math.abs(ev('dayChange().d')-200)<1e-8);ev(`pf.stocks.push({...${JSON.stringify(p)},a:'LKOH',i:'other'});`);assert.equal(ev('dayChange()'),null);});
+          await test('RUB cash only has zero change, missing FX not zero',()=>{ev("pf.stocks=[];pf.cash=[{cur:'RUB',amt:100}];");assert.equal(ev('dayChange().d'),0);ev("pf.cash.push({cur:'USD',amt:100});fx={USD:90};fxPrev={};");assert.equal(ev('dayChange()'),null);});
+          await test('incomplete portfolio suppresses entire chart',()=>{ev("storageUnsafe.add('crypto')");assert.equal(ev("portfolioChartSeries('1M','rub',null).v.length"),0);assert.equal(ev("buildPortfolio('1M','rub').total.v.length"),0);ev('storageUnsafe.clear()');});
+          await test('report unknown price is null, repeated assets aggregated',()=>{ev(`pf.cash=[];pf.stocks=[${JSON.stringify(p)},{...${JSON.stringify(p)},i:'second',q:5}];pf.crypto=[{i:'c',a:'',n:'manual',q:1,b:100,p:120,c:'usd',d:'2026-10-01'}];usdRub=null;fx={};`);const x=json('reportSnapshot()');assert.equal(x.items.length,2);assert.equal(x.items[0].q,15);assert.equal(x.items[1].fb,null);});
+          console.log(n+' resilience tests passed');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+
+          NAMA_RESILIENCE
