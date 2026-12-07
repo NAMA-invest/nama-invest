@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-+DtHODQg/UIN4X9RaPlG5qwY5B8jsHJHcPrShcj7US8=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-EZHKVwNNY5zUg2kTmDa6+dQJgxK5J9kJahTpyYHFL7E=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -1192,6 +1192,206 @@ main.olive-split>.olive-top{position:sticky;top:0;z-index:0;}
 main.olive-split>.olive-sheet{position:relative;z-index:1;min-height:calc(100vh - var(--top-inset,0px));min-height:calc(100dvh - var(--top-inset,0px));}
 /* Older WebKit: an overflow:hidden body would become the sticky containing scroller. */
 @supports not (overflow:clip){html[data-split="1"]{overflow-x:hidden;}html[data-split="1"] body{overflow-x:visible;}}
+/* NAMA Capital: review build. Desktop layout only. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"]{--cap-bg:#F1F1ED;--cap-card:#FFFFFF;--cap-border:#E2E3DB;--cap-ink:#191B17;--cap-muted:#64685F;--cap-accent:#535D3B;--cap-chart:#191B19;--cap-chart-ink:#F4F4ED;--cap-chart-muted:#B9BDB1;--cap-chart-grid:#3B4038;--cap-selected:#BFCB91;--cap-shadow:0 3px 12px #24271906;}
+html[data-capital="1"][data-theme=dark]{--cap-bg:#151515;--cap-card:#222320;--cap-border:#363832;--cap-ink:#F3F3EB;--cap-muted:#B7BAAE;--cap-accent:#BFCB91;--cap-chart:#F6F5EE;--cap-chart-ink:#222521;--cap-chart-muted:#62675B;--cap-chart-grid:#D9DCD1;--cap-shadow:none;}
+html[data-capital="1"],html[data-capital="1"] body{background:var(--cap-bg);}
+html[data-capital="1"] #nav{position:fixed;inset:calc(120px + var(--top-inset,0px)) auto auto 22px;width:62px;height:auto;max-width:none;transform:none;padding:7px;display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--cap-card);border:1px solid var(--cap-border);border-radius:34px;box-shadow:var(--cap-shadow);}
+html[data-capital="1"] #nav button{width:46px;height:48px;min-height:48px;justify-content:center;align-items:center;font-size:0;gap:0;border-radius:24px;padding:0;}
+html[data-capital="1"] #nav button svg{width:44px;height:44px;padding:11px;border-radius:24px;}
+html[data-capital="1"] #nav button:hover{background:var(--bg2);}
+html[data-capital="1"] #nav button.on svg{background:#BFCB91;color:#222521;}
+html[data-capital="1"] #app:not(.capital-home){margin-left:max(104px,calc((100vw - 560px)/2));max-width:min(560px,calc(100vw - 124px));}
+html[data-capital="1"] #app.capital-home{max-width:1640px;width:100%;margin:auto;padding:calc(23px + var(--top-inset,0px)) 28px 32px 106px;display:block;background:var(--cap-bg);color:var(--cap-ink);}
+.cap-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:27px;}
+.cap-brand{font-size:28px;font-weight:780;letter-spacing:-1.6px;line-height:1;}.cap-brand em{color:var(--cap-accent);font-style:normal;}.cap-brand small{display:block;color:var(--cap-muted);font-size:10px;font-weight:600;letter-spacing:2.1px;margin-top:7px;}
+.cap-actions{display:flex;gap:8px;align-items:center;}.cap-actions .btn{width:auto;margin:0;padding:0 20px;min-height:44px;border-radius:24px;background:#BFCB91;color:#222521;font-size:14px;}.cap-actions .icon-btn{border-radius:50%;background:var(--cap-card);border-color:var(--cap-border);}
+.cap-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:17px;}.cap-heading h1{font-size:30px;font-weight:680;letter-spacing:-1px;margin:0;}.cap-heading .hint{font-size:13px;margin-top:5px;color:var(--cap-muted);}
+.cap-kpis{display:grid;grid-template-columns:1.28fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px;}.cap-tile,.cap-panel{min-width:0;background:var(--cap-card);border:1px solid var(--cap-border);border-radius:22px;box-shadow:var(--cap-shadow);}.cap-tile{padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-height:124px;}.cap-tile.cap-total{background:var(--cap-chart);color:var(--cap-chart-ink);border-color:transparent;}.cap-tile .cap-symbol{width:32px;height:32px;border-radius:50%;background:var(--bg2);color:var(--cap-accent);display:grid;place-items:center;}.cap-total .cap-symbol{background:#89946735;color:#BFCB91;}.cap-symbol svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}.cap-label{font-size:12px;color:var(--cap-muted);}.cap-total .cap-label,.cap-total .cap-small{color:var(--cap-chart-muted);}.cap-value{font-size:clamp(20px,2.1vw,33px);font-weight:680;letter-spacing:-.8px;line-height:1.13;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}.cap-value .currency{font-size:.77em;}.cap-small{font-size:11px;color:var(--cap-muted);line-height:1.4;}.cap-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;align-items:start;}.cap-column{min-width:0;display:grid;gap:14px;}.cap-panel{padding:20px;}.cap-panel h2{margin:0;font-size:18px;letter-spacing:-.4px;}.cap-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}.cap-panel-head button{border:0;background:none;color:var(--cap-accent);font:inherit;font-size:12px;cursor:pointer;min-height:30px;}.cap-chart-panel{background:var(--cap-chart);color:var(--cap-chart-ink);border:0;--hint:var(--cap-chart-muted);--text:var(--cap-chart-ink);--line:var(--cap-chart-grid);--bg2:var(--cap-chart-grid);--gold:var(--cap-chart-ink);--up:#C8D6A0;}.cap-chart-panel .seg{width:202px;margin:0;background:var(--cap-chart-grid);border-radius:12px;}.cap-chart-panel .seg::before{background:#BFCB91;}.cap-chart-panel .seg button{font-size:13px;min-height:32px;color:var(--cap-chart-muted);}.cap-chart-panel .seg button.on{color:#222521!important;}.cap-chart-panel .chart{margin:0;min-height:248px;}.cap-chart-panel .chart-empty{min-height:210px;color:var(--cap-chart-muted);background:var(--cap-chart-grid);}.cap-chart-panel .chart-meta{display:flex;align-items:baseline;gap:10px;justify-content:space-between;min-height:42px;}.cap-chart-panel .cm-a{font-size:25px;font-weight:650;color:var(--cap-chart-ink);letter-spacing:-.6px;}.cap-chart-panel .cm-b{font-size:11px;color:var(--cap-chart-muted);text-align:right;}.cap-chart-panel .chart-svg{margin-top:0;}.cap-chart-panel .chart-axis{color:var(--cap-chart-muted);}.cap-chart-panel .bar-grid{stroke:var(--cap-chart-grid);stroke-dasharray:4 4;}.cap-chart-panel .bar-axis{fill:var(--cap-chart-muted);font-size:11px;}.cap-chart-panel .cap-bar{transition:opacity 140ms;}.cap-chart-panel .cap-bar:not(.selected){opacity:.82;}.cap-chart-panel .cap-bar.selected{opacity:1;}.cap-chart-panel .cap-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--cap-chart-muted);}.cap-legend span{display:inline-flex;gap:6px;align-items:center;}.cap-legend i{width:9px;height:9px;border-radius:3px;}.cap-chart-panel details{font-size:11px;color:var(--cap-chart-muted);margin-top:10px;}.cap-chart-panel summary{cursor:pointer;}.cap-chart-panel details p{margin:5px 0 0;}.cap-alloc .olive-allocation{display:grid;justify-items:center;gap:12px;padding:0;}.cap-alloc .olive-ring{width:162px;height:162px;}.cap-alloc .olive-legend{width:100%;}.cap-alloc .olive-legend div{font-size:13px;}.cap-alloc .olive-legend b{font-size:13px;}.cap-alloc .cap-label{margin-bottom:10px;}.cap-assets .group{border:0;background:transparent;margin:0;border-radius:0;}.cap-assets .row{padding:12px 0;gap:10px;min-height:59px;}.cap-assets .row .right{font-size:15px;}.cap-assets .row:hover{background:var(--bg2);}.cap-assets .spark,.cap-assets .spark svg{width:80px;}.cap-next .olive-next{display:flex;width:100%;border:0;background:none;text-align:left;color:var(--cap-ink);cursor:pointer;padding:0;}.cap-next .olive-next>svg{display:none;}.cap-next .olive-next strong{font-size:26px;}.cap-next .olive-next small{color:var(--cap-muted);}.cap-next .olive-next .k{display:none;}.cap-footer{margin-top:14px;display:grid;grid-template-columns:1.9fr 1fr;gap:14px;}.cap-footer h2{margin:0 0 12px;}.cap-footer .lesson-card{width:100%;}.cap-footer .movers{gap:8px;}.cap-footer .market-status,.cap-footer .olive-market{margin:0;}.cap-footer .cap-panel:empty{display:none;}.cap-heading .cap-date{color:var(--cap-muted);font-size:12px;}.cap-chart-panel .chart-svg:focus-visible{outline:2px solid #BFCB91;}
+@media(max-width:1099px){.cap-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cap-grid,.cap-footer{grid-template-columns:1fr;}.cap-alloc .olive-allocation{display:flex;}.cap-alloc .olive-ring{width:140px;height:140px;}.cap-kpis .cap-value{font-size:27px;}.cap-tile{min-height:110px;}}
+}
+/* Desktop holdings only. Same palette and spacing as Capital overview. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"] .cap-holdings{padding:22px 22px 14px;}
+.cap-holdings-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 20px;}
+.cap-filters{display:flex;gap:5px;flex-wrap:wrap;}
+.cap-filters button{border:1px solid var(--cap-border);background:var(--cap-card);color:var(--cap-muted);border-radius:20px;min-height:38px;padding:7px 12px;display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;font-weight:550;cursor:pointer;}
+.cap-filters button[aria-pressed=true]{background:#BFCB91;color:#222521;border-color:#BFCB91;}.cap-filters button span{font-size:10px;opacity:.8;}
+.cap-search{margin:0;display:flex;align-items:center;gap:8px;max-width:235px;min-width:170px;flex:1;background:var(--cap-bg);border:1px solid var(--cap-border);border-radius:20px;padding:0 12px;}
+.cap-search svg{width:18px;height:18px;fill:none;stroke:var(--cap-muted);stroke-width:1.6;flex:none;}.cap-search input{background:none;border:0;min-height:38px;min-width:0;padding:5px 0;box-shadow:none!important;font-size:13px;color:var(--cap-ink);}.cap-search:focus-within{outline:2px solid #899467;}
+.cap-table-scroll{overflow:auto;max-width:100%;border-radius:12px;scrollbar-color:#899467 var(--cap-bg);}.cap-table{width:100%;min-width:990px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}.cap-table th{text-align:right;font-size:11px;font-weight:550;color:var(--cap-muted);padding:11px 9px;background:var(--cap-bg);white-space:nowrap;}.cap-table th:first-child,.cap-table th:last-child{text-align:left;}.cap-table th button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:5px;min-height:26px;}.cap-table th[aria-sort] button{color:var(--cap-accent);font-weight:700;}.cap-table th button span{font-size:11px;opacity:.7;}.cap-table td{padding:15px 9px;border-bottom:1px solid var(--cap-border);text-align:right;vertical-align:middle;white-space:nowrap;}.cap-table td:first-child{text-align:left;min-width:182px;max-width:240px;white-space:normal;}.cap-table td:last-child{text-align:left;white-space:normal;min-width:132px;}.cap-table tr:last-child td{border-bottom:0;}.cap-table tbody tr:hover{background:var(--cap-bg);}.cap-table td b{font-weight:660;}.cap-asset-name{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;color:var(--cap-ink);font:inherit;padding:0;cursor:pointer;}.cap-asset-name>span:nth-child(2){min-width:0;flex:1;}.cap-asset-name b{display:block;overflow-wrap:anywhere;line-height:1.3;}.cap-asset-name small,.cap-quote{display:block;color:var(--cap-muted);font-size:10px;font-weight:400;line-height:1.4;margin-top:3px;white-space:normal;}.cap-asset-name .mono,.cap-asset-name .cash-ic{width:36px;height:36px;flex:none;background:var(--bg2);}.cap-open{color:var(--cap-muted);font-size:18px;}.cap-price-spark{display:inline-block;width:74px;height:30px;}.cap-price-spark svg{width:74px;}.cap-price-spark:empty::after{content:'—';display:block;color:var(--cap-muted);text-align:center;line-height:30px;}.cap-dash{color:var(--cap-muted);}.cap-status{display:inline-block;border-radius:8px;font-size:11px;font-weight:550;padding:5px 8px;line-height:1.35;background:var(--cap-bg);color:var(--cap-muted);}.cap-status.ok{background:#E6ECD9;color:#405A29;}.cap-status.review,.cap-status.disputed{background:#F3E9D7;color:#805C24;}.cap-status.pending{background:#EEEDE9;color:#64645F;}
+html[data-capital="1"][data-theme="dark"] .cap-status.ok{background:#35412D;color:#BFCB91;}html[data-capital="1"][data-theme="dark"] :is(.cap-status.review,.cap-status.disputed){background:#403629;color:#E6C58A;}html[data-capital="1"][data-theme="dark"] .cap-status.pending{background:#373833;color:#C4C4BE;}
+.cap-table-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 4px 8px;color:var(--cap-muted);font-size:12px;border-top:1px solid var(--cap-border);}.cap-table-footer b{color:var(--cap-ink);font-size:15px;margin-left:8px;}.cap-table-note{font-size:11px;line-height:1.5;color:var(--cap-muted);margin:7px 0 0;}.cap-table-warning{font-size:12px;color:var(--warn);}.cap-table-empty{text-align:center;padding:35px;color:var(--cap-muted);}.cap-assets-bottom{margin-top:14px;display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:14px;align-items:start;}.cap-assets-allocation .olive-allocation{display:flex;align-items:center;gap:12px;}.cap-assets-allocation .olive-ring{width:110px;height:110px;}.cap-assets-allocation .olive-legend div{font-size:11px;}.cap-status-list{display:grid;gap:8px;}.cap-status-list>div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--cap-border);padding-bottom:7px;}.cap-status-list>div:last-child{border:0;}.cap-status-list b{font-size:14px;}.cap-data-panel .olive-market{margin:0;}.cap-data-panel .olive-market summary{min-height:36px;}
+@media(max-width:1199px){.cap-assets-bottom{grid-template-columns:1fr 1fr;}.cap-data-panel{grid-column:1/-1;}.cap-holdings .cap-filters{gap:4px;}.cap-holdings .cap-filters button{padding:7px 9px;}}
+@media(max-width:900px){.cap-assets-bottom{grid-template-columns:1fr;}.cap-holdings .cap-search{max-width:none;}.cap-holdings-tools{align-items:stretch;}.cap-table-footer{flex-wrap:wrap;}}
+}
+/* Desktop analytics only; leave the phone screens and styles intact. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"] .cap-an-tabs{width:min(100%,430px);margin:0 0 16px;background:var(--cap-card);border:1px solid var(--cap-border);border-radius:24px;padding:4px;gap:4px;}
+.cap-an-tabs button{border-radius:20px;min-height:40px;font-size:14px;cursor:pointer;color:var(--cap-muted);}.cap-an-tabs button[aria-pressed=true]{background:#BFCB91;color:#222521;}
+.cap-an-body{display:grid;gap:14px}.cap-an-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:stretch}.cap-an-panel{min-width:0}.cap-an-allocation{display:grid;grid-template-columns:minmax(140px,.85fr) minmax(0,1.25fr);align-items:center;gap:18px;min-height:230px}.cap-an-allocation .an-ring{width:min(100%,225px);margin:0 auto}.cap-an-allocation .an-ring-center strong{font-size:clamp(13px,1.4vw,20px)}.cap-an-allocation .an-alloc-row{grid-template-columns:9px minmax(0,1fr) minmax(0,.95fr) minmax(45px,.55fr);min-height:48px;font-size:13px}.cap-an-allocation .an-alloc-row[aria-pressed=true]{background:var(--bg2)}.cap-an-conc-title{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--cap-muted)}.cap-an-conc-title strong{font-size:30px;color:var(--cap-ink);font-weight:680;letter-spacing:-.7px}.cap-an-conc-title b{color:var(--cap-ink)}.cap-an-largest{display:block;font-size:18px;margin:2px 0 12px}.cap-an-conc-track,.cap-an-rankbar{height:8px;background:var(--bg2);border-radius:10px;overflow:hidden}.cap-an-conc-track{margin-bottom:16px}.cap-an-conc-track i,.cap-an-rankbar i{display:block;height:100%;background:#899467;border-radius:10px}.cap-an-ranks{display:grid;margin-top:8px}.cap-an-ranks button{display:grid;grid-template-columns:minmax(0,1fr) minmax(45px,.6fr) 65px;align-items:center;gap:10px;min-height:38px;border:0;border-bottom:1px solid var(--cap-border);background:transparent;color:var(--cap-ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}.cap-an-ranks button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cap-an-ranks button b{text-align:right;font-size:12px}.cap-an-ranks button:hover{background:var(--bg2)}.cap-an-map{height:270px;position:relative;background:var(--cap-card);border-radius:15px;overflow:hidden}.cap-map-cell{position:absolute;box-sizing:border-box;border:3px solid var(--cap-card);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:8px;text-align:left;color:#21271c;cursor:pointer;font:inherit;min-width:0;min-height:0}.cap-map-cell.gain,.cap-an-key .gain{background:#DCE7CB}.cap-map-cell.loss,.cap-an-key .loss{background:#F1D9D9;color:#692F35}.cap-map-cell.neutral,.cap-an-key .neutral{background:#E5E5DE}.cap-map-cell span,.cap-map-cell small{flex-shrink:0;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cap-map-cell b{flex-shrink:0;font-size:clamp(15px,1.6vw,24px);font-weight:680}.cap-map-cell:hover,.cap-map-cell:focus-visible{filter:brightness(.94);z-index:1;outline-offset:-4px}.cap-an-key{display:flex;flex-wrap:wrap;gap:15px;margin-top:12px;font-size:12px;color:var(--cap-muted)}.cap-an-key span{display:inline-flex;align-items:center;gap:6px}.cap-an-key i{width:10px;height:10px;border-radius:3px}.cap-an-perf-row{margin:0 0 20px}.cap-an-perf-row>div:first-child{display:flex;align-items:center;gap:10px;font-size:14px}.cap-an-perf-row b{margin-left:auto;font-size:16px}.cap-an-perf-row .an-diverge{height:10px}.cap-an-trades{display:grid;grid-template-columns:1fr;gap:6px}.cap-an-trades h2{margin:8px 0}.cap-an-trades .group{background:var(--cap-card);margin:0}.cap-an-payout-list .an-payout-row{grid-template-columns:65px minmax(0,1fr) minmax(0,.7fr);padding:12px 0}.cap-an-payout-total{display:flex;flex-direction:column;gap:8px;color:var(--cap-muted);font-size:13px}.cap-an-payout-total strong{font-size:32px;color:var(--cap-ink);letter-spacing:-.6px}.cap-an-empty{color:var(--cap-muted);font-size:14px;padding:30px 12px;text-align:center;background:var(--bg2);border-radius:14px;margin:0}.cap-an-source{margin-top:14px}.cap-an-source .olive-market,.cap-an-source .market-status{margin:0}.cap-an-body .cap-chart-panel .chart{min-height:250px}.cap-an-body .cap-chart-panel .cap-panel-head{flex-wrap:wrap}.cap-an-body .cap-chart-panel .cap-panel-head h2{font-size:16px}.cap-an-body .cap-chart-panel .seg{flex:none}.cap-an-body .cap-table-note{margin-top:12px;}
+@media(max-width:1099px){.cap-an-grid{grid-template-columns:1fr}.cap-an-allocation{grid-template-columns:minmax(140px,.7fr) minmax(0,1fr);min-height:200px}.cap-an-map{height:230px}}
+@media(max-width:840px){.cap-an-allocation{grid-template-columns:1fr;gap:4px}.cap-an-map{height:205px}}
+}
+
+/* Desktop-only journal, consistent with Capital assets and analytics. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"] .cap-hist-controls{margin-bottom:14px;padding:17px 20px;}
+.cap-hist-fields{display:grid;grid-template-columns:1.55fr repeat(3,minmax(90px,1fr)) repeat(2,minmax(125px,1fr)) 1.15fr;gap:10px;align-items:end;}
+.cap-hist-field{min-width:0;margin:0;font-size:11px;color:var(--cap-muted);display:flex;flex-direction:column;gap:6px;}
+.cap-hist-field input,.cap-hist-field select{font-size:12px;width:100%;min-height:42px;padding:8px 10px;background:var(--cap-bg);color:var(--cap-ink);border:1px solid var(--cap-border);border-radius:11px;}
+.cap-hist-field select{appearance:auto;-webkit-appearance:menulist;}.cap-hist-field input[type=date]{min-width:0;}
+.cap-hist-kpis .cap-value{font-size:clamp(20px,1.9vw,29px);}.cap-hist-kpis .cap-value>div+div{font-size:.76em;margin-top:3px;}
+.cap-hist-table-panel,.cap-hist-summary{margin-bottom:14px;}.cap-hist-table{min-width:980px;}.cap-hist-table th:nth-child(2),.cap-hist-table td:nth-child(2),.cap-hist-table th:nth-child(3),.cap-hist-table td:nth-child(3){text-align:left;}.cap-hist-table td:first-child{min-width:100px;max-width:130px;white-space:normal;}.cap-hist-table td:nth-child(2){min-width:175px;max-width:215px;white-space:normal;}.cap-hist-table td:last-child{min-width:36px;text-align:right;}.cap-hist-table td small{color:var(--cap-muted);font-size:10px;}.cap-hist-table .cap-asset-name small{margin-top:4px;}.cap-hist-date{color:var(--cap-muted);font-size:12px;}.cap-hist-tag{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;font-size:11px;background:var(--cap-bg);color:var(--cap-ink);}.cap-hist-tag.buy{background:#E4EAD6;color:#415431;}.cap-hist-tag.sell{background:#E5E3F0;color:#575282;}
+html[data-theme=dark] .cap-hist-tag.buy{background:#35412D;color:#BFCB91;}html[data-theme=dark] .cap-hist-tag.sell{background:#383649;color:#C0BAF4;}
+.cap-hist-expand,.cap-hist-pages button{border:1px solid var(--cap-border);border-radius:11px;background:var(--cap-bg);color:var(--cap-ink);font:inherit;min-height:34px;padding:5px 10px;cursor:pointer;}.cap-hist-expand[aria-expanded=true]{background:#BFCB91;color:#222521;}.cap-hist-pages{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:12px;font-size:12px;color:var(--cap-muted);}.cap-hist-pages button:disabled{opacity:.4;cursor:default;}
+.cap-hist-table .cap-hist-detail td{text-align:left;white-space:normal;background:var(--cap-bg);padding:16px;}.cap-hist-detail-inner{display:flex;justify-content:space-between;align-items:start;gap:20px;}.cap-hist-detail-inner>div{flex:1;min-width:0;}.cap-hist-detail h3,.cap-hist-summary h3{margin:0 0 12px;font-size:15px;}.cap-hist-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}.cap-hist-detail-grid>div{display:grid;gap:5px;}.cap-hist-detail-grid>div>span{font-size:11px;color:var(--cap-muted);}.cap-hist-detail-grid b{font-size:13px;overflow-wrap:anywhere;}.cap-hist-restore.btn{width:auto;margin:0;font-size:12px;min-height:40px;padding:8px 14px;}.cap-hist-currencies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}.cap-hist-currencies>div{background:var(--cap-bg);border-radius:15px;padding:16px;}.cap-hist-currency-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--cap-border);font-size:13px;}.cap-hist-currency-row span{color:var(--cap-muted);}.cap-hist-currency-row strong{text-align:right;font-variant-numeric:tabular-nums;}
+@media(max-width:1250px){.cap-hist-fields{grid-template-columns:repeat(4,minmax(0,1fr));}.cap-hist-query{grid-column:span 2;}.cap-hist-table-panel{padding:16px;}}
+@media(max-width:900px){.cap-hist-fields{grid-template-columns:repeat(2,minmax(0,1fr));}.cap-hist-currencies{grid-template-columns:1fr;}.cap-hist-table-panel,.cap-hist-summary{padding:14px;}}
+}
+
+/* Tools desktop only; all controls use existing application actions. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"] .cap-tool-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start;}
+.cap-tool-feature{background:var(--cap-chart);color:var(--cap-chart-ink);padding:24px;border:0;}
+.cap-tool-feature-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:12px;}
+.cap-tool-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:16px;background:#E2E8D9;color:#42643B;}
+.cap-tool-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.cap-tool-amber{background:#F3E7D7;color:#955B1D;}.cap-tool-rose{background:#F3E2E4;color:#A24652;}.cap-tool-teal{background:#DCECE8;color:#29685F;}.cap-tool-violet{background:#E6E5F5;color:#5650A5;}
+html[data-theme=dark] .cap-tool-icon{background:var(--tile-olive);color:var(--icon-olive);}html[data-theme=dark] .cap-tool-amber{background:var(--tile-amber);color:var(--icon-amber);}html[data-theme=dark] .cap-tool-rose{background:var(--tile-rose);color:var(--icon-rose);}html[data-theme=dark] .cap-tool-teal{background:var(--tile-teal);color:var(--icon-teal);}html[data-theme=dark] .cap-tool-violet{background:var(--tile-violet);color:var(--icon-violet);}
+.cap-tool-feature .cap-tool-icon{background:#BFCB91;color:#222521;width:50px;height:50px;border-radius:18px;}
+.cap-tool-tag{font-size:11px;color:var(--cap-chart-muted);border:1px solid var(--cap-chart-grid);border-radius:20px;padding:7px 12px;}
+.cap-tool-feature-body{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;}.cap-tool-overline{font-size:10px;font-weight:650;letter-spacing:1.4px;color:var(--cap-chart-muted);margin-bottom:8px;}.cap-tool-feature h2{font-size:clamp(23px,2.4vw,32px);line-height:1.2;letter-spacing:-.7px;}.cap-tool-feature p{color:var(--cap-chart-muted);font-size:13px;max-width:380px;margin:9px 0 0;}.cap-tool-primary.btn{background:#BFCB91;color:#222521;min-height:44px;width:auto;flex:none;padding:0 16px;border-radius:24px;font-size:13px;display:flex;gap:12px;align-items:center;justify-content:center;}.cap-tool-feature-footer{margin-top:24px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--cap-chart-grid);font-size:12px;color:var(--cap-chart-muted);}.cap-tool-feature-footer strong{color:var(--cap-chart-ink);font-size:19px;}
+.cap-tool-section .cap-panel-head{margin-bottom:5px;}.cap-tool-row{display:flex;align-items:center;width:100%;text-align:left;gap:13px;padding:13px 0;background:transparent;color:var(--cap-ink);border:0;border-bottom:1px solid var(--cap-border);cursor:pointer;font:inherit;min-height:74px;}.cap-tool-row:last-child{border-bottom:0;padding-bottom:3px;}.cap-tool-row:hover{background:var(--bg2);border-radius:12px;}.cap-tool-text{flex:1;min-width:0;}.cap-tool-text b,.cap-tool-setting b{display:block;font-size:15px;line-height:1.35;font-weight:650;}.cap-tool-text small,.cap-tool-setting small{display:block;font-size:12px;color:var(--cap-muted);line-height:1.45;margin-top:3px;}.cap-tool-arrow{font-size:23px;color:var(--cap-muted);margin-right:4px;}
+.cap-tool-learning .cap-panel-head{margin-bottom:21px;}.cap-tool-progress-label{font-variant-numeric:tabular-nums;background:var(--bg2);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--cap-muted);}.cap-tool-lesson{display:flex;align-items:center;gap:13px;margin:8px 0 18px;}.cap-tool-lesson h3{margin:4px 0 0;font-size:17px;font-weight:650;line-height:1.25;}.cap-tool-progress{height:8px;background:var(--bg2);border-radius:8px;overflow:hidden;}.cap-tool-progress i{display:block;height:100%;background:#899467;border-radius:8px;}.cap-tool-progress-caption{display:flex;justify-content:space-between;font-size:12px;color:var(--cap-muted);margin-top:7px;}.cap-tool-progress-caption b{color:var(--cap-accent);}.cap-tool-continue.btn{min-height:43px;background:#BFCB91;color:#222521;border-radius:14px;font-size:14px;margin:16px 0 9px;}
+.cap-tool-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--cap-border);}.cap-tool-setting:last-child{border:0;padding-bottom:0;}.cap-tool-setting .icon-btn{background:var(--bg2);border:0;border-radius:14px;color:var(--cap-ink);}.cap-tool-setting .cap-tool-dark-label,html[data-theme=dark] .cap-tool-setting .cap-tool-light-label{display:none;}html[data-theme=dark] .cap-tool-setting .cap-tool-dark-label{display:block;}.cap-tool-about{padding-top:16px;color:var(--cap-muted);font-size:11px;line-height:1.5;}.cap-tool-about b{font-size:12px;font-weight:600;}.cap-tool-about p{margin:6px 0 0;}
+@media(max-width:1099px){html[data-capital="1"] .cap-tool-grid{grid-template-columns:1fr 1fr;}.cap-tool-feature-body{display:block;}.cap-tool-primary.btn{margin-top:15px;}.cap-tool-section .cap-panel-head{align-items:flex-start;flex-direction:column;gap:3px;}.cap-tool-row{gap:9px;}.cap-tool-icon{width:39px;height:39px;border-radius:12px;}}
+@media(max-width:899px){html[data-capital="1"] .cap-tool-grid{grid-template-columns:1fr;}.cap-tool-section .cap-panel-head{flex-direction:row;align-items:center;}}
+}
+
+/* Desktop interior screens. All rules are gated by the same desktop media query. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"] #app:has(.cap-inner-grid){display:block;min-height:100vh;isolation:auto;max-width:1640px;width:100%;margin:auto;padding:calc(23px + var(--top-inset,0px)) 28px 32px 106px;background:var(--cap-bg);color:var(--cap-ink);}
+.cap-inner-heading{margin-bottom:20px}.cap-inner-title{min-width:0}.cap-inner-title .back{min-height:30px;margin:0 0 7px;padding:0;color:var(--cap-accent);font-size:13px}.cap-inner-title h1{font-size:30px;line-height:1.2;margin:0;}
+.cap-inner-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.cap-inner-grid.cap-inner-single{grid-template-columns:minmax(0,900px);justify-content:start}.cap-inner-main,.cap-inner-side{min-width:0}.cap-inner-side{display:grid;gap:14px}.cap-inner-main,.cap-inner-card{padding:24px}.cap-inner-main>h2:first-child,.cap-inner-card>h2:first-child{margin-top:0}.cap-inner-main h2,.cap-inner-card h2{margin:22px 0 12px}.cap-inner-main> :first-child,.cap-inner-card> :first-child{margin-top:0}.cap-inner-main .group,.cap-inner-card .group{border-radius:14px;box-shadow:none;background:var(--cap-card);border-color:var(--cap-border)}.cap-inner-main .btn,.cap-inner-card .btn{min-height:46px}.cap-inner-main .hint,.cap-inner-card .hint,.cap-inner-main .field-hint,.cap-inner-card .note{color:var(--cap-muted)}
+.cap-inner-grid .cap-inner-market{padding:0;overflow:hidden;background:var(--cap-chart);border:0}.cap-inner-grid .olive-top{position:relative!important;top:auto!important;padding:24px!important;border-radius:22px;margin:0;min-height:0;overflow:hidden}.cap-inner-grid .olive-sheet{position:relative!important;min-height:0!important;margin:0;padding:0!important;border:0!important;background:transparent;border-radius:0}.cap-inner-grid .olive-sheet::before{display:none}.cap-inner-grid .asset-detail-top .asset-detail-nav:empty{display:none}.cap-inner-grid .asset-detail-top .asset-identity{margin:0 0 22px}.cap-inner-grid .asset-detail-top .asset-quote-value{font-size:clamp(34px,4vw,48px)}.cap-inner-grid .asset-detail-top .chart{margin:18px 0 14px}.cap-inner-grid .asset-detail-top .seg{max-width:360px}.cap-inner-grid .asset-position-summary{background:var(--cap-card);border-color:var(--cap-border)}.cap-inner-grid .asset-detail-sheet .asset-lot{padding:15px 0}.cap-inner-grid .asset-detail-sheet .asset-actions .btn{font-size:14px}.cap-inner-grid .asset-detail-sheet .asset-stats{gap:16px}.cap-inner-grid .asset-detail-sheet .asset-value{font-size:32px}.cap-inner-grid .olive-top .olive-section-tabs{margin-top:22px}
+.cap-inner-grid .trade-form{padding:24px}.cap-inner-grid .trade-intro{font-size:13px;margin:0 0 18px}.cap-inner-grid .trade-identity{padding:15px;background:var(--cap-bg);border-color:var(--cap-border);margin-bottom:20px}.cap-inner-grid .trade-fields{gap:16px}.cap-inner-grid .trade-field>span,.cap-inner-grid .trade-field>label{font-size:13px}.cap-inner-grid .trade-fields input,.cap-inner-grid .trade-fields select{height:52px;background:var(--cap-card)}.cap-inner-grid .trade-summary{border:none;background:transparent;padding:0;margin:0 0 18px;gap:12px}.cap-inner-grid .trade-summary>strong{font-size:36px}.cap-inner-grid .trade-summary-row{padding-top:12px;font-size:14px}.cap-inner-grid .trade-submit{margin-top:18px}.cap-inner-grid .trade-foot{text-align:left}.cap-inner-grid .trade-help{line-height:1.6}.cap-inner-grid .trade-form .btn.danger{border:1px solid var(--cap-border)}
+.cap-inner-result{--cap-result-accent:#BFCB91;background:var(--cap-chart);color:var(--cap-chart-ink);border:0}.cap-inner-result>.hero{margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0;color:var(--cap-chart-ink);--text:var(--cap-chart-ink);--hint:var(--cap-chart-muted);--line:var(--cap-chart-grid);--bg2:var(--cap-chart-grid);--bg:var(--cap-chart);--gold:var(--cap-result-accent);--up:var(--cap-result-accent);--card:var(--cap-chart-grid)}.cap-inner-result .hero .big,.cap-inner-result .hero .rep-head .m{color:var(--cap-chart-ink)}.cap-inner-result .hero .hint{color:var(--cap-chart-muted)}.cap-inner-result .hero .orn{display:none}html[data-theme=dark] .cap-inner-result{--cap-result-accent:#535D3B}.cap-inner-result .hero .pi-chart .ln{stroke:var(--cap-result-accent)}.cap-inner-result .hero .pi-chart .ax,.cap-inner-result .hero .pi-chart .gl{fill:var(--cap-chart-muted)}.cap-inner-result .hero .pi-tip{color:var(--cap-chart-ink)}.cap-inner-result .hero .rep-head .sw:not(.on){background:var(--cap-chart-grid)}.cap-inner-result .hero .rep-head .sw.on{background:#BFCB91}.cap-inner-result .hero .pi-bar{background:var(--cap-chart-grid)}.cap-inner-result .hero .pi-bar i{background:#899467}.cap-inner-grid label:not(.trade-field):not(.fr):not(.pct-wrap){font-size:13px}.cap-inner-grid .cap-inner-main input:not(.pct-input),.cap-inner-grid .cap-inner-main select:not(.row select){background:var(--cap-card);border-color:var(--cap-border)}.cap-inner-grid .cap-inner-main .callout,.cap-inner-grid .cap-inner-card .callout{background:var(--cap-card);box-shadow:none;margin:0 0 12px;padding:12px;border-left:3px solid var(--cap-accent)}.cap-inner-grid .cap-inner-card p.note{margin:0 0 12px;line-height:1.65}.cap-inner-grid .cap-inner-card p.note:last-child{margin-bottom:0}.cap-inner-grid .cap-inner-card-stack{display:grid;gap:14px;background:none;border:0;box-shadow:none;padding:0}.cap-inner-grid .lesson p,.cap-inner-grid .steps li{line-height:1.75;max-width:75ch}.cap-inner-grid .lesson p{font-size:16px}.cap-inner-grid .cap-inner-single .group{margin-bottom:0}.cap-inner-grid .ed-actions{position:static;margin:0;padding:0;background:none}.cap-inner-cash-edit .conv{height:auto;min-height:30px;font-size:16px;font-weight:600;color:var(--cap-ink);}
+@media(max-width:1099px){.cap-inner-grid{grid-template-columns:minmax(0,1fr)}.cap-inner-grid .cap-inner-main,.cap-inner-grid .cap-inner-card{padding:20px}.cap-inner-grid .cap-inner-market{padding:0}.cap-inner-grid .trade-form{padding:20px}.cap-inner-grid .cap-inner-side{grid-template-columns:minmax(0,1fr)}.cap-inner-grid .asset-detail-top .chart-svg{max-height:230px}.cap-inner-grid .trade-fields{gap:12px}}
+}
+
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"] #app .cap-inner-result :is(#pi-hero,#zk-result,.hero){--text:var(--cap-chart-ink);--hero-ink:var(--cap-chart-ink);--hint:var(--cap-chart-muted);--line:var(--cap-chart-grid);--bg:var(--cap-chart);--bg2:var(--cap-chart-grid);--card:var(--cap-chart-grid);--gold:var(--cap-result-accent);--up:var(--cap-result-accent);color:var(--cap-chart-ink);background-image:none!important;border-radius:0;overflow:visible;}
+html[data-capital="1"] #app .cap-inner-result :is(.hero-top,.hero-empty,.sub-line,.rep-status,.pi-yield,.hint,.cur-legend,.pi-big-sub){color:var(--cap-chart-muted);}
+html[data-capital="1"] #app .cap-inner-result :is(.total,.line>span:last-child,.hero-stats .v,.big){color:var(--cap-chart-ink);}
+html[data-capital="1"] #app .cap-inner-result .hero .gold{color:var(--cap-result-accent);}
+html[data-capital="1"] #app .cap-inner-result .hero-stats .v[style*="#BFCB91"]{color:var(--cap-result-accent)!important;}
+html[data-capital="1"] #app .cap-inner-result .pi-chart .ln{stroke:var(--cap-result-accent)}
+html[data-capital="1"] #app .cap-inner-result .pi-chart .ln.own{stroke:#899467}
+html[data-capital="1"] #app .cap-inner-result .pi-chart .ar{fill:#89946726}
+html[data-capital="1"] #app .cap-inner-result .pi-chart .ax,html[data-capital="1"] #app .cap-inner-result .pi-chart .gl{fill:var(--cap-chart-muted)}
+html[data-capital="1"] #app .cap-inner-result .pi-chart .goal{stroke:var(--cap-chart-muted)}
+html[data-capital="1"] #app .cap-inner-result .pi-chart .dot{fill:var(--cap-result-accent);stroke:var(--cap-chart);}
+html[data-capital="1"] #app .cap-inner-result #zk-result .total{font-size:clamp(23px,2.4vw,34px);line-height:1.25;margin-top:18px;border-top:1px solid var(--cap-chart-grid);padding-top:17px;font-variant-numeric:tabular-nums;}
+.cap-zakat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}.cap-zakat-fields>h2,.cap-zakat-fields>.cap-zk-wide{grid-column:1/-1}.cap-zakat-fields>h2{margin:8px 0 0}.cap-zakat-field{min-width:0}.cap-zakat-field>label{margin:0 0 8px;}.cap-zakat-field>.btn{font-size:13px;margin:9px 0 0;}.cap-zakat-field>.field-hint{margin-bottom:0}.cap-inner-zakat .cap-inner-side{position:sticky;top:calc(20px + var(--top-inset,0px))}
+@media(max-width:1099px){.cap-inner-zakat .cap-inner-side{position:static;}.cap-zakat-fields{grid-template-columns:minmax(0,1fr)}}
+}
+
+/* Capital desktop motion: independent of mobile layout, no decorative motion. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"]{--cap-motion-ease:cubic-bezier(.2,.8,.2,1);}
+html[data-capital="1"] #app :is(.cap-panel,.cap-tile){transition:background-color 220ms ease,color 180ms ease,border-color 220ms ease;}
+html[data-capital="1"] #nav button,html[data-capital="1"] #app :is(.cap-tool-row,.cap-asset-name,.cap-hist-expand,.cap-hist-pages button,.cap-filters button,.cap-actions button,.cap-panel-head button,.cap-an-map button,.cap-inner-title .back){transition:background-color 140ms ease,color 140ms ease,border-color 140ms ease,box-shadow 140ms ease;}
+html[data-capital="1"] #nav button:hover:not(.on){background:var(--bg2);}
+html[data-capital="1"] #app :is(.cap-tool-row,.cap-asset-name,.cap-hist-expand,.cap-hist-pages button,.cap-filters button):hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--cap-border);}
+html[data-capital="1"] #app .cap-table tbody tr:not(.cap-hist-detail):hover{background:var(--cap-bg);}
+html[data-capital="1"] #app .cap-tool-arrow{transition:transform 140ms var(--cap-motion-ease);}
+html[data-capital="1"] #app .cap-tool-row:hover .cap-tool-arrow{transform:translateX(3px);}
+html[data-capital="1"] #app :is(button,a,input,select,summary,[tabindex]):focus-visible,html[data-capital="1"] #nav button:focus-visible{outline:2px solid #899467;outline-offset:3px;}
+html[data-capital="1"] #app .cap-chart-panel .chart-svg{touch-action:auto;}
+html[data-capital="1"] #app .cap-chart-panel .chart-meta{font-variant-numeric:tabular-nums;}
+html[data-capital="1"] #app .cap-chart-panel .cap-legend{min-height:18px;}
+html[data-capital="1"] #app .cap-chart-panel .cap-bar{transform-box:fill-box;transform-origin:center bottom;}
+@media(prefers-reduced-motion:reduce){html[data-capital="1"] #app .cap-tool-row:hover .cap-tool-arrow{transform:none;}}
+}
+
+/* Desktop test: stable layout while loading and switching; leave mobile untouched. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"]{scrollbar-width:none;overflow-anchor:none;}
+html[data-capital="1"]::-webkit-scrollbar{display:none;}
+html[data-capital="1"] #nav button:is(:active,.nama-pressed),html[data-capital="1"] #app :is(.seg button,.olive-section-tabs button,.an-tabs button):is(:active,.nama-pressed){transform:none;}
+html[data-capital="1"] #nav button svg{transition:color 130ms ease,background-color 130ms ease;}
+html[data-capital="1"] #app .chart[data-chart="section"]{min-height:286px;}
+html[data-capital="1"] #app .chart[data-chart="asset"]{min-height:316px;}
+html[data-capital="1"] #app .chart[data-chart="portfolio"][data-chart-style="capital"]{min-height:326px;}
+html[data-capital="1"] #app .chart[data-chart]{transition:none;overflow-anchor:none;}
+html[data-capital="1"] #app .chart.loading{opacity:1;}
+html[data-capital="1"] #app .chart.loading:empty{height:auto;animation:none;background:transparent;}
+html[data-capital="1"] #app .chart[data-chart] .chart-empty{min-height:180px;}
+html[data-capital="1"] #app .chart .cap-loading-status{display:grid;place-items:center;min-height:180px;text-align:center;padding:16px;color:var(--hint);font-size:13px;}
+}
+/* R3 desktop-only control; no new DOM on phones. */
+.cap-fullscreen-btn{flex:none;}
+.cap-fullscreen-btn:disabled{opacity:.55;cursor:wait;}
+.cap-fullscreen-fallback{display:flex;justify-content:flex-end;margin-bottom:8px;}
+/* R4: restore the approved compact Capital overview. Desktop only. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+html[data-capital="1"] #app.capital-home.olive-home{padding-top:calc(10px + var(--top-inset,0px));padding-bottom:calc(24px + var(--bottom-inset,0px));}
+html[data-capital="1"] #app.olive-home .cap-header{margin-bottom:12px;}
+html[data-capital="1"] #app.olive-home .cap-heading{margin-bottom:12px;}
+html[data-capital="1"] #app.olive-home .cap-heading h1{font-size:clamp(25px,2.1vw,30px);line-height:1.15;}
+html[data-capital="1"] #app.olive-home .cap-heading .hint{margin-top:4px;}
+html[data-capital="1"] #app.olive-home .cap-kpis{gap:12px;margin-bottom:10px;}
+html[data-capital="1"] #app.olive-home .cap-tile{padding:12px 16px;min-height:110px;display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:minmax(28px,auto) auto auto;gap:4px 8px;align-content:center;align-items:center;}
+html[data-capital="1"] #app.olive-home .cap-tile .cap-symbol{width:28px;height:28px;}
+html[data-capital="1"] #app.olive-home .cap-tile .cap-label{line-height:1.25;}
+html[data-capital="1"] #app.olive-home .cap-tile :is(.cap-value,.cap-small){grid-column:1/-1;}
+html[data-capital="1"] #app.olive-home .cap-tile .cap-value{font-size:clamp(22px,2.05vw,31px);}
+html[data-capital="1"] #app.olive-home .cap-table-warning{margin:0 0 10px;font-size:12px;line-height:1.35;}
+html[data-capital="1"] #app.olive-home :is(.cap-grid,.cap-column){gap:12px;}
+html[data-capital="1"] #app.olive-home .cap-panel{padding:16px 18px;}
+html[data-capital="1"] #app.olive-home .cap-panel-head{margin-bottom:10px;}
+html[data-capital="1"] #app.olive-home .cap-chart-panel .chart[data-chart="portfolio"][data-chart-style="capital"]{min-height:260px;}
+html[data-capital="1"] #app.olive-home .cap-chart-panel .chart-meta{min-height:34px;}
+html[data-capital="1"] #app.olive-home .cap-chart-panel .cap-legend{margin-top:7px;gap:6px 12px;}
+html[data-capital="1"] #app.olive-home .cap-chart-panel details{margin-top:5px;}
+html[data-capital="1"] #app.olive-home .cap-chart-panel .chart-empty,html[data-capital="1"] #app.olive-home .cap-chart-panel .cap-loading-status{min-height:260px;}
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-allocation{display:grid;grid-template-columns:126px minmax(0,1fr);align-items:center;justify-items:stretch;gap:12px;padding:0;}
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-ring{width:126px;height:126px;justify-self:center;}
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-legend div{padding:5px 0;font-size:12px;}
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-legend b{font-size:12px;}
+html[data-capital="1"] #app.olive-home .cap-assets .row{padding:8px 0;min-height:52px;}
+html[data-capital="1"] #app.olive-home .cap-assets .sec-ic{width:36px;height:36px;}
+html[data-capital="1"] #app.olive-home .cap-next .olive-next{min-height:0;gap:4px;justify-content:flex-start;}
+html[data-capital="1"] #app.olive-home .cap-next .olive-next strong{font-size:24px;}
+@media (min-width:1100px) and (max-width:1279px){
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-allocation{grid-template-columns:102px minmax(0,1fr);gap:8px;}
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-ring{width:102px;height:102px;}
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-legend div{gap:5px;font-size:11px;}
+html[data-capital="1"] #app.olive-home .cap-alloc .olive-legend b{font-size:11px;}
+}
+@media (max-width:1099px){html[data-capital="1"] #app.olive-home .cap-alloc .olive-allocation{grid-template-columns:126px minmax(0,1fr);}}
+@media (max-height:820px) and (min-width:1100px){
+html[data-capital="1"] #app.capital-home.olive-home{padding-top:calc(6px + var(--top-inset,0px));}
+html[data-capital="1"] #app.olive-home .cap-header{margin-bottom:8px;}
+html[data-capital="1"] #app.olive-home .cap-heading{margin-bottom:9px;}
+html[data-capital="1"] #app.olive-home .cap-tile{min-height:100px;padding:10px 14px;}
+html[data-capital="1"] #app.olive-home .cap-panel{padding:13px 15px;}
+html[data-capital="1"] #app.olive-home .cap-chart-panel .chart[data-chart="portfolio"][data-chart-style="capital"],html[data-capital="1"] #app.olive-home .cap-chart-panel .chart-empty,html[data-capital="1"] #app.olive-home .cap-chart-panel .cap-loading-status{min-height:232px;}
+html[data-capital="1"] #app.olive-home .cap-panel-head{margin-bottom:8px;}
+html[data-capital="1"] #app.olive-home .cap-assets .row{padding:6px 0;min-height:48px;}
+}
+}
+
+/* R6: desktop only, preserve R4 geometry and mobile styles. */
+html[data-capital="1"] #nav button{position:relative;}
+html[data-capital="1"] #nav button::after{content:attr(aria-label);position:absolute;left:calc(100% + 13px);top:50%;transform:translateY(-50%);white-space:nowrap;pointer-events:none;background:var(--text);color:var(--panel);font-size:12px;font-weight:600;padding:7px 10px;border-radius:8px;opacity:0;visibility:hidden;transition:opacity 140ms ease;z-index:3;}
+html[data-capital="1"] #nav button:hover::after,html[data-capital="1"] #nav button:focus-visible::after{opacity:1;visibility:visible;}
+html[data-capital="1"] #nav{overflow:visible;}
+html[data-capital="1"] #app .cap-value{font-variant-numeric:tabular-nums;}
+html[data-capital="1"] #app .cap-panel .olive-market.problem>summary{font-weight:600;}
+
 </style>
 </head>
 <body>
@@ -1205,11 +1405,11 @@ main.olive-split>.olive-sheet{position:relative;z-index:1;min-height:calc(100vh 
 <main id="app"></main>
 
 <nav id="nav" aria-label="Основная навигация">
-<button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Обзор</button>
-<button data-tab="assets"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Активы</button>
-<button data-tab="analytics"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V4M19 20V9"/></svg>Аналитика</button>
-<button data-tab="trades"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</button>
-<button data-tab="other"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Ещё</button>
+<button data-tab="home" title="Обзор" aria-label="Обзор"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Обзор</button>
+<button data-tab="assets" title="Активы" aria-label="Активы"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Активы</button>
+<button data-tab="analytics" title="Аналитика" aria-label="Аналитика"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V4M19 20V9"/></svg>Аналитика</button>
+<button data-tab="trades" title="История" aria-label="История"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</button>
+<button data-tab="other" title="Ещё" aria-label="Ещё"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Ещё</button>
 </nav>
 
 <script id="nama-core">
@@ -1316,7 +1516,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.5.7';
+const APP_VERSION = '3.0.0';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -1335,6 +1535,7 @@ const COMMITTEE = {
 const SUPPORT_USERNAME = '';
 // Закрытый доступ: адрес функции в Yandex Cloud. Пусто — приложение открыто всем.
 const ACCESS_URL = 'https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c';
+const MARKET_URL = ACCESS_URL;
 const BOT_USERNAME = 'NAMA_invest_bot';
 
 // Статусы: 'ok' — разрешено, 'review' — на перепроверке, 'pending' — ждёт заключения.
@@ -1692,21 +1893,83 @@ try {
   moexAt = Number(c.at) || 0;
   for (const id of moexIds) if (Number.isFinite(c.p?.[id]) && c.p[id]>0) prices[id]=c.p[id];
 } catch(e) {}
-const fetchJSON = (url,timeout=8000) => NAMA.json(url,{},timeout);
+// All market HTTP requests share a bounded scheduler. A queued job has no network timer yet.
+// Background history may occupy at most two slots; during a price refresh no new background starts.
+const marketJobs=[], marketTrace=[];
+let marketActive=0, marketBackground=0, cgBlockedUntil=0;
+function pumpMarket(){
+  while(marketActive<4){
+    let i=marketJobs.findIndex(j=>j.priority);
+    if(i<0){if(refreshing||marketBackground>=2)return;i=marketJobs.findIndex(j=>!j.priority);}
+    if(i<0)return;
+    const j=marketJobs.splice(i,1)[0];marketActive++;if(!j.priority)marketBackground++;
+    const wait=Math.round(performance.now()-j.queued),start=performance.now();
+    let outcome='ok';
+    Promise.resolve().then(j.run).then(v=>{if(j.source.startsWith('NAMA:')&&(v?.status!=='approved'||!v.ok))outcome=marketError(v?.error||v?.status||'empty_response');return v;}).catch(e=>{outcome=marketError(e);throw e;}).then(j.resolve,j.reject).finally(()=>{
+      marketTrace.push({source:j.source,priority:j.priority?'prices':'history',wait_ms:wait,network_ms:Math.round(performance.now()-start),result:outcome,...(j.kind?{kind:j.kind}:{})});
+      if(marketTrace.length>80)marketTrace.shift();marketActive--;if(!j.priority)marketBackground--;pumpMarket();
+    });
+  }
+}
+function queueMarket(source,priority,run,kind=''){
+  return new Promise((resolve,reject)=>{marketJobs.push({source,priority,run,resolve,reject,kind,queued:performance.now()});pumpMarket();});
+}
+function cgBackoff(header,now=Date.now()){
+  const n=header!=null&&String(header).trim()!==''?Number(header):NaN;
+  const delay=Number.isFinite(n)&&n>=0?n*1000:Date.parse(header)-now;
+  return now+Math.max(60000,Number.isFinite(delay)?delay:0);
+}
+function marketJSON(url,options={},timeout=8000,priority=false,source='',kind=''){
+  const host=new URL(url).hostname, cg=host==='api.coingecko.com';
+  return queueMarket(source||host,priority,async()=>{
+    if(cg&&Date.now()<cgBlockedUntil)throw new Error('rate_limited');
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeout);
+    try{
+      const r=await fetch(url,{cache:'no-store',...options,signal:ctrl.signal});
+      if(!r.ok){if(cg&&r.status===429)cgBlockedUntil=Math.max(cgBlockedUntil,cgBackoff(r.headers?.get('Retry-After')));throw new Error('HTTP '+r.status);}
+      return await r.json();
+    }finally{clearTimeout(timer);}
+  },kind);
+}
+const fetchJSON = (url,timeout=8000,priority=false,kind='') => marketJSON(url,{},timeout,priority,'',kind);
+function marketServerAvailable(){return !!(MARKET_URL&&inTelegram&&tg.initData);}
+async function marketAPI(action,extra={},timeout=14000,priority=false){
+  if(!['moex_data','crypto_data','fx_data'].includes(action)||!marketServerAvailable())throw new Error('outside');
+  return marketJSON(MARKET_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...action==='moex_data'?{path:extra.path}:{},initData:tg.initData,action})},timeout,priority,'NAMA:'+action,action==='moex_data'?moexRequestKind(extra.path):'');
+}
+// Diagnostics are local and contain no URLs, credentials or portfolio data.
+function marketDiagnostics(){return {active:marketActive,queued:marketJobs.length,coingecko_pause_seconds:Math.max(0,Math.ceil((cgBlockedUntil-Date.now())/1000)),received_moex:moexFresh.size,expected_moex:moexIds.size,received_crypto:cryptoFresh.size,requests:marketTrace.slice()};}
+
 const issRows = NAMA.rows;
 const firstPositive = NAMA.positive;
 const moexFlight=NAMA.singleFlight();
-// Read-only sources: first valid response wins. A slow proxy does not block the direct route.
-let moexProblem='',moexRoutes=new Set();
+// Read-only sources: server first, direct fallback only when useful.
+let moexProblem='',moexRoutes=new Set(),moexHistoryDirectRetryAt=0;
+function moexRequestKind(path){const u=new URL(path,'https://iss.moex.com');return u.pathname.endsWith('/candles.json')?(u.searchParams.get('interval')==='60'?'candles_hour':'candles_day'):u.pathname.endsWith('/dividends.json')?'dividends':u.pathname.endsWith('/bondization.json')?'coupons':'quotes';}
+
 function marketError(e){const m=String(e?.message||e||'');return /^(?:HTTP \d+|moex_[a-z0-9_]+|rate_limited|unknown_action|invalid|rejected|pending|none|error|timeout|outside|empty_response)$/.test(m)?m:e?.name==='AbortError'?'timeout':'network';}
 async function moexJSON(url, validate = j => j && typeof j === 'object', quoteRequest=false) {
-  const result=await moexFlight(url,async()=>{
-    const errors={};
-    const server=async()=>{try{const r=await apiCall('moex_data',{path:url.replace('https://iss.moex.com','')},10000);if(r.status!=='approved'||!r.ok)throw new Error(r.error||r.status||'empty_response');if(!validate(r.data))throw new Error('empty_response');return {data:r.data,route:'сервер NAMA'};}catch(e){errors.server=marketError(e);throw e;}};
-    const direct=async()=>{try{const j=await fetchJSON(url,6500);if(!validate(j))throw new Error('empty_response');return {data:j,route:'Мосбиржа напрямую'};}catch(e){errors.direct=marketError(e);throw e;}};
-    let done=false;
-    try {const result=await Promise.any([server(),sleep(quoteRequest?350:900).then(()=>{if(done)throw new Error('cancelled');return direct();})]);done=true;return result;}
-    catch(e){const msg='Сервер: '+(errors.server||'network')+'; напрямую: '+(errors.direct||'network');if(quoteRequest)moexProblem=msg;throw new Error(msg);}
+  const result=await moexFlight((quoteRequest?'price|':'history|')+url,async()=>{
+    const errors={server:'outside'};
+    const kind=moexRequestKind(url), background=!quoteRequest&&kind!=='quotes';
+    // Server first; never launch a second transport while the first is still running.
+    if(marketServerAvailable())try{
+      const r=await marketAPI('moex_data',{path:url.replace('https://iss.moex.com','')},14000,quoteRequest);
+      if(r.status!=='approved'||!r.ok)throw new Error(r.error||r.status||'empty_response');
+      if(!validate(r.data))throw new Error('empty_response');
+      return {data:r.data,route:'сервер NAMA'};
+    }catch(e){errors.server=marketError(e);}
+    // Invalid/empty upstream payload is not evidence of zero payouts. Keep the error.
+    // Do not repeat the identical upstream request through a failing direct route.
+    if(background&&['moex_empty_response','empty_response'].includes(errors.server))throw new Error('moex_empty_response');
+    if(background&&Date.now()<moexHistoryDirectRetryAt)throw new Error('moex_direct_cooldown');
+    try{
+      const j=await fetchJSON(url,6500,quoteRequest,kind);
+      if(!validate(j))throw new Error('empty_response');
+      return {data:j,route:'Мосбиржа напрямую'};
+    }catch(e){errors.direct=marketError(e);if(background&&/^(network|timeout|HTTP (429|5\d\d))$/.test(errors.direct))moexHistoryDirectRetryAt=Date.now()+180000;}
+    const msg='Сервер: '+errors.server+'; напрямую: '+errors.direct;
+    if(quoteRequest)moexProblem=msg;throw new Error(msg);
   });
   if(!validate(result.data)) throw new Error('Неполный ответ Мосбиржи');
   if(quoteRequest){moexRoutes.add(result.route);moexRoute=[...moexRoutes].join(' / ');}return result.data;
@@ -1741,9 +2004,9 @@ async function loadStockPrices() {
   try{const j=await moexJSON(base+'.json'+suffix+'&securities='+assets.map(a=>a.ticker).join(',')+'&limit=100',j=>valid(j,assets),true);stockRows(j,assets);batch=assets.some(a=>moexFresh.has(a.id));}catch(e){}
   const missing=assets.filter(a=>!moexFresh.has(a.id)).sort((a,b)=>Number(pf.stocks.some(p=>p.a===b.id))-Number(pf.stocks.some(p=>p.a===a.id)));
   const single=async a=>stockRows(await moexJSON(base+'/'+a.ticker+'.json'+suffix,j=>valid(j,[a]),true),[a]);
-  // Probe at most 3 individual symbols when the entire batch fails. Continue only on success.
-  if(!batch&&missing.length){const probe=missing.splice(0,3);await Promise.allSettled(probe.map(single));if(!probe.some(a=>moexFresh.has(a.id)))throw new Error('Мосбиржа недоступна');}
-  for(let i=0;i<missing.length;i+=4)await Promise.allSettled(missing.slice(i,i+4).map(single));
+  // One probe after a wholly failed batch; do not flood a failed provider.
+  if(!batch&&missing.length){const probe=missing.shift();await Promise.allSettled([single(probe)]);if(!moexFresh.has(probe.id))throw new Error('Мосбиржа недоступна');}
+  for(let i=0;i<missing.length;i+=2){const group=missing.slice(i,i+2);await Promise.allSettled(group.map(single));if(!group.some(a=>moexFresh.has(a.id)))break;}
   if(assets.some(a=>!moexFresh.has(a.id)))throw new Error('Неполные котировки акций');
 }
 async function loadSukukPrices() {
@@ -1782,16 +2045,14 @@ async function loadCryptoPrices() {
   }
   cryptoAttemptAt=Date.now(); cryptoFresh.clear();cryptoVerified.clear(); cryptoRoute='';
   const ids = CATALOG.crypto.map(a=>a.cg).join(',');
-  try {
-    const j=await fetchJSON('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=rub,usd&include_24hr_change=true&include_last_updated_at=true',6000);
+  if(marketServerAvailable())try{
+    const r=await marketAPI('crypto_data',{},14000,true);
+    if(r.status==='approved'&&r.ok)applyCryptoQuotes(r.data,'через сервер');
+  }catch(e){}
+  if(cryptoFresh.size!==cryptoIds.size)try{
+    const j=await fetchJSON('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=rub,usd&include_24hr_change=true&include_last_updated_at=true',6000,true);
     applyCryptoQuotes(j,'напрямую');
-  } catch(e) {}
-  if(cryptoFresh.size!==cryptoIds.size) {
-    try {
-      const r=await apiCall('crypto_data',{});
-      if(r.status==='approved' && r.ok) applyCryptoQuotes(r.data,'через сервер');
-    } catch(e) {}
-  }
+  }catch(e){}
   const rates=[...cryptoFresh].map(id=>prices[id]/pricesUsd[id]).filter(v=>Number.isFinite(v)&&v>0).sort((a,b)=>a-b);
   if(rates.length) {
     const i=Math.floor(rates.length/2);
@@ -1820,8 +2081,8 @@ async function loadFx() {
   fxFresh.clear();fxSourceDate.clear();const r={},p={};let date='';
   const accept=j=>{if(!j||typeof j!=='object')return;for(const code in CASH_CUR){const v=j.Valute?.[code];if(!v||!firstPositive(v.Value)||!firstPositive(v.Nominal))continue;r[code]=v.Value/v.Nominal;delete p[code];if(firstPositive(v.Previous))p[code]=v.Previous/v.Nominal;fxSourceDate.set(code,typeof j.Date==='string'?j.Date.slice(0,10):'');}if(typeof j.Date==='string'&&NAMA.dateOK(j.Date.slice(0,10)))date=j.Date.slice(0,10);};
   const complete=()=>Object.keys(CASH_CUR).every(c=>c==='RUB'||firstPositive(r[c]));
-  try{accept(await fetchJSON('https://www.cbr-xml-daily.ru/daily_json.js',4500));}catch(e){}
-  if(!complete())try{const res=await apiCall('fx_data',{},10000);if(res.status==='approved'&&res.ok)accept(res.data);}catch(e){}
+  if(marketServerAvailable())try{const res=await marketAPI('fx_data',{},14000,true);if(res.status==='approved'&&res.ok)accept(res.data);}catch(e){}
+  if(!complete())try{accept(await fetchJSON('https://www.cbr-xml-daily.ru/daily_json.js',4500,true));}catch(e){}
   if(Object.keys(r).length){fx={...fx,...r};for(const code of Object.keys(r)){delete fxPrev[code];if(p[code]>0){fxPrev[code]=p[code];fxFresh.add(code);}}if(date)fxDate=date;try{localStorage.setItem('fx',JSON.stringify({r:fx,p:fxPrev,d:fxDate}));}catch(e){}}
   if(!complete())throw new Error('Неполные курсы валют');
   fxAt=Date.now();
@@ -1853,7 +2114,7 @@ async function refreshPrices() {
   refreshing=true;
   try {
     const old = Object.assign({},prices);
-    moexFresh.clear(); moexPrevious.clear(); moexQuoteAt.clear(); moexRoutes.clear(); moexProblem='';
+    moexFresh.clear(); moexPrevious.clear(); moexQuoteAt.clear(); moexRoutes.clear(); moexProblem=''; moexRoute='';
     const [st,su,cr,fxr]=await Promise.allSettled([loadStockPrices(),loadSukukPrices(),loadCryptoPrices(),loadFx()]);
     priceErr.moex=st.status==='rejected'||su.status==='rejected';
     priceErr.cg=cr.status==='rejected'; priceErr.fx=fxr.status==='rejected';
@@ -1868,7 +2129,7 @@ async function refreshPrices() {
     refreshing=false;
     if(!scrubbing&&!tradeBusy&&['home','assets','analytics','sukuk','stocks','crypto','asset','cash'].includes(cur().name)) requestDataRender();
     flashes={};
-  } finally {refreshing=false;}
+  } finally {refreshing=false;pumpMarket();}
 }
 const flashCls = id => (flashes[id] ? 'flash-' + flashes[id] : '');
 function priceAlert() {
@@ -1890,6 +2151,8 @@ function priceStatus() {
   if(priceErr.cg) s+=' CoinGecko: получено '+cryptoFresh.size+' из '+cryptoIds.size+' котировок. Остальные — сохранённые или введённые вручную.';
   else s+=' CoinGecko · '+cryptoRoute+'.';
   if(priceErr.fx) s+=' Курсы валют неполные или недоступны.';
+  if(moexAt&&priceErr.moex)s+=' Последнее полное получение Мосбиржи: '+new Date(moexAt).toLocaleString('ru-RU')+'.';
+  if(cgBlockedUntil>Date.now())s+=' CoinGecko: временная пауза после ограничения запросов.';
   if(pf.cash.some(p=>!fxRate(p.cur))||SECTIONS.some(sec=>pf[sec].some(p=>!Number.isFinite(priceOf(p))||!Number.isFinite(costOf(p))))) s+=' Часть сумм недоступна без курса валюты; вместо неверного итога показан прочерк.';
   return s;
 }
@@ -2819,6 +3082,8 @@ const SCREENS = {
 
   income() {
     const { ev, loading, failed, total } = incomeEvents();
+    const incomplete=loading||failed||storageUnsafe.size;
+    const completeAmount=rows=>!incomplete&&!rows.some(e=>e.amount==null);
     const upcoming = ev.filter(e => e.future), past = ev.filter(e => !e.future).reverse();
     const sum = arr => arr.reduce((s, e) => s + (e.amount || 0), 0);
     const skel = '<div class="row static"><div class="main"><span class="skel" style="width:60%"></span></div></div>';
@@ -2829,20 +3094,21 @@ const SCREENS = {
       <h1 style="margin-bottom:14px">Выплаты</h1>
       ${hero(`
         <div class="hero-top"><span>Ожидается</span><span>${upcoming.length} ${plural(upcoming.length, 'выплата', 'выплаты', 'выплат')}</span></div>
-        <div class="big num">${hid(rub(Math.round(sum(upcoming))))}</div>
-        <div class="sub-line num">Расчёт за 12 месяцев: ${hid(rub(Math.round(sum(past))))}</div>
+        <div class="big num">${completeAmount(upcoming)?hid(rub(Math.round(sum(upcoming)))):'—'}</div>
+        <div class="sub-line num">Расчёт за 12 месяцев: ${completeAmount(past)?hid(rub(Math.round(sum(past)))):'—'}</div>
       `)}
-      ${failed ? `<p class="note">Не удалось загрузить данные Мосбиржи по ${failed} из ${total} бумаг. Попробуем снова через пару минут.</p>` : ''}
+      ${failed ? `<p class="note">Не удалось загрузить данные Мосбиржи по ${failed} из ${total} бумаг. Суммы неполные; повторим запрос позже.</p>` : ''}
       <h2>Впереди</h2>
-      <div class="group">${list(upcoming, 'Объявленных выплат пока нет.')}</div>
+      <div class="group">${list(upcoming, incomplete?'Сведения о выплатах неполные.':'Объявленных выплат пока нет.')}</div>
       <h2>За 12 месяцев</h2>
-      <div class="group">${list(past, 'Подтверждённых датами покупок расчётных выплат нет.')}</div>
+      <div class="group">${list(past, incomplete?'Сведения о выплатах неполные.':'Подтверждённых датами покупок расчётных выплат нет.')}</div>
       <div class="group" style="margin-top:22px"><button class="row" data-go="purify"><div class="main"><div class="title">Очищение</div></div><span class="chev">›</span></button></div>
       <p class="note">Расчёт по датам покупок и отсечек, не подтверждение получения. Покупки без даты исключены из прошлых выплат. Суммы до налога.</p>`;
   },
 
   purify() {
     const { ev, loading, failed, total } = incomeEvents();
+    const incomplete=loading||failed||storageUnsafe.size;
     const upcoming = ev.filter(e => e.future), past = ev.filter(e => !e.future).reverse();
     const sum = (arr, f) => arr.reduce((s, e) => s + (f(e) || 0), 0);
     const expected = sum(upcoming, e => e.amount);
@@ -2857,20 +3123,20 @@ const SCREENS = {
       <h1 style="margin-bottom:14px">Очищение</h1>
       ${hero(`
         <div class="hero-top"><span>К очищению</span><span class="gold">садака</span></div>
-        <div class="big num">${rub(due)}</div>
+        <div class="big num">${incomplete||past.some(e=>e.kind==='div'&&e.purify==null)?'—':hid(rub(due))}</div>
         <div class="hero-stats">
-          <div><div class="k">Ожидается</div><div class="v num">${rub(expected)}</div></div>
-          <div><div class="k">Расчёт за 12 месяцев</div><div class="v num">${rub(received)}</div></div>
+          <div><div class="k">Ожидается</div><div class="v num">${incomplete||upcoming.some(e=>e.amount==null)?'—':hid(rub(expected))}</div></div>
+          <div><div class="k">Расчёт за 12 месяцев</div><div class="v num">${incomplete||past.some(e=>e.amount==null)?'—':hid(rub(received))}</div></div>
           ${done > 0 ? `<div><div class="k">Уже очищено</div><div class="v num">${rub(done)}</div></div>` : ''}
         </div>
       `)}
-      ${failed ? `<p class="note">Не удалось загрузить данные Мосбиржи по ${failed} из ${total} бумаг. Попробуем снова через пару минут.</p>` : ''}
+      ${failed ? `<p class="note">Не удалось загрузить данные Мосбиржи по ${failed} из ${total} бумаг. Суммы неполные; повторим запрос позже.</p>` : ''}
 
       <h2>Ближайшие выплаты</h2>
-      <div class="group">${list(upcoming, 'Объявленных выплат по вашим бумагам пока нет.')}</div>
+      <div class="group">${list(upcoming, incomplete?'Сведения о выплатах неполные.':'Объявленных выплат по вашим бумагам пока нет.')}</div>
 
       <h2>За последние 12 месяцев</h2>
-      <div class="group">${list(past, 'Подтверждённых датами покупок расчётных выплат нет.')}</div>
+      <div class="group">${list(past, incomplete?'Сведения о выплатах неполные.':'Подтверждённых датами покупок расчётных выплат нет.')}</div>
       ${past.some(e => e.purify) ? '<p class="note" style="margin-top:6px">Отдали на садака? Нажмите на выплату, чтобы отметить её очищенной.</p>' : ''}
 
       ${stocks.length ? `<h2>Процент очищения</h2>
@@ -3004,7 +3270,7 @@ function oliveRing(t=allTotals(),small=false){
   return `<svg class="olive-ring" viewBox="0 0 120 120" role="img" aria-label="${shares?'Распределение активов':'Распределение недоступно'}"><circle cx="60" cy="60" r="47" stroke="var(--line)" stroke-width="15" fill="none"/>${arcs}<text x="60" y="56" fill="currentColor" font-size="${small?11:12}" text-anchor="middle">${shares?'Структура':'Нет данных'}</text><text x="60" y="70" fill="currentColor" font-size="${small?10:11}" text-anchor="middle">${shares?'портфеля':''}</text></svg>`;
 }
 function oliveLegend(t){const sh=oliveShares(t);return sh?`<div class="olive-legend">${sh.map(s=>`<div><i style="background:${s.color}"></i><span>${OLIVE_NAMES[s.sec]}</span><b>${nf.format(round2(s.share))}%</b></div>`).join('')}</div>`:'<p class="hint">Распределение появится, когда будет известна стоимость всех активов.</p>';}
-function oliveNext(){const {ev,loading,failed}=incomeEvents();const next=ev.find(e=>e.future);return `<button class="olive-next" data-go="income"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span class="k">Ближайшая выплата</span>${next?`<strong>${fmtShort(next.date)}</strong><small>${esc(shortName(next.a))}${next.amount?' · ≈ '+hid(rub(next.amount)):' · сумма не объявлена'}</small>`:`<strong>—</strong><small>${loading?'Загружаем данные':failed?'Данные недоступны':'Нет объявленных выплат'}</small>`}</button>`;}
+function oliveNext(){const {ev,loading,failed}=incomeEvents();const next=ev.find(e=>e.future);return `<button class="olive-next" data-go="income"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span class="k">Ближайшая выплата</span>${next?`<strong>${fmtShort(next.date)}</strong><small>${esc(shortName(next.a))}${next.amount?' · ≈ '+hid(rub(next.amount)):' · сумма не объявлена'}${failed?' · не все сведения доступны':''}</small>`:`<strong>—</strong><small>${loading?'Загружаем данные':failed?'Данные недоступны':'Нет объявленных выплат'}</small>`}</button>`;}
 function oliveRows(t=allTotals(),mini=false){
   return OLIVE_SECS.map(sec=>{
     const isCash=sec==='cash',v=isCash?t.cash:secTotals(sec).value,pl=isCash?null:secTotals(sec).pl;
@@ -3016,13 +3282,106 @@ function oliveCategories(active='all') {return `<div class="olive-section-tabs" 
 function oliveMetric(label,value,cls='',small=''){return `<div><div class="k">${label}</div><div class="v num ${cls}">${value}</div>${small?`<small>${small}</small>`:''}</div>`;}
 function oliveTool(name,label,desc,icon){return `<button class="row" data-go="${name}"><span class="icon" aria-hidden="true">${icon}</span><div class="main"><div class="title">${label}</div>${desc?`<div class="sub">${desc}</div>`:''}</div><span class="chev">›</span></button>`;}
 const OLIVE_ICONS={chart:'<svg viewBox="0 0 24 24"><path d="M3 19V5M3 19h18M7 15l4-4 4 2 5-7"/></svg>',calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M20 5c-3-3-7 0-8 2-1-2-5-5-8-2-5 5 1 11 8 15 7-4 13-10 8-15z"/></svg>',book:'<svg viewBox="0 0 24 24"><path d="M12 5v15M3 4c4 0 6 0 9 2 3-2 5-2 9-2v15c-4 0-6 0-9 2-3-2-5-2-9-2z"/></svg>',shield:'<svg viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg>',message:'<svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5z"/></svg>',calc:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h1m6 0h1m-8 4h1m6 0h1"/></svg>'};
+// Desktop review build: the mobile renderer and the financial model are untouched.
+const capitalMedia=window.matchMedia?.('(min-width:768px) and (hover:hover) and (pointer:fine)')||{matches:false};
+function capitalDesktop(){return capitalMedia.matches&&!isPhone();}
+function capitalDataNotice(t){
+  const messages=[];
+  if(storageUnsafe.size)messages.push('Портфель загружен не полностью. Перезапустите приложение.');
+  if(!Number.isFinite(t.value)||!Number.isFinite(t.cost))messages.push('Некоторые суммы недоступны: не хватает цен или курсов.');
+  const fallback=SECTIONS.some(sec=>pf[sec].some(p=>!p.a||!livePrice(p.a)|| (sec==='crypto'?(!cryptoFresh.has(p.a)||!cryptoVerified.has(p.a)||!(Date.now()-cryptoAt[p.a]<15*60000)):!moexQuoteCurrent(p.a)))) || pf.cash.some(p=>p.cur!=='RUB'&&!fxFresh.has(p.cur));
+  if(fallback)messages.push('В стоимости могут учитываться сохранённые, предыдущие или введённые вручную цены.');
+  return messages.length?`<p class="cap-table-warning" role="status">${esc(messages.join(' '))}</p>`:'';
+}
+function capitalHome(){
+  const t=allTotals(),d=dayChange(),active=SECTIONS.some(s=>pf[s].length),hist=SECTIONS.some(hasTrades);
+  const amount=v=>hid(rub(Math.round(v))),signed=v=>hid(signedRub(Math.round(v)));
+  const tile=(label,value,detail,icon,cls='',total=false)=>`<section class="cap-tile${total?' cap-total':''}"><span class="cap-symbol" aria-hidden="true">${icon}</span><div class="cap-label">${label}</div><div ${total?'id="total"':''} class="cap-value ${cls}">${value}</div><div class="cap-small">${detail}</div></section>`;
+  return `<header class="cap-header"><div class="cap-brand">NAMA<em>.</em><small>INVEST</small></div><div class="cap-actions"><button class="btn" data-go="choose-add">+ Добавить актив</button>${eyeBtn()}${themeBtn()}</div></header>
+  <div class="cap-heading"><div><h1>Обзор портфеля</h1><div class="hint">Инвестиции и денежные остатки</div></div><div class="cap-date">${esc(new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}))}</div></div>
+  <div class="cap-kpis">${tile('Стоимость портфеля',homeAmount(t.value),assetCountLabel()||'Нет инвестиционных позиций',SEC_ICONS.cash,'',true)}${tile('Вложено',active?amount(t.cost):'—','С комиссиями, без денег',SEC_ICONS.sukuk)}${tile('Прибыль по открытым позициям',active?signed(t.pl):'—',active&&t.cost>0&&Number.isFinite(t.pl)?hid(pctOf(t.pl,t.cost))+' от вложенного':'Нет данных',OLIVE_ICONS.chart,tone(t.pl))}${tile('Изменение за день',d?signed(d.d):'—',d?pctOf(d.d,t.value-d.d)+' · по текущим позициям':'Нет полных котировок',SEC_ICONS.stocks,d?tone(d.d):'')}</div>
+  ${capitalDataNotice(t)}<div class="cap-grid"><div class="cap-column"><section class="cap-panel cap-chart-panel"><div class="cap-panel-head"><h2>Динамика инвестиций</h2>${hist?periodSeg():''}</div>${hist?'<div class="chart" data-chart="portfolio" data-chart-style="capital" data-h="176"></div>':'<div class="chart-empty">График появится после добавления активов.</div>'}</section><section class="cap-panel cap-assets"><div class="cap-panel-head"><h2>Мои активы</h2><button data-tab="assets">Все активы ›</button></div><div class="group flat">${oliveRows(t,true)}</div></section></div><div class="cap-column"><section class="cap-panel cap-alloc"><div class="cap-panel-head"><h2>Структура портфеля</h2><button data-tab="analytics">Подробнее ›</button></div><div class="olive-allocation">${oliveRing(t)}${oliveLegend(t)}</div></section><section class="cap-panel cap-next"><div class="cap-panel-head"><h2>Ближайшая выплата</h2></div>${oliveNext()}</section><section class="cap-panel">${priceAlert()}</section></div></div>
+  <div class="cap-footer">${d&&moversBlock()?'<section class="cap-panel">'+moversBlock()+'</section>':''}${lessonCard()?'<section class="cap-panel">'+lessonCard()+'</section>':''}</div>`;
+}
+function capitalSeriesParts(s,b){
+  if(s.reference)return null;
+  const maps=SECTIONS.map(sec=>new Map(b.bySec[sec].t.map((t,i)=>[t,b.bySec[sec].v[i]])));
+  const parts=s.t.map((t,i)=>maps.map(m=>m.get(t)));
+  return parts.every((a,i)=>a.every(v=>Number.isFinite(v)&&v>=0)&&Math.abs(a.reduce((x,y)=>x+y,0)-s.v[i])<=Math.max(.000001,Math.abs(s.v[i])*1e-10))?parts:null;
+}
+function drawCapitalChart(el,s,cu,animate){
+  if(hideSums){chartNote(el,'График скрыт вместе с финансовыми суммами.');return;}
+  const coverage=s.reference?(s.note||'').match(/Учтено позиций: \d+ из \d+/)?.[0]:null;
+  const p=periodOf(chartPeriod),parts=s.capitalParts||null,W=Math.max(220,Math.round(el.clientWidth||600)),H=el.dataset.h==='176'?(innerHeight<=820&&innerWidth>=1100?150:176):220,axis=hideSums?0:64,plot=W-axis,top=10,bottom=H-22;
+  const n=Math.min(W>500?18:12,s.v.length),idx=Array.from({length:n},(_,i)=>Math.round(i*(s.v.length-1)/(n-1))),sample=idx.map(i=>s.v[i]);
+  const max=Math.max(...sample),bounds=oliveBarBounds(sample,'zero'),ceil=bounds.ceiling,tick=bounds.tick||ceil/4,step=plot/n,bw=Math.min(36,step*.68),x=i=>step*(i+.5),y=v=>bottom-v/ceil*(bottom-top),colors=currentTheme()==='dark'?['#535D3B','#899467','#BFCB91']:['#899467','#BFCB91','#E7EDCA'];
+  const ticks=Array.from({length:Math.round(ceil/tick)+1},(_,i)=>i*tick).map(v=>`<line class="bar-grid" x1="0" x2="${plot}" y1="${y(v)}" y2="${y(v)}"/>${hideSums?'':`<text class="bar-axis" x="${plot+8}" y="${y(v)+4}">${esc(v>=1e6?nf.format(v/1e6)+' млн':v>=1e3?nf.format(v/1e3)+' тыс.':nf.format(v))}</text>`}`).join('');
+  const bars=sample.map((v,i)=>{const h=bottom-y(v),left=x(i)-bw/2;let acc=0;const segments=parts?parts[idx[i]].map((v,j)=>{acc+=v;return `<rect x="${left}" y="${y(acc)}" width="${bw}" height="${v/ceil*(bottom-top)}" fill="${colors[j]}"/>`;}).join(''):`<rect x="${left}" y="${y(v)}" width="${bw}" height="${h}" fill="#BFCB91"/>`;return `<g class="cap-bar${i===n-1?' selected':''}"><clipPath id="cap-clip-${i}"><rect x="${left}" y="${y(v)}" width="${bw}" height="${h}" rx="${Math.min(bw/2,h/2)}"/></clipPath><g clip-path="url(#cap-clip-${i})">${segments}</g></g>`;}).join('');
+  const dates=[0,Math.floor((n-1)/2),n-1].map((i,j)=>`<text class="bar-axis" x="${j===0?0:j===2?plot:plot/2}" y="${H-3}" text-anchor="${['start','middle','end'][j]}">${esc(fmtDate(s.t[idx[i]]))}</text>`).join('');
+  el.innerHTML=`<div class="chart-meta"><span class="cm-a"></span><span class="cm-b"></span></div><svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0" aria-label="${esc(p.word)}. Стрелки выбирают дату. Escape сбрасывает выбор.">${ticks}${bars}${dates}<line class="c-cross" y1="${top}" y2="${bottom}" visibility="hidden"/></svg><div class="cap-legend">${parts?SECTIONS.map((sec,j)=>`<span><i style="background:${colors[j]}"></i>${OLIVE_NAMES[sec]}</span>`).join(''):`<span><i style="background:#BFCB91"></i>${s.reference?'Справочная оценка текущих позиций'+(coverage?' · '+esc(coverage):''):'Общая стоимость инвестиций'}</span>`}</div><details class="olive-chart-details"><summary>${s.reference?'Справочная динамика':'Без денежных остатков'} · не доходность</summary><p>${esc(s.note||'')} Изменение стоимости может включать покупки и продажи. Шкала от нуля.</p></details>`;
+  const svg=el.querySelector('svg'),cross=svg.querySelector('.c-cross'),a=el.querySelector('.cm-a'),b=el.querySelector('.cm-b'),nodes=[...svg.querySelectorAll('.cap-bar')],legend=[...el.querySelectorAll('.cap-legend span')];let selected=n-1;
+  const show=(i,hover=true)=>{selected=Math.max(0,Math.min(n-1,i));a.textContent=hid(money0(sample[selected],cu));b.textContent=(s.reference?'Справочно · ':'')+fmtDate(s.t[idx[selected]],p.id==='1D');nodes.forEach((g,j)=>g.classList.toggle('selected',j===selected));cross.setAttribute('x1',x(selected));cross.setAttribute('x2',x(selected));cross.setAttribute('visibility',hover?'visible':'hidden');if(parts)legend.forEach((node,j)=>{node.lastChild.textContent=OLIVE_NAMES[SECTIONS[j]]+' · '+hid(money0(parts[idx[selected]][j],cu));});};
+  svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();show(Math.floor((e.clientX-r.left)*W/r.width/step));});svg.addEventListener('pointerleave',()=>show(n-1,false));svg.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key)){e.preventDefault();show(e.key==='Home'?0:e.key==='End'||e.key==='Escape'?n-1:selected+(e.key==='ArrowLeft'?-1:1),e.key!=='Escape');}});svg.addEventListener('blur',()=>show(n-1,false));el.querySelector('details').open=el.dataset.noteOpen==='1';el.querySelector('details').addEventListener('toggle',e=>el.dataset.noteOpen=e.target.open?'1':'0');show(n-1,false);
+  if(animate&&capitalDesktop()&&!reduceMotion()){
+    const animations=nodes.map((g,i)=>typeof g.animate==='function'?g.animate([{transform:'scaleY(.04)'},{transform:'scaleY(1)'}],{duration:460,delay:Math.min(i*6,84),easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}):null).filter(Boolean);
+    const stop=()=>animations.forEach(a=>a.cancel());
+    svg.addEventListener('pointermove',stop,{once:true});svg.addEventListener('keydown',stop,{once:true});
+  }
+}
+
 function oliveHome(){
+  if(capitalDesktop())return capitalHome();
   const t=allTotals(),d=dayChange(),hasAny=SECTIONS.some(s=>pf[s].length),hasHist=SECTIONS.some(hasTrades);
   const top=oliveHeader()+hero(`<div class="hero-top"><span>Стоимость портфеля</span><span>${assetCountLabel()}</span></div><div class="big num" id="total">${homeAmount(t.value)}</div><div class="sub-line num"><span class="${tone(t.pl)}">${hasAny?hid(signedRub(Math.round(t.pl))):'—'}${hasAny&&t.cost&&Number.isFinite(t.pl)?' ('+hid(pctOf(t.pl,t.cost))+')':''}</span> по открытым позициям</div>${!Number.isFinite(t.value)?'<p class="note">'+(storageUnsafe.size?'Портфель не полностью загружен':'Ожидаем курс валюты для расчёта')+'</p>':''}${hasHist?`<div class="chart" data-chart="portfolio" data-chart-style="bars" data-h="120"></div>${periodSeg()}`:'<div class="chart-empty" style="margin-top:16px">График появится после добавления активов.</div>'}`,'home-hero');
   const body=`<div class="olive-duo"><button class="mini-ring" data-tab="analytics" aria-label="Структура портфеля">${oliveRing(t,true)}</button>${oliveNext()}</div><div class="group flat">${oliveRows(t)}</div><button class="btn" data-go="choose-add">Добавить актив</button><div class="olive-metrics" style="margin-top:20px">${oliveMetric('За день',d?hid(signedRub(Math.round(d.d))):'—',d?tone(d.d):'',d?pctOf(d.d,t.value-d.d)+' · по текущим позициям':'Нет полных данных')}${oliveMetric('Вложено',hasAny?hid(rub(Math.round(t.cost))):'—','','Без денежных остатков')}</div>${priceAlert()}${moversBlock()}${lessonCard()}`;
   return oliveSplit(top,body,true);
 }
-function oliveAssets(){const t=allTotals();return oliveSplit(oliveHeader('Активы')+`<div class="big num">${homeAmount(t.value)}</div><div class="hint">Стоимость портфеля</div>${oliveCategories()}`,`<div class="group flat">${oliveRows(t,true)}</div><button class="btn" data-go="choose-add">Добавить актив</button><p class="note">Выберите категорию, чтобы увидеть свои позиции и доступные активы.</p>${priceAlert()}`);}
+// Desktop holdings: presentation-only view over the same lots, prices and accounting helpers.
+const CAP_ASSET_SORT=['name','qty','basis','price','value','pl','share','status'];
+function capitalAssetRows(t=allTotals()){
+  const rows=[];
+  for(const sec of SECTIONS){
+    if(storageUnsafe.has(sec))continue;
+    const groups=new Map();
+    for(const p of pf[sec]){const a=findAsset(sec,p.a),key=a?'asset:'+a.id:'lot:'+p.i;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
+    for(const lots of groups.values()){
+      const p=lots[0],a=findAsset(sec,p.a),q=lots.reduce((s,x)=>s+x.q,0),v=NAMA.totals(lots,x=>priceOf(x,'rub'),x=>costOf(x,'rub'));
+      const live=a&&livePrice(a.id,'rub'),quote=!live?'Оценка по записи':sec==='crypto'?cryptoFresh.has(a.id)?'Последняя котировка':'Сохранённая':!moexFresh.has(a.id)?'Сохранённая':moexPrevious.has(a.id)?'Предыдущая цена':!moexQuoteCurrent(a.id)?'Дата не подтверждена':'Последняя котировка';
+      rows.push({sec,a,p,lots,name:a?a.name:p.n,ticker:a?.ticker||'Вручную',qty:q,basis:v.cost/q,price:v.value/q,value:v.value,pl:v.pl,cost:v.cost,share:t.value>0&&Number.isFinite(t.value)&&Number.isFinite(v.value)?v.value/t.value*100:null,status:a&&STATUS[a.status]?a.status:null,quote});
+    }
+  }
+  if(!storageUnsafe.has('cash'))for(const p of pf.cash){const value=cashValue(p);rows.push({sec:'cash',p,name:p.n,ticker:CASH_KIND[p.k]||p.cur,qty:p.amt,basis:null,price:fxRate(p.cur),value,pl:null,cost:null,share:t.value>0&&Number.isFinite(t.value)&&Number.isFinite(value)?value/t.value*100:null,status:null,quote:p.cur==='RUB'?'Рубли':fxFresh.has(p.cur)?'Курс ЦБ':'Курс: последняя оценка'});}
+  return rows;
+}
+function capitalAssetFiltered(c,rows){
+  const q=(c.capSearch||'').trim().toLocaleLowerCase('ru-RU'),key=CAP_ASSET_SORT.includes(c.capSort)?c.capSort:'value',dir=c.capDir===1?1:-1;
+  return rows.filter(r=>(!c.capFilter||c.capFilter==='all'||r.sec===c.capFilter)&&(!q||[r.name,r.ticker,OLIVE_NAMES[r.sec]].some(x=>String(x).toLocaleLowerCase('ru-RU').includes(q)))).sort((a,b)=>{const x=a[key],y=b[key],bad=v=>v==null||typeof v==='number'&&!Number.isFinite(v);if(bad(x)||bad(y))return Number(bad(x))-Number(bad(y));const d=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ru');return d*dir||a.name.localeCompare(b.name,'ru');});
+}
+function capitalAssetTable(c,t=allTotals(),all=capitalAssetRows(t)){
+  const rows=capitalAssetFiltered(c,all),key=c.capSort||'value',dir=c.capDir===1?'ascending':'descending';
+  const head=(k,label)=>`<th scope="col"${key===k?` aria-sort="${dir}"`:''}><button data-act="cap-asset-sort" data-v="${k}">${label}<span aria-hidden="true">${key===k?(dir==='ascending'?'↑':'↓'):'↕'}</span></button></th>`;
+  const fmt=v=>v==null||!Number.isFinite(v)?'—':rub(v),pct=v=>v==null||!Number.isFinite(v)?'—':nf.format(round2(v))+'%';
+  const body=rows.map(r=>{
+    const cash=r.sec==='cash',a=r.a,p=r.p,route=cash?`data-go="cash-edit" data-pid="${esc(p.i)}"`:`data-go="asset" data-sec="${r.sec}" ${a?`data-id="${esc(a.id)}"`:`data-pid="${esc(p.i)}"`}`;
+    const icon=cash?`<span class="cash-ic" aria-hidden="true">${esc(cashSym(p.cur))}</span>`:mono(r.name,a?.id);
+    const status=cash?'<span class="cap-status na">Не применяется</span>':r.status?`<span class="cap-status ${r.status}">${esc(STATUS[r.status])}</span>`:'<span class="cap-status pending">Не проверен</span>';
+    const spark=!cash&&hasHistory(r.sec,a)?`<span class="spark cap-price-spark" data-chart="asset-spark" data-sec="${r.sec}" data-id="${esc(a.id)}" aria-label="История цены за месяц, ${r.sec==='crypto'?'USD':'RUB'}"></span>`:'<span class="cap-dash">—</span>';
+    return `<tr><td><button class="cap-asset-name" ${route}>${icon}<span><b>${esc(r.name)}</b><small>${esc(r.ticker)} · ${OLIVE_NAMES[r.sec]}</small></span><span class="cap-open" aria-hidden="true">›</span></button></td><td>${cash?cashAmt(r.qty,p.cur):hid(nfq.format(r.qty))}</td><td>${fmt(r.basis)}</td><td>${fmt(r.price)}<small class="cap-quote">${esc(r.quote)}</small></td><td><b>${fmt(r.value)}</b><small class="cap-quote">${pct(r.share)} портфеля</small></td><td class="${tone(r.pl)}"><b>${r.pl==null?'—':signedRub(r.pl)}</b><small class="cap-quote">${r.pl==null?'':pctOf(r.pl,r.cost)}</small></td><td>${spark}</td><td>${status}</td></tr>`;
+  }).join('');
+  const visibleValue=rows.reduce((s,r)=>s+r.value,0);
+  return `<div class="cap-table-scroll" tabindex="0" role="region" aria-label="Таблица активов"><table class="cap-table"><thead><tr>${head('name','Актив')}${head('qty','Количество')}${head('basis','Средняя цена¹')}${head('price','Цена / курс')}${head('value','Стоимость')}${head('pl','Результат')}<th scope="col">Цена · 1М²</th>${head('status','Шариатский статус')}</tr></thead><tbody>${body||'<tr><td colspan="8"><div class="cap-table-empty">'+(all.length?'Нет подходящих позиций. Измените фильтр или поиск.':'Пока нет доступных позиций. Добавьте актив, чтобы начать учёт.')+'</div></td></tr>'}</tbody></table></div><div class="cap-table-footer"><span>Показано: ${rows.length} из ${all.length}</span><span>Стоимость выбранных <b>${rows.length?fmt(visibleValue):'—'}</b></span></div>`;
+}
+function capitalAssets(c){
+  const t=allTotals(),rows=capitalAssetRows(t),active=SECTIONS.some(s=>pf[s].length),filter=c.capFilter||'all';
+  const tile=(label,value,detail,icon,cls='',total=false)=>`<section class="cap-tile${total?' cap-total':''}"><span class="cap-symbol" aria-hidden="true">${icon}</span><div class="cap-label">${label}</div><div class="cap-value ${cls}">${value}</div><div class="cap-small">${detail}</div></section>`;
+  const counts=sec=>rows.filter(r=>r.sec===sec).length;
+  return `<header class="cap-header"><div class="cap-brand">NAMA<em>.</em><small>INVEST</small></div><div class="cap-actions"><button class="btn" data-go="choose-add">+ Добавить актив</button>${eyeBtn()}${themeBtn()}</div></header><div class="cap-heading"><div><h1>Мои активы</h1><div class="hint">Позиции, денежные остатки и шариатские статусы</div></div><span class="cap-date">В рублях · текущий курс</span></div><div class="cap-kpis">${tile('Стоимость портфеля',homeAmount(t.value),assetCountLabel()||'Нет инвестиционных позиций',SEC_ICONS.cash,'',true)}${tile('Вложено',active?rub(t.cost):'—','С комиссиями, без денег',SEC_ICONS.sukuk)}${tile('Результат открытых позиций',active?signedRub(t.pl):'—',active?pctOf(t.pl,t.cost)||'Без выплат и закрытых сделок':'Нет данных',OLIVE_ICONS.chart,tone(t.pl))}${tile('Денежные остатки',rub(t.cash),'Наличные и счета',SEC_ICONS.cash)}</div>
+  ${capitalDataNotice(t)}<section class="cap-panel cap-holdings"><div class="cap-panel-head"><h2>Состав портфеля</h2><button data-tab="trades">История сделок ›</button></div><div class="cap-holdings-tools"><div class="cap-filters" role="group" aria-label="Категории активов">${[['all','Все'],...OLIVE_SECS.map(s=>[s,OLIVE_NAMES[s]])].map(([s,l])=>`<button data-act="cap-asset-filter" data-v="${s}" aria-pressed="${s===filter}">${l}<span>${s==='all'?rows.length:counts(s)}</span></button>`).join('')}</div><label class="cap-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="cap-asset-search" type="search" placeholder="Поиск по активам" aria-label="Поиск по активам" value="${esc(c.capSearch||'')}" maxlength="80" autocomplete="off"></label></div>${storageUnsafe.size?'<p class="cap-table-warning">Не все разделы загружены. Итоги неполные; недоступные значения обозначены прочерком.</p>':''}<div id="cap-asset-results" aria-live="polite">${capitalAssetTable(c,t,rows)}</div><p class="cap-table-note">¹ Средняя цена с комиссиями. Результат по открытым позициям, без выплат и налогов. ² Мини-график цены за месяц: криптовалюта в USD, остальные в RUB. Не доходность позиции.</p></section>
+  <div class="cap-assets-bottom"><section class="cap-panel cap-alloc cap-assets-allocation"><div class="cap-panel-head"><h2>Структура капитала</h2><button data-tab="analytics">Аналитика ›</button></div><div class="olive-allocation">${oliveRing(t)}${oliveLegend(t)}</div></section><section class="cap-panel cap-status-panel"><div class="cap-panel-head"><h2>Шариатские статусы</h2><button data-go="committee">Подробнее ›</button></div><div class="cap-status-list">${['ok','review','disputed','pending',null].map(s=>`<div><span class="cap-status ${s||'pending'}">${esc(s?STATUS[s]:'Не проверен')}</span><b>${rows.filter(r=>r.sec!=='cash'&&r.status===s).length}</b></div>`).join('')}</div><p class="cap-table-note">Статусы по каталогу NAMA. Не являются заключением о допустимости всего портфеля.</p></section><section class="cap-panel cap-data-panel"><div class="cap-panel-head"><h2>Рыночные данные</h2></div>${priceAlert()}<p class="cap-table-note">При отсутствии свежей котировки используется сохранённая или введённая оценка. NAMA ведёт учёт, а не размещает заявки.</p></section></div>`;
+}
+function capitalAssetAction(el,sort=false){if(!capitalDesktop()||cur().name!=='assets')return;const c=cur(),v=el.dataset.v;if(sort){if(!CAP_ASSET_SORT.includes(v))return;c.capDir=c.capSort===v||(c.capSort==null&&v==='value')?(c.capDir===1?-1:1):['name','status'].includes(v)?1:-1;c.capSort=v;}else{if(!['all',...OLIVE_SECS].includes(v))return;c.capFilter=v;}render(false);const match=[...app.querySelectorAll(sort?'[data-act="cap-asset-sort"]':'[data-act="cap-asset-filter"]')].find(x=>x.dataset.v===v);match?.focus({preventScroll:true});}
+
+function oliveAssets(c){if(capitalDesktop())return capitalAssets(c);const t=allTotals();return oliveSplit(oliveHeader('Активы')+`<div class="big num">${homeAmount(t.value)}</div><div class="hint">Стоимость портфеля</div>${oliveCategories()}`,`<div class="group flat">${oliveRows(t,true)}</div><button class="btn" data-go="choose-add">Добавить актив</button><p class="note">Выберите категорию, чтобы увидеть свои позиции и доступные активы.</p>${priceAlert()}`);}
 // Analytics presentation only. No changes to the portfolio storage or trading model.
 function analysisConcentration(t){
   if(!Number.isFinite(t.inv)||t.inv<=0)return null;
@@ -3053,17 +3412,112 @@ function analysisResult(t){
 }
 function analysisPayouts(){
  const {ev,loading,failed}=incomeEvents();const future=ev.filter(e=>e.future);const known=future.filter(e=>e.amount!=null);const total=known.reduce((n,e)=>n+e.amount,0);
- return `<h2>Объявленные события</h2><div class="an-card an-result"><span class="an-muted">Оценка объявленных сумм</span><strong class="an-result-main">${known.length?anRub(total):'—'}</strong><small>${future.length?`Событий: ${future.length} · без суммы: ${future.length-known.length}`:'Нет объявленных событий'}</small><p class="note">Дивиденды по дате отсечки, сукук по дате выплаты. Оценка по имеющимся данным, не зачисленные деньги.</p>${loading||failed?'<p class="note">Часть сведений ещё загружается или недоступна.</p>':''}</div><h2>Ближайшие события</h2><div class="an-card an-payouts">${future.length?future.slice(0,8).map(e=>`<div class="an-payout-row"><div class="an-payout-date"><b>${esc(fmtShort(e.date))}</b></div><div class="an-payout-name"><b>${esc(shortName(e.a))}</b><small>${e.kind==='div'?'Отсечка дивидендов':'Выплата сукука'}</small></div><strong>${e.amount==null?'—':'≈ '+anRub(e.amount)}</strong></div>`).join(''):'<p class="note">'+(loading?'Загружаем данные…':failed?'Данные частично недоступны.':'Нет объявленных событий.')+'</p>'}</div><button class="btn ghost" data-go="income">Все выплаты и очищение</button><p class="note">Количество бумаг определяется по записанным датам покупок. При неизвестной дате или изменении состава портфеля оценка может быть неточной.</p>`;
+ return `<h2>Объявленные события</h2><div class="an-card an-result"><span class="an-muted">Оценка объявленных сумм</span><strong class="an-result-main">${known.length?anRub(total):'—'}</strong><small>${future.length?`Событий: ${future.length} · без суммы: ${future.length-known.length}`:(loading||failed?'Сведения неполные':'Нет объявленных событий')}</small><p class="note">Дивиденды по дате отсечки, сукук по дате выплаты. Оценка по имеющимся данным, не зачисленные деньги.</p>${loading||failed?'<p class="note">Часть сведений ещё загружается или недоступна.</p>':''}</div><h2>Ближайшие события</h2><div class="an-card an-payouts">${future.length?future.slice(0,8).map(e=>`<div class="an-payout-row"><div class="an-payout-date"><b>${esc(fmtShort(e.date))}</b></div><div class="an-payout-name"><b>${esc(shortName(e.a))}</b><small>${e.kind==='div'?'Отсечка дивидендов':'Выплата сукука'}</small></div><strong>${e.amount==null?'—':'≈ '+anRub(e.amount)}</strong></div>`).join(''):'<p class="note">'+(loading?'Загружаем данные…':failed?'Данные частично недоступны.':'Нет объявленных событий.')+'</p>'}</div><button class="btn ghost" data-go="income">Все выплаты и очищение</button><p class="note">Количество бумаг определяется по записанным датам покупок. При неизвестной дате или изменении состава портфеля оценка может быть неточной.</p>`;
 }
+// Desktop analytics. Read-only projections of existing portfolio and payout data.
+function capitalMapRects(rows,x=0,y=0,w=100,h=100){
+  if(!rows.length)return [];
+  if(rows.length===1)return [{r:rows[0],x,y,w,h}];
+  const total=rows.reduce((n,r)=>n+r.value,0);let left=0,k=0;
+  while(k<rows.length-1&&(k===0||Math.abs(left+rows[k].value-total/2)<Math.abs(left-total/2))){left+=rows[k++].value;}
+  const f=left/total,a=rows.slice(0,k),b=rows.slice(k);
+  return w*3>=h?[...capitalMapRects(a,x,y,w*f,h),...capitalMapRects(b,x+w*f,y,w*(1-f),h)]:[...capitalMapRects(a,x,y,w,h*f),...capitalMapRects(b,x,y+h*f,w,h*(1-f))];
+}
+function capitalAnalytics(c){
+  const t=allTotals(),mode=['structure','result','payouts'].includes(c.mode)?c.mode:'structure',sh=oliveShares(t),selected=OLIVE_SECS.includes(c.selected)?c.selected:null;
+  const complete=Number.isFinite(t.value)&&!storageUnsafe.size,active=SECTIONS.some(s=>pf[s].length),rows=capitalAssetRows(t),investments=rows.filter(r=>r.sec!=='cash'),sorted=investments.filter(r=>Number.isFinite(r.value)&&r.value>0).sort((a,b)=>b.value-a.value),pct=v=>anPct(v),money=v=>anRub(v),result=v=>anSigned(v);
+  const panel=(name,body,extra='',cls='')=>`<section class="cap-panel cap-an-panel ${cls}"><div class="cap-panel-head"><h2>${name}</h2>${extra}</div>${body}</section>`;
+  const tile=(label,v,small,ic,cls='',total=false)=>`<section class="cap-tile${total?' cap-total':''}"><span class="cap-symbol" aria-hidden="true">${ic}</span><div class="cap-label">${label}</div><div class="cap-value ${cls}">${v}</div><div class="cap-small">${small}</div></section>`;
+  const empty=msg=>`<p class="cap-an-empty">${msg}</p>`;
+  const route=r=>r.sec==='cash'?`data-go="cash-edit" data-pid="${esc(r.p.i)}"`:`data-go="asset" data-sec="${r.sec}" ${r.a?`data-id="${esc(r.a.id)}"`:`data-pid="${esc(r.p.i)}"`}`;
+  const list=sh?`<div class="an-allocation">${sh.map(s=>`<button class="an-alloc-row" data-act="an-select" data-v="${s.sec}" aria-pressed="${selected===s.sec}"><i style="background:${s.color}"></i><span>${OLIVE_NAMES[s.sec]}</span><b>${money(s.value)}</b><small>${pct(s.share)}</small></button>`).join('')}</div>`:empty('Распределение недоступно: нет активов или не хватает цен и курсов.');
+  const conc=Number.isFinite(t.inv)&&t.inv>0&&!storageUnsafe.size?sorted:[];
+  const top=conc[0],top3=conc.slice(0,3).reduce((n,r)=>n+r.value,0);
+  const concentration=top?`<div class="cap-an-conc-title"><span>Крупнейшая позиция</span><strong>${pct(top.value/t.inv*100)}</strong></div><b class="cap-an-largest">${esc(top.name)}</b><div class="cap-an-conc-track"><i style="width:${hideSums?0:top.value/t.inv*100}%"></i></div><div class="cap-an-conc-title"><span>Три крупнейшие позиции</span><b>${pct(top3/t.inv*100)}</b></div><div class="cap-an-ranks">${conc.slice(0,5).map(r=>`<button ${route(r)}><span>${esc(r.name)}</span><span class="cap-an-rankbar"><i style="width:${hideSums?0:r.value/t.inv*100}%"></i></span><b>${pct(r.value/t.inv*100)}</b></button>`).join('')}</div><p class="cap-table-note">Доли в стоимости инвестиций, без денежных остатков. Концентрация не является оценкой риска.</p>`:empty('Недостаточно данных для оценки концентрации.');
+  const mapRows=complete&&t.inv>0?sorted.filter(r=>!selected||r.sec===selected):[];
+  const map=hideSums?empty('Визуализация скрыта вместе с суммами.'):!mapRows.length?empty(selected==='cash'?'Денежные остатки не входят в карту инвестиционных позиций.':'Нет данных для карты активов.'): `<div class="cap-an-map" aria-label="Карта инвестиционных позиций">${capitalMapRects(mapRows).map(({r,x,y,w,h})=>{const cls=!Number.isFinite(r.pl)?'neutral':r.pl>0?'gain':r.pl<0?'loss':'neutral',label=w>=13&&h>=30;return `<button class="cap-map-cell ${cls}" ${route(r)} style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" title="${esc(r.name+' · '+money(r.value)+' · '+result(r.pl))}" aria-label="${esc(r.name+' · '+money(r.value)+' · '+result(r.pl))}">${label?`<span>${esc(r.name)}</span>${h>=42?`<b>${pctOf(r.pl,r.cost)||'—'}</b>`:''}${w>=23&&h>=58?`<small>${money(r.value)}</small>`:''}`:''}</button>`;}).join('')}</div><div class="cap-an-key"><span><i class="gain"></i>Прибыль</span><span><i class="loss"></i>Убыток</span><span><i class="neutral"></i>Нулевой результат / нет данных</span></div><p class="cap-table-note">Площадь пропорциональна текущей стоимости позиции. Цвет — знак результата открытой позиции, не изменение за день. Нажмите на актив, чтобы открыть карточку.</p>`;
+  const vals=SECTIONS.map(s=>({s,...secTotals(s)})),max=Math.max(0,...vals.map(s=>Number.isFinite(s.pl)?Math.abs(s.pl):0));
+  const performance=`<div class="cap-an-performance">${vals.map(a=>`<div class="cap-an-perf-row"><div><span class="sec-ic ic-${a.s}">${SEC_ICONS[a.s]}</span><span>${OLIVE_NAMES[a.s]}</span><b class="${tone(a.pl)}">${pf[a.s].length?result(a.pl):'—'}</b></div><div class="an-diverge"><i class="${a.pl<0?'negative':'positive'}" style="width:${!hideSums&&Number.isFinite(a.pl)&&max>0?Math.abs(a.pl)/max*50:0}%"></i></div></div>`).join('')}</div><p class="cap-table-note">Результат открытых позиций в рублях по текущему курсу. Не включает выплаты, налоги и закрытые сделки.</p>`;
+  const hist=SECTIONS.some(hasTrades),history=hist?`<section class="cap-panel cap-chart-panel"><div class="cap-panel-head"><h2>Историческая стоимость инвестиций</h2>${periodSeg()}</div><div class="chart" data-chart="portfolio" data-chart-style="capital" data-h="220"></div></section>`:panel('Историческая стоимость инвестиций',empty('График появится после добавления активов.'));
+  const {ev,loading,failed}=incomeEvents(),future=ev.filter(e=>e.future),known=future.filter(e=>e.amount!=null),total=known.reduce((n,e)=>n+e.amount,0);
+  const payoutRows=future.length?`<div class="cap-an-payout-list">${future.map(e=>`<div class="an-payout-row"><div class="an-payout-date"><b>${esc(fmtShort(e.date))}</b></div><div class="an-payout-name"><b>${esc(shortName(e.a))}</b><small>${e.kind==='div'?'Отсечка дивидендов':'Выплата сукука'}</small></div><strong>${e.amount==null?'—':'≈ '+money(e.amount)}</strong></div>`).join('')}</div>`:empty(loading?'Загружаем данные…':failed?'Часть данных недоступна.':'Нет объявленных событий.');
+  const body=mode==='structure'?`<div class="cap-an-grid">${panel('Распределение капитала',`<div class="cap-an-allocation">${analysisRing(t,sh,selected)}${list}</div>`,selected?'<button data-act="an-select" data-v="all">Сбросить</button>':'')}${panel('Концентрация инвестиций',concentration)}</div>${panel('Карта активов'+(selected?' · '+OLIVE_NAMES[selected]:''),map,selected?'<button data-act="an-select" data-v="all">Все активы</button>':'','cap-an-map-panel')}`:mode==='result'?`<div class="cap-an-grid">${history}${panel('Результат по категориям',performance)}</div>${panel('Результат сделок по валютам',hideSums?empty('Финансовые показатели скрыты.'):`<div class="cap-an-trades">${tradeSummary(null)||empty('Пока нет записанных сделок.')}</div><p class="cap-table-note">Результат сделок без налогов и выплат. Это не годовая доходность.</p>`, '<button data-tab="trades">История ›</button>')}`:`<div class="cap-an-grid">${panel('Календарь объявленных событий',payoutRows,'<button data-go="income">Все выплаты ›</button>')}${panel('Как рассчитываются выплаты',`<div class="cap-an-payout-total"><span>Известные объявленные суммы</span><strong>${known.length?money(total):'—'}</strong></div><p class="cap-table-note">Событий: ${future.length} · без суммы: ${future.length-known.length}. Дивиденды по дате отсечки, сукук по дате выплаты. Это оценка, а не зачисленные деньги. Изменение состава портфеля влияет на сумму.</p>${loading||failed?'<p class="cap-table-warning">Часть сведений загружается или недоступна.</p>':''}<button class="btn ghost" data-go="purify">Очищение доходов</button>`)}</div>`;
+  return `<header class="cap-header"><div class="cap-brand">NAMA<em>.</em><small>INVEST</small></div><div class="cap-actions"><button class="btn" data-go="choose-add">+ Добавить актив</button>${eyeBtn()}${themeBtn()}</div></header><div class="cap-heading"><div><h1>Аналитика портфеля</h1><div class="hint">Структура, финансовый результат и объявленные выплаты</div></div><span class="cap-date">В рублях · текущий курс</span></div><div class="cap-kpis">${tile('Стоимость портфеля',homeAmount(t.value),'Включая денежные остатки',SEC_ICONS.cash,'',true)}${tile('Стоимость инвестиций',money(t.inv),'Без денежных остатков',SEC_ICONS.stocks)}${tile('Результат открытых позиций',active?result(t.pl):'—',active&&t.cost>0&&Number.isFinite(t.pl)?pctOf(t.pl,t.cost)+' от затрат':'Нет данных',OLIVE_ICONS.chart,tone(t.pl))}${tile('Объявленные суммы',known.length?money(total):'—',loading||failed?'Данные могут быть неполными':'Оценка будущих событий',OLIVE_ICONS.calendar)}</div>${capitalDataNotice(t)}<div class="cap-an-tabs an-tabs" role="group" aria-label="Раздел аналитики">${[['structure','Структура'],['result','Результат'],['payouts','Выплаты']].map(([v,n])=>`<button data-act="an-mode" data-v="${v}" aria-pressed="${mode===v}">${n}</button>`).join('')}</div>${!complete?'<p class="cap-table-warning" role="status">Часть оценок недоступна. Полные итоги и распределение не рассчитываются.</p>':''}<div class="cap-an-body">${body}</div><section class="cap-panel cap-an-source">${priceAlert()}</section>`;
+}
+
 function oliveAnalytics(c){
+ if(capitalDesktop())return capitalAnalytics(c);
  const t=allTotals(),mode=['structure','result','payouts'].includes(c.mode)?c.mode:'structure';
  const heading=oliveHeader('Аналитика')+`<div class="an-top-label">${mode==='result'?'Стоимость инвестиций без денег':'Стоимость портфеля'}</div><div class="big num an-top-total">${homeAmount(mode==='result'?t.inv:t.value)}</div><div class="an-tabs" role="group" aria-label="Раздел аналитики">${[['structure','Структура'],['result','Результат'],['payouts','Выплаты']].map(([v,n])=>`<button data-act="an-mode" data-v="${v}" aria-pressed="${mode===v}">${n}</button>`).join('')}</div>`;
  return oliveSplit(heading,`<div class="an-page">${storageUnsafe.size?'<p class="note" role="status">Часть портфеля не загрузилась; показатели могут быть неполными.</p>':''}${mode==='structure'?analysisStructure(t,c):mode==='result'?analysisResult(t):analysisPayouts()}${priceAlert()}</div>`);
 }
 
 let oliveHistoryFilter='all';
-function oliveHistory(c){const sec=SECTIONS.includes(c.sec)?c.sec:null,secs=sec?[sec]:SECTIONS,entries=[];for(const s of secs){for(const p of tradeRows(s))entries.push({s,p,sale:false,date:p.d||''});for(const p of closed[s])entries.push({s,p,sale:true,date:p.sd});}entries.sort((a,b)=>b.date.localeCompare(a.date)||Number(b.sale)-Number(a.sale));const visible=entries.filter(e=>oliveHistoryFilter==='all'||(oliveHistoryFilter==='sell')===e.sale);let last=null;const rows=visible.map(e=>{const heading=e.date!==last?`<div class="olive-date">${e.date?esc(fmtDay(e.date)):'Дата не указана'}</div>`:'';last=e.date;return heading+historyRow(e.s,e.p,e.sale);}).join('');const avg=avgRows(sec);return oliveSplit(oliveHeader('История сделок')+ (stack.length>1?`<div class="olive-back">${backLink()}</div>`:'')+`<div class="hint">${sec?SECTION_INFO[sec].title:'Все инвестиции'}</div>`,`<div class="olive-filter" role="group" aria-label="Тип сделки">${[['all','Все'],['buy','Покупки'],['sell','Продажи']].map(([v,l])=>`<button class="${v===oliveHistoryFilter?'on':''}" data-act="olive-filter" data-v="${v}" aria-pressed="${v===oliveHistoryFilter}">${l}</button>`).join('')}</div><div class="group">${rows||'<div class="empty">Нет сделок в этой категории.</div>'}</div><h2>Результат сделок</h2>${tradeSummary(sec)||'<div class="group empty">Нет данных для расчёта.</div>'}${avg?`<h2>Средняя цена покупки</h2><div class="group">${avg}</div>`:''}<p class="note">Результат без налогов и выплат, не годовая доходность. Валюты не смешиваются. Проданные части покупки показываются отдельно. Отмена продажи возвращает количество в портфель. Деньги учитываются отдельно.</p>`);}
-function oliveOther(){const support=`<button class="row" data-act="feedback"><span class="icon" aria-hidden="true">${OLIVE_ICONS.message}</span><div class="main"><div class="title">Написать разработчику</div></div><span class="chev">›</span></button>`;return oliveSplit(oliveHeader('Ещё')+`<div class="hint">Инструменты и настройки</div>`,`<h2>Исламские финансы</h2><div class="group olive-tools">${oliveTool('committee','Шариатский комитет','Принципы отбора активов',OLIVE_ICONS.shield)}${oliveTool('zakat','Калькулятор закята','',OLIVE_ICONS.calc)}${oliveTool('purify','Очищение доходов','',OLIVE_ICONS.heart)}</div><h2>Инвестиции</h2><div class="group olive-tools">${oliveTool('income','Выплаты','',OLIVE_ICONS.calendar)}${oliveTool('passive','Пассивный доход','',OLIVE_ICONS.chart)}${ACCESS_URL?oliveTool('report','Отчёт в Telegram',reportCfg.enabled?'Включён':'Настроить уведомления',OLIVE_ICONS.message):''}</div><h2>Обучение и связь</h2><div class="group olive-tools">${oliveTool('lessons','Уроки','',OLIVE_ICONS.book)}${oliveTool('guide','Как открыть брокерский счёт','',OLIVE_ICONS.book)}${support}</div><p class="note">Цены Мосбиржи с задержкой, обновляются каждые 30 секунд. ${DISCLAIMER}</p><p class="note" style="text-align:center">NAMA Invest · ${APP_VERSION}</p>`);}
+// Desktop journal: the stored lots remain the sole source of truth.
+const CAP_HISTORY_PAGE=25;
+function capitalHistoryEntries(c){
+  const scope=SECTIONS.includes(c.sec)?[c.sec]:SECTIONS;
+  const query=String(c.histQuery||'').trim().toLocaleLowerCase('ru');
+  const rows=[];
+  for(const s of scope){
+    if(storageUnsafe.has(s))continue;
+    for(const p of tradeRows(s))rows.push({s,p,sale:false,date:NAMA.dateOK(p.d)?p.d:'',key:JSON.stringify([s,p.i,false])});
+    for(const p of closed[s])rows.push({s,p,sale:true,date:NAMA.dateOK(p.sd)?p.sd:'',key:JSON.stringify([s,p.i,true])});
+  }
+  const from=c.histFrom||'',to=c.histTo||'';
+  if(from&&to&&from>to)return [];
+  return rows.filter(r=>{
+    const a=findAsset(r.s,r.p.a),hay=[r.p.n,r.p.a,a?.ticker].join(' ').toLocaleLowerCase('ru');
+    return (!c.histCategory||c.histCategory==='all'||r.s===c.histCategory)&&(!c.histType||c.histType==='all'||r.sale===(c.histType==='sell'))&&(!c.histCurrency||c.histCurrency==='all'||posCur(r.p)===c.histCurrency)&&(!query||hay.includes(query))&&(!from||(r.date&&r.date>=from))&&(!to||(r.date&&r.date<=to));
+  }).sort((a,b)=>{if(c.histSort==='name')return a.p.n.localeCompare(b.p.n,'ru')||b.date.localeCompare(a.date)||Number(b.sale)-Number(a.sale);if(!a.date!==!b.date)return a.date?-1:1;return (c.histSort==='oldest'?a.date.localeCompare(b.date):b.date.localeCompare(a.date))||Number(b.sale)-Number(a.sale)||a.key.localeCompare(b.key);});
+}
+function capitalHistoryAmounts(r){const p=r.p;return {cost:r.sale?0:NAMA.basis(p),proceeds:r.sale?p.q*p.sp-p.sf:0,fee:r.sale?p.sf:NAMA.fee(p),realized:r.sale?NAMA.realized(p):0};}
+function capitalHistoryTotals(rows){return ['rub','usd'].map(c=>{const rs=rows.filter(r=>posCur(r.p)===c);return {c,n:rs.length,buys:rs.filter(r=>!r.sale).length,sells:rs.filter(r=>r.sale).length,...rs.reduce((a,r)=>{const v=capitalHistoryAmounts(r);for(const k of Object.keys(a))a[k]+=v[k];return a;},{cost:0,proceeds:0,fee:0,realized:0})};}).filter(r=>r.n);}
+function capitalHistoryResults(c){
+  const rows=capitalHistoryEntries(c),totals=capitalHistoryTotals(rows),moneyText=(v,cu)=>money(v,cu),sig=(v,cu)=>signedMoney(v,cu),nBuy=rows.filter(r=>!r.sale).length,nSell=rows.length-nBuy;
+  const totalsText=(k,count,signed=false)=>totals.filter(t=>t[count]>0).map(t=>`<div class="${signed?tone(t[k]):''}">${signed?sig(t[k],t.c):moneyText(t[k],t.c)}</div>`).join('')||'—';
+  const tile=(label,value,detail,icon,total=false)=>`<section class="cap-tile${total?' cap-total':''}"><span class="cap-symbol" aria-hidden="true">${icon}</span><div class="cap-label">${label}</div><div class="cap-value">${value}</div><div class="cap-small">${detail}</div></section>`;
+  const pageCount=Math.max(1,Math.ceil(rows.length/CAP_HISTORY_PAGE));c.histPage=Math.max(0,Math.min(c.histPage||0,pageCount-1));
+  const pageRows=rows.slice(c.histPage*CAP_HISTORY_PAGE,(c.histPage+1)*CAP_HISTORY_PAGE);
+  const record=r=>{const p=r.p,cu=posCur(p),a=findAsset(r.s,p.a),v=capitalHistoryAmounts(r),expanded=c.histExpanded===r.key,unit=unitWord(r.s,p.q,a);const datum=(label,value)=>`<div><span>${label}</span><b>${value}</b></div>`;return `<tr><td class="cap-hist-date">${r.date?esc(fmtDay(r.date)):'Без даты'}</td><td><button class="cap-asset-name" data-act="cap-hist-expand" data-v="${esc(r.key)}" aria-expanded="${expanded}">${mono(p.n,p.a)}<span><b>${esc(p.n)}</b><small>${esc(a?.ticker||OLIVE_NAMES[r.s])} · ${OLIVE_NAMES[r.s]}</small></span></button></td><td><span class="cap-hist-tag ${r.sale?'sell':'buy'}">${r.sale?'Продажа':'Покупка'}</span></td><td>${hid(nfq.format(p.q))} <small>${esc(unit)}</small></td><td>${moneyText(r.sale?p.sp:p.b,cu)}</td><td>${moneyText(v.fee,cu)}</td><td><b>${moneyText(r.sale?v.proceeds:v.cost,cu)}</b></td><td class="${r.sale?tone(v.realized):''}">${r.sale?sig(v.realized,cu):'—'}</td><td><button class="cap-hist-expand" data-act="cap-hist-expand" data-v="${esc(r.key)}" aria-label="${expanded?'Свернуть':'Подробнее'}: ${esc(p.n)}" aria-expanded="${expanded}">${expanded?'⌃':'⌄'}</button></td></tr>${expanded?`<tr class="cap-hist-detail"><td colspan="9"><div class="cap-hist-detail-inner"><div><h3>${r.sale?'Детали продажи':'Детали покупки'}</h3><div class="cap-hist-detail-grid">${datum('Дата покупки',NAMA.dateOK(p.d)?esc(fmtDay(p.d)):'Не указана')}${datum('Цена покупки',moneyText(p.b,cu))}${datum('Комиссия покупки',moneyText(NAMA.fee(p),cu))}${datum('Затраты с комиссией',moneyText(NAMA.basis(p),cu))}${r.sale?datum('Выручка до комиссии',moneyText(p.q*p.sp,cu))+datum('Выручка после комиссии',moneyText(v.proceeds,cu))+datum('Реализованный результат',`<span class="${tone(v.realized)}">${sig(v.realized,cu)}</span>`):''}</div></div>${r.sale?`<button class="btn ghost cap-hist-restore" data-act="restore-sale" data-sec="${r.s}" data-pid="${esc(p.i)}">Отменить запись о продаже</button>`:''}</div><p class="cap-table-note">${r.sale?'Результат = выручка после комиссии продажи минус затраты на проданную часть с комиссией покупки.':'Запись отражает сохраненную часть покупки. При частичной продаже покупка разделяется на части.'}</p></td></tr>`:''}`;};
+  return `<div class="cap-kpis cap-hist-kpis">${tile('Записей в выборке',String(rows.length),`${nBuy} записей покупки · ${nSell} продаж`,OLIVE_ICONS.calendar,true)}${tile('Затраты на покупки',totalsText('cost','buys'),'С комиссиями',SEC_ICONS.cash)}${tile('Выручка от продаж',totalsText('proceeds','sells'),'После комиссии продажи',SEC_ICONS.stocks)}${tile('Реализованный результат',totalsText('realized','sells',true),'Без налогов и выплат',OLIVE_ICONS.chart)}</div><section class="cap-panel cap-hist-table-panel"><div class="cap-panel-head"><h2>Журнал сделок</h2><span class="cap-table-note">${rows.length?`${c.histPage*CAP_HISTORY_PAGE+1}–${Math.min(rows.length,(c.histPage+1)*CAP_HISTORY_PAGE)} из ${rows.length}`:'0 записей'}</span></div>${c.histFrom&&c.histTo&&c.histFrom>c.histTo?'<p role="alert" class="cap-table-warning">Начальная дата позже конечной.</p>':''}${rows.length?`<div class="cap-table-scroll"><table class="cap-table cap-hist-table"><thead><tr>${['Дата','Актив','Операция','Количество','Цена','Комиссия','Сумма','Результат',''].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${pageRows.map(record).join('')}</tbody></table></div>`:'<div class="cap-table-empty">Нет записей по заданным условиям.</div>'}${pageCount>1?`<div class="cap-hist-pages"><button data-act="cap-hist-page" data-v="prev" ${c.histPage===0?'disabled':''}>‹ Назад</button><span>Страница ${c.histPage+1} из ${pageCount}</span><button data-act="cap-hist-page" data-v="next" ${c.histPage===pageCount-1?'disabled':''}>Далее ›</button></div>`:''}<p class="cap-table-note">Покупки могут быть разделены на части после продажи. Число записей не равно числу биржевых заявок. Суммы в валюте сделки, без пересчета по текущему курсу. Денежные пополнения и фактические выплаты не включены.</p></section><section class="cap-panel cap-hist-summary"><div class="cap-panel-head"><h2>Итоги по валютам</h2><span class="cap-table-note">По текущим фильтрам</span></div>${totals.length?`<div class="cap-hist-currencies">${totals.map(t=>`<div><h3>${t.c==='rub'?'Рубли · RUB':'Доллары · USD'}</h3>${[['Покупки с комиссиями',moneyText(t.cost,t.c)],['Продажи после комиссий',moneyText(t.proceeds,t.c)],['Комиссии выбранных записей',moneyText(t.fee,t.c)],['Реализованный результат',`<b class="${tone(t.realized)}">${t.sells?sig(t.realized,t.c):'—'}</b>`]].map(([k,v])=>`<div class="cap-hist-currency-row"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`).join('')}</div>`:'<p class="cap-table-note">Нет данных для расчета.</p>'}<p class="cap-table-note">Валюты не суммируются. Результат продажи учитывает затраты исходной покупки, даже если покупка вне выбранного периода.</p></section>`;
+}
+function capitalHistory(c){
+  const select=(id,label,options,value)=>`<label class="cap-hist-field"><span>${label}</span><select id="${id}">${options.map(([v,n])=>`<option value="${v}"${v===(value||options[0][0])?' selected':''}>${n}</option>`).join('')}</select></label>`;
+  const date=(id,label,value)=>`<label class="cap-hist-field"><span>${label}</span><input id="${id}" type="date" value="${esc(value||'')}"></label>`;
+  return `<header class="cap-header"><div class="cap-brand">NAMA<em>.</em><small>INVEST</small></div><div class="cap-actions"><button class="btn" data-go="choose-add">+ Добавить актив</button>${eyeBtn()}${themeBtn()}</div></header><div class="cap-heading"><div>${stack.length>1?backLink():''}<h1>История операций</h1><div class="hint">Покупки, продажи и реализованный результат${SECTIONS.includes(c.sec)?' · '+OLIVE_NAMES[c.sec]:''}</div></div><span class="cap-date">Валюты сделок</span></div><section class="cap-panel cap-hist-controls"><div class="cap-panel-head"><h2>Фильтры</h2><button data-act="cap-hist-reset">Сбросить</button></div><div class="cap-hist-fields"><label class="cap-hist-field cap-hist-query"><span>Поиск</span><input id="cap-hist-query" type="search" value="${esc(c.histQuery||'')}" maxlength="80" autocomplete="off" placeholder="Название или тикер"></label>${select('cap-hist-type','Операция',[['all','Все'],['buy','Покупки'],['sell','Продажи']],c.histType)}${select('cap-hist-category','Категория',[['all','Все'],...(SECTIONS.includes(c.sec)?[c.sec]:SECTIONS).map(s=>[s,OLIVE_NAMES[s]])],c.histCategory)}${select('cap-hist-currency','Валюта',[['all','Все'],['rub','RUB'],['usd','USD']],c.histCurrency)}${date('cap-hist-from','Дата с',c.histFrom)}${date('cap-hist-to','Дата по',c.histTo)}${select('cap-hist-sort','Сортировка',[['newest','Сначала новые'],['oldest','Сначала старые'],['name','По названию']],c.histSort)}</div></section>${storageUnsafe.size?'<p class="cap-table-warning" role="status">Часть хранилища недоступна. Журнал и итоги неполные; недоступные разделы исключены.</p>':''}<div id="cap-hist-results" aria-live="polite">${capitalHistoryResults(c)}</div>`;
+}
+const CAP_HIST_FIELDS={'cap-hist-query':'histQuery','cap-hist-type':'histType','cap-hist-category':'histCategory','cap-hist-currency':'histCurrency','cap-hist-from':'histFrom','cap-hist-to':'histTo','cap-hist-sort':'histSort'};
+function capitalHistoryRefresh(){const result=$('#cap-hist-results');if(result)result.innerHTML=capitalHistoryResults(cur());}
+function capitalHistoryInput(el){if(!capitalDesktop()||cur().name!=='trades'||!Object.hasOwn(CAP_HIST_FIELDS,el.id))return;const c=cur();c[CAP_HIST_FIELDS[el.id]]=el.value;c.histPage=0;c.histExpanded=null;capitalHistoryRefresh();}
+function capitalHistoryAction(el,kind){if(!capitalDesktop()||cur().name!=='trades')return;const c=cur();if(kind==='reset'){for(const k of Object.values(CAP_HIST_FIELDS))delete c[k];c.histPage=0;c.histExpanded=null;render(false);$('#cap-hist-query')?.focus();return;}if(kind==='page'){c.histPage=(c.histPage||0)+(el.dataset.v==='next'?1:-1);c.histExpanded=null;}else{const k=el.dataset.v;c.histExpanded=c.histExpanded===k?null:k;}capitalHistoryRefresh();if(kind==='expand'&&c.histExpanded&&!reduceMotion()){const d=app.querySelector('.cap-hist-detail-inner');if(d&&typeof d.animate==='function')d.animate([{transform:'translateY(-4px)'},{transform:'translateY(0px)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});}if(kind==='expand')[...app.querySelectorAll('.cap-hist-expand')].find(x=>x.dataset.v===el.dataset.v)?.focus({preventScroll:true});else app.querySelector('.cap-hist-pages button:not(:disabled)')?.focus({preventScroll:true});}
+
+function oliveHistory(c){if(capitalDesktop())return capitalHistory(c);const sec=SECTIONS.includes(c.sec)?c.sec:null,secs=sec?[sec]:SECTIONS,entries=[];for(const s of secs){for(const p of tradeRows(s))entries.push({s,p,sale:false,date:p.d||''});for(const p of closed[s])entries.push({s,p,sale:true,date:p.sd});}entries.sort((a,b)=>b.date.localeCompare(a.date)||Number(b.sale)-Number(a.sale));const visible=entries.filter(e=>oliveHistoryFilter==='all'||(oliveHistoryFilter==='sell')===e.sale);let last=null;const rows=visible.map(e=>{const heading=e.date!==last?`<div class="olive-date">${e.date?esc(fmtDay(e.date)):'Дата не указана'}</div>`:'';last=e.date;return heading+historyRow(e.s,e.p,e.sale);}).join('');const avg=avgRows(sec);return oliveSplit(oliveHeader('История сделок')+ (stack.length>1?`<div class="olive-back">${backLink()}</div>`:'')+`<div class="hint">${sec?SECTION_INFO[sec].title:'Все инвестиции'}</div>`,`<div class="olive-filter" role="group" aria-label="Тип сделки">${[['all','Все'],['buy','Покупки'],['sell','Продажи']].map(([v,l])=>`<button class="${v===oliveHistoryFilter?'on':''}" data-act="olive-filter" data-v="${v}" aria-pressed="${v===oliveHistoryFilter}">${l}</button>`).join('')}</div><div class="group">${rows||'<div class="empty">Нет сделок в этой категории.</div>'}</div><h2>Результат сделок</h2>${tradeSummary(sec)||'<div class="group empty">Нет данных для расчёта.</div>'}${avg?`<h2>Средняя цена покупки</h2><div class="group">${avg}</div>`:''}<p class="note">Результат без налогов и выплат, не годовая доходность. Валюты не смешиваются. Проданные части покупки показываются отдельно. Отмена продажи возвращает количество в портфель. Деньги учитываются отдельно.</p>`);}
+// Desktop tools hub: existing screen routes and settings only.
+function capitalOther(){
+  const dark=currentTheme()==='dark',done=LESSONS.filter(l=>lessonsDone.includes(l.id)).length,next=LESSONS.find(l=>!lessonsDone.includes(l.id));
+  const icon=(svg,kind='olive')=>`<span class="cap-tool-icon cap-tool-${kind}" aria-hidden="true">${svg}</span>`;
+  const arrow='<span class="cap-tool-arrow" aria-hidden="true">›</span>';
+  const tool=(name,title,desc,svg,kind='olive',extra='')=>`<button class="cap-tool-row" data-go="${name}" ${extra}>${icon(svg,kind)}<span class="cap-tool-text"><b>${title}</b><small>${desc}</small></span>${arrow}</button>`;
+  const committeeStatus=COMMITTEE.members.length?'Состав опубликован':'Состав формируется';
+  const lessonPct=LESSONS.length?Math.round(done/LESSONS.length*100):0;
+  return `<header class="cap-header"><div class="cap-brand">NAMA<em>.</em><small>INVEST</small></div><div class="cap-actions"><button class="btn" data-go="choose-add">+ Добавить актив</button></div></header>
+  <div class="cap-heading"><div><h1>Инструменты</h1><div class="hint">Исламские финансы, управление капиталом и настройки</div></div></div>
+  <div class="cap-tool-grid">
+    <div class="cap-column">
+      <section class="cap-panel cap-tool-feature"><div class="cap-tool-feature-top">${icon(OLIVE_ICONS.shield)}<span class="cap-tool-tag">${committeeStatus}</span></div><div class="cap-tool-feature-body"><div><div class="cap-tool-overline">ИСЛАМСКИЕ ФИНАНСЫ</div><h2>Шариатский комитет</h2><p>Критерии отбора активов, объяснение статусов и заключения комитета.</p></div><button class="btn cap-tool-primary" data-go="committee">Подробнее <span aria-hidden="true">›</span></button></div><div class="cap-tool-feature-footer"><span>Опубликовано заключений</span><strong>${COMMITTEE.documents.length}</strong></div></section>
+      <section class="cap-panel cap-tool-section"><div class="cap-panel-head"><h2>Исламские финансы</h2><span class="cap-small">Расчеты и обязательства</span></div>${tool('zakat','Калькулятор закята','Расчет закята с учетом имущества и обязательств',OLIVE_ICONS.calc,'amber')}${tool('purify','Очищение доходов','Расчет суммы для очищения дивидендов',OLIVE_ICONS.heart,'rose')}</section>
+      <section class="cap-panel cap-tool-section"><div class="cap-panel-head"><h2>Управление капиталом</h2><span class="cap-small">Инвестиционные инструменты</span></div>${tool('income','Выплаты','Календарь дивидендов и выплат по сукуку',OLIVE_ICONS.calendar,'teal')}${tool('passive','Пассивный доход','Цель и расчет необходимого капитала',OLIVE_ICONS.chart,'olive')}${ACCESS_URL?tool('report','Отчет в Telegram',reportCfg.enabled?'Рассылка включена':'Рассылка выключена',OLIVE_ICONS.message,'violet'):''}</section>
+    </div>
+    <div class="cap-column">
+      <section class="cap-panel cap-tool-learning"><div class="cap-panel-head"><h2>Обучение</h2><span class="cap-tool-progress-label">${done} / ${LESSONS.length}</span></div><div class="cap-tool-lesson">${icon(OLIVE_ICONS.book,'olive')}<div><div class="cap-small">${next?'Следующий урок':'Все уроки прочитаны'}</div><h3>${next?esc(next.title):'База исламских инвестиций'}</h3></div></div><div class="cap-tool-progress" role="progressbar" aria-label="Прочитано уроков" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lessonPct}"><i style="width:${lessonPct}%"></i></div><div class="cap-tool-progress-caption"><span>Прочитано ${done} из ${LESSONS.length}</span><b>${lessonPct}%</b></div><button class="btn cap-tool-continue" data-go="${next?'lesson':'lessons'}" ${next?`data-id="${esc(next.id)}"`:''}>${next?'Продолжить обучение':'Открыть уроки'}</button>${tool('lessons','Все уроки','Учебные материалы NAMA',OLIVE_ICONS.book,'violet')}${tool('guide','Как открыть брокерский счет','Пошаговое руководство',OLIVE_ICONS.book,'teal')}</section>
+      <section class="cap-panel cap-tool-section cap-tool-settings"><div class="cap-panel-head"><h2>Настройки</h2></div><div class="cap-tool-setting"><div><b>Оформление</b><small class="cap-tool-light-label">Светлая тема</small><small class="cap-tool-dark-label">Темная тема</small></div>${themeBtn()}</div><div class="cap-tool-setting"><div><b>Финансовые суммы</b><small>${hideSums?'Скрыты':'Отображаются'}</small></div>${eyeBtn()}</div></section>
+      <section class="cap-panel cap-tool-section"><div class="cap-panel-head"><h2>Поддержка</h2></div><button class="cap-tool-row" data-act="feedback">${icon(OLIVE_ICONS.message,'teal')}<span class="cap-tool-text"><b>Написать разработчику</b><small>Обратная связь через бота NAMA</small></span>${arrow}</button><div class="cap-tool-about"><b>NAMA Invest · ${APP_VERSION}</b><p>${DISCLAIMER}</p><p>Цены Мосбиржи могут поступать с задержкой.</p></div></section>
+    </div>
+  </div>`;
+}
+
+function oliveOther(){if(capitalDesktop())return capitalOther();const support=`<button class="row" data-act="feedback"><span class="icon" aria-hidden="true">${OLIVE_ICONS.message}</span><div class="main"><div class="title">Написать разработчику</div></div><span class="chev">›</span></button>`;return oliveSplit(oliveHeader('Ещё')+`<div class="hint">Инструменты и настройки</div>`,`<h2>Исламские финансы</h2><div class="group olive-tools">${oliveTool('committee','Шариатский комитет','Принципы отбора активов',OLIVE_ICONS.shield)}${oliveTool('zakat','Калькулятор закята','',OLIVE_ICONS.calc)}${oliveTool('purify','Очищение доходов','',OLIVE_ICONS.heart)}</div><h2>Инвестиции</h2><div class="group olive-tools">${oliveTool('income','Выплаты','',OLIVE_ICONS.calendar)}${oliveTool('passive','Пассивный доход','',OLIVE_ICONS.chart)}${ACCESS_URL?oliveTool('report','Отчёт в Telegram',reportCfg.enabled?'Включён':'Настроить уведомления',OLIVE_ICONS.message):''}</div><h2>Обучение и связь</h2><div class="group olive-tools">${oliveTool('lessons','Уроки','',OLIVE_ICONS.book)}${oliveTool('guide','Как открыть брокерский счёт','',OLIVE_ICONS.book)}${support}</div><p class="note">Цены Мосбиржи с задержкой, обновляются каждые 60 секунд. ${DISCLAIMER}</p><p class="note" style="text-align:center">NAMA Invest · ${APP_VERSION}</p>`);}
 function oliveChooseAdd(){return `${backLink()}<h1>Добавить актив</h1><p class="hint">Выберите категорию. Вы записываете сделку в портфель, а не размещаете биржевой ордер.</p><div class="group">${OLIVE_SECS.map(s=>`<button class="row" data-go="${s==='cash'?'cash-edit':'edit'}" ${s==='cash'?'':`data-sec="${s}"`}><span class="sec-ic ic-${s}">${SEC_ICONS[s]}</span><span class="main"><span class="title">${OLIVE_NAMES[s]}</span></span><span class="chev">›</span></button>`).join('')}</div>`;}
 
 Object.assign(SCREENS,{home:oliveHome,assets:oliveAssets,analytics:oliveAnalytics,trades:oliveHistory,other:oliveOther,'choose-add':oliveChooseAdd});
@@ -3320,6 +3774,12 @@ async function onceTrade(fn) {
   try {await fn();} finally {tradeBusy=false;}
 }
 const ACTIONS = {
+  'cap-hist-expand':el=>capitalHistoryAction(el,'expand'),
+  'cap-hist-reset':el=>capitalHistoryAction(el,'reset'),
+  'cap-hist-page':el=>capitalHistoryAction(el,'page'),
+  'cap-asset-filter':el=>capitalAssetAction(el),
+  'cap-asset-sort':el=>capitalAssetAction(el,true),
+  'desktop-fullscreen':()=>desktopFullscreenRequest(true),
   back,
   'an-mode':el=>{if(cur().name==='analytics'&&['structure','result','payouts'].includes(el.dataset.v)){if(cur().mode===el.dataset.v)return;cur().mode=el.dataset.v;hapticSelect();render(false,'filter');window.scrollTo(0,0);}},
   'retry-prices':el=>{if(!refreshing){el.disabled=true;el.textContent='Загружаем…';fxAt=0;cryptoAttemptAt=0;refreshPrices();}},
@@ -3357,6 +3817,16 @@ const ACTIONS = {
   period: el => {
     if (chartPeriod === el.dataset.v) return;
     const idx = PERIODS.findIndex(p => p.id === el.dataset.v);
+    if(capitalDesktop()){
+      if(idx<0)return;
+      chartPeriod=el.dataset.v;oliveBarChoice=null;scrubbing=false;
+      app.querySelectorAll('.seg').forEach(seg=>{
+        const buttons=[...seg.querySelectorAll('button[data-act="period"]')];if(!buttons.length)return;
+        seg.classList.remove('motion-seg');seg.style.setProperty('--i',String(idx));
+        buttons.forEach(b=>{const on=b.dataset.v===chartPeriod;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+      });
+      chartAnimate=false;mountCharts();return;
+    }
     slideSeg(el, idx, () => { chartPeriod = el.dataset.v; oliveBarChoice=null; chartAnimate = true; render(false); });
   },
   'open-doc': el => {
@@ -3437,6 +3907,8 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('input', e => {
+  if(e.target.id==='cap-hist-query'){capitalHistoryInput(e.target);return;}
+  if(e.target.id==='cap-asset-search'&&capitalDesktop()&&cur().name==='assets'){cur().capSearch=e.target.value;const result=$('#cap-asset-results');if(result){result.innerHTML=capitalAssetTable(cur());mountCharts();}return;}
   if (e.target.id === 'rep-hour') setReport({ hour: +e.target.value });
   const key = e.target.dataset && e.target.dataset.zk;
   if (key) { zk[key] = e.target.value; const r = $('#zk-result'); if (r) r.innerHTML = zakatResult(); }
@@ -3484,6 +3956,7 @@ document.addEventListener('input', e => { if (['f-q', 'f-b', 'f-p','f-fee'].incl
 
 document.addEventListener('input',e=>{if(['sale-q','sale-p','sale-f','sale-d'].includes(e.target.id))salePreview();});
 document.addEventListener('change', e => {
+  if(e.target.id!=='cap-hist-query'&&Object.hasOwn(CAP_HIST_FIELDS,e.target.id)){capitalHistoryInput(e.target);return;}
   if(e.target.id==='sale-d')salePreview();
   if (e.target.id === 'f-asset') updatePriceField();
   const id = e.target.dataset && e.target.dataset.purify;
@@ -3511,6 +3984,7 @@ function moveMotionTracks(prev){if(reduceMotion())return;for(const sel of motion
 }}
 function enterMotion(anim){
   if(reduceMotion())return;
+  if(capitalDesktop())return; // desktop navigation stays spatially stable
   const top=app.querySelector('.olive-top'),sheet=app.querySelector('.olive-sheet');
   const visible=el=>!el.matches('.brandbar,.olive-section-tabs,.an-tabs,.olive-filter,.ed-actions,.trade-fields,details,script');
   const interactive='button,a,input,select,textarea,summary,[role=button]';
@@ -3542,26 +4016,102 @@ function toggleDetailMotion(summary,e){
   detailMotion.set(d,{open:opening,animation});
   animation.onfinish=()=>{if(detailMotion.get(d)?.animation!==animation)return;detailMotion.delete(d);d.open=opening;};
 }
-let motionUntil=0, dataRenderTimer=0;
+let motionUntil=0, dataRenderTimer=0, capitalPointerUntil=0;
+document.addEventListener('pointermove',e=>{if(capitalDesktop()&&e.target.closest?.('.chart-svg'))capitalPointerUntil=Date.now()+350;},{passive:true});
 function requestDataRender(){
   clearTimeout(dataRenderTimer);dataRenderTimer=0;
   const screen=cur();
+  const desktopLimit=Date.now()+1600;
   const update=()=>{
     dataRenderTimer=0;
     if(cur()!==screen||scrubbing||tradeBusy)return;
     const delay=motionUntil-Date.now();
     if(delay>0){dataRenderTimer=setTimeout(update,delay);return;}
     if(touchPresses.size){dataRenderTimer=setTimeout(update,120);return;}
-    if(document.activeElement?.matches?.('input,select,textarea'))return;
+    if(capitalDesktop()&&Date.now()<desktopLimit&&capitalPointerUntil>Date.now()){dataRenderTimer=setTimeout(update,Math.min(capitalPointerUntil-Date.now(),desktopLimit-Date.now()));return;}
+    const focused=document.activeElement;
+    if(focused?.matches?.('input,select,textarea')&&!(capitalDesktop()&&focused.id==='cap-asset-search'))return;
     render(false);
   };
   update();
 }
+// Desktop-only presentation: reparent the original screen nodes before mounting charts.
+// All transaction handlers, identifiers, calculations and storage stay unchanged.
+function capitalInnerLayout(c){
+  if(!capitalDesktop()||app.querySelector('.cap-header'))return;
+  const routes=['asset','edit','sell','cash-edit','choose-add','sukuk','stocks','crypto','cash','zakat','passive','report','purify','income','committee','lessons','lesson','guide'];
+  if(!routes.includes(c.name))return;
+  const make=(tag,cls)=>{const el=document.createElement(tag);el.className=cls;return el;};
+  const heading=app.querySelector('h1'),back=app.querySelector('[data-act="back"]');
+  const header=make('header','cap-header cap-inner-header');
+  header.innerHTML=`<div class="cap-brand">NAMA<em>.</em><small>INVEST</small></div><div class="cap-actions">${eyeBtn()}${themeBtn()}</div>`;
+  // Asset and category headers already have preference buttons; keep only one set.
+  app.querySelectorAll('.bb-btns').forEach(el=>el.remove());
+  const title=make('div','cap-heading cap-inner-heading');
+  const titleText=make('div','cap-inner-title');
+  if(back)titleText.append(back);
+  if(heading)titleText.append(heading);else{const h=make('h1','');h.textContent='Инструменты';titleText.append(h);}
+  title.append(titleText);
+  const nodes=[...app.children];
+  const grid=make('div','cap-inner-grid cap-inner-'+c.name);
+  const left=make('section','cap-panel cap-inner-main'),right=make('aside','cap-inner-side');
+  const card=(...els)=>{const box=make('section','cap-panel cap-inner-card');box.append(...els.filter(Boolean));return box;};
+  const trade=app.querySelector('.trade-form'),top=app.querySelector('.olive-top'),sheet=app.querySelector('.olive-sheet');
+  if(trade){
+    const items=[...trade.children],sum=trade.querySelector('.trade-summary');
+    const idx=items.indexOf(sum);
+    if(idx<0)return;
+    left.classList.add('trade-form','cap-inner-trade-fields');left.append(...items.slice(0,idx));
+    const totals=card(...items.slice(idx));totals.classList.add('trade-form','cap-inner-trade-total');right.append(totals);
+    // Existing draft preservation selects .trade-form input/select on both layouts.
+  }else if(top&&sheet){
+    left.classList.add('cap-inner-market');left.append(top);
+    if(c.name==='asset'){
+      const chart=top.querySelector('.chart');if(chart)chart.dataset.h='220';
+      const nav=top.querySelector('.asset-detail-nav');if(nav&&!nav.children.length)nav.remove();
+    }else{
+      top.querySelector('.brandbar')?.remove();
+      const chart=top.querySelector('.chart');if(chart)chart.dataset.h='190';
+    }
+    right.append(card(sheet));
+    if(c.name==='asset'){
+      const details=sheet.querySelector('.asset-detail-sheet'),items=details?[...details.children]:[],idx=items.findIndex(el=>el.matches('h2')&&el.textContent==='Об активе');
+      if(idx>=0){const market=card(top);market.classList.add('cap-inner-market');left.classList.remove('cap-inner-market');left.classList.add('cap-inner-card-stack');left.append(market,card(...items.slice(idx)));}
+    }
+  }else if(['zakat','passive','report','purify','income'].includes(c.name)){
+    const hero=app.querySelector(c.name==='zakat'?'#zk-result':c.name==='passive'?'#pi-hero':'.hero');
+    const notes=nodes.filter(el=>el.matches('.callout, p.note')&&el!==hero);
+    left.append(...nodes.filter(el=>el!==hero&&!notes.includes(el)));
+    if(c.name==='zakat'){
+      const fields=make('div','cap-zakat-fields');let group=null;
+      for(const el of [...left.children]){
+        if(el.matches('h2')){fields.append(el);group=null;continue;}
+        if(el.matches('label')||!group){group=make('div','cap-zakat-field');if(!el.htmlFor||el.htmlFor==='zk-gram'||el.htmlFor==='zk-debt')group.classList.add('cap-zk-wide');fields.append(group);}
+        group.append(el);
+      }
+      left.append(fields);
+    }
+    if(hero){const result=card(hero);result.classList.add('cap-inner-result');right.append(result);}
+    if(notes.length)right.append(card(...notes));
+    // Keep contextual notes with the controls if no result panel is available.
+  }else if(c.name==='cash-edit'){
+    const side=nodes.filter(el=>el.matches('.conv,.callout,[data-act="cash-save"],[data-act="cash-delete"]'));
+    left.append(...nodes.filter(el=>!side.includes(el)));right.append(card(...side));
+  }else if(c.name==='committee'){
+    const sections=[];let group=[];
+    for(const el of nodes){if(el.matches('h2')&&group.length){sections.push(group);group=[];}group.push(el);}if(group.length)sections.push(group);
+    for(const s of sections){const isSide=s[0].matches('h2')&&['Состав','Заключения','Что значат статусы'].includes(s[0].textContent);(isSide?right:left).append(card(...s));}
+    left.classList.add('cap-inner-card-stack');
+  }else{left.append(...nodes);grid.classList.add('cap-inner-single');}
+  grid.append(left);if(right.children.length)grid.append(right);else grid.classList.add('cap-inner-single');
+  app.replaceChildren(header,title,grid);
+}
+
 function render(resetScroll = true, anim = null) {
   clearTimeout(dataRenderTimer);dataRenderTimer=0;
   if(anim&&!reduceMotion())motionUntil=Date.now()+720;
   const c = cur();
-  const previousMotion=!reduceMotion()&&(anim||document.getElementById('nav')?.querySelector('.motion-highlight'))?motionSnapshot():null;
+  const previousMotion=!capitalDesktop()&&!reduceMotion()&&(anim||document.getElementById('nav')?.querySelector('.motion-highlight'))?motionSnapshot():null;
   if(!previousMotion)clearMotionTrack(document.getElementById('nav'));
   if(resetScroll || c.name!=='home') oliveBarChoice=null;
   const oldScroll=window.scrollY,wasOpen=sel=>{const el=app.querySelector(sel);return !resetScroll&&!!(el&&(detailMotion.get(el)?.open??el.open));},chartOpen=wasOpen(".olive-chart-details"),marketOpen=wasOpen(".olive-market"),piMoreOpen=wasOpen(".pi-more");
@@ -3570,11 +4120,20 @@ function render(resetScroll = true, anim = null) {
   if(resetScroll) scrubbing=false;
   app.classList.remove('anim-push','anim-pop','anim-tab','anim-filter','slide-push','slide-pop');
   const tradeDraft=!resetScroll&&['edit','sell'].includes(c.name)?Array.from(app.querySelectorAll('.trade-form input,.trade-form select')).map(el=>[el.id,el.value]):[];
+  document.documentElement.dataset.capital=capitalDesktop()?"1":"0";
+  const capHistoryFocus=capitalDesktop()&&c.name==='trades'&&Object.hasOwn(CAP_HIST_FIELDS,document.activeElement?.id)?document.activeElement.id:null;
+  const capSearchFocus=capitalDesktop()&&c.name==='assets'&&document.activeElement?.id==='cap-asset-search';
+  const capSearchSelection=capSearchFocus?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
   app.innerHTML = screen(c);
+  if(capitalDesktop())capitalInnerLayout(c);
+  mountDesktopFullscreenButton();
+  if(capSearchFocus){const search=$('#cap-asset-search');search?.focus({preventScroll:true});if(capSearchSelection&&capSearchSelection[0]!=null)search?.setSelectionRange(...capSearchSelection);}
+  if(capHistoryFocus)document.getElementById(capHistoryFocus)?.focus({preventScroll:true});
+  app.classList.toggle("capital-home",!!app.querySelector(".cap-header"));
   for(const [id,value] of tradeDraft){const el=document.getElementById(id);if(el)el.value=value;}
   app.classList.toggle('olive-split',!!app.querySelector('.olive-sheet'));
   app.classList.toggle('olive-home',c.name==='home');
-  document.documentElement.dataset.split=app.classList.contains('olive-split')?'1':'0';
+  document.documentElement.dataset.split=app.classList.contains('olive-split')&&!app.querySelector('.cap-inner-grid')?'1':'0';
   syncOliveChrome();
   measureNav();
   if(chartOpen)app.querySelectorAll('[data-chart="portfolio"]').forEach(el=>el.dataset.noteOpen="1");
@@ -3582,11 +4141,11 @@ function render(resetScroll = true, anim = null) {
   if(piMoreOpen)app.querySelectorAll(".pi-more").forEach(el=>el.open=true);
   if(anim && !reduceMotion()) app.classList.add('anim-'+anim);
   const root = stack[0].name;
-  document.querySelectorAll('#nav button').forEach(b => {const active=b.dataset.tab === root || (b.dataset.tab==='assets'&&OLIVE_SECS.includes(root));b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  document.querySelectorAll('#nav button').forEach(b => {const active=b.dataset.tab === root || (b.dataset.tab==='assets'&&OLIVE_SECS.includes(root));b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');if(capitalDesktop())b.title=b.textContent.trim();else b.removeAttribute('title');});
   if(hideSums) app.querySelectorAll('input[data-zk],input[data-pi="goal"],input[data-pi="contrib"],input[data-pi="start"],#f-ca,#f-q,#f-b,#f-p,#f-fee,#sale-q,#sale-p,#sale-f').forEach(el=>{el.type='password';el.autocomplete='off';});
   if (c.name === 'edit') updatePriceField();
   if (c.name === 'sell') salePreview();
-  if (c.name === 'home' && !document.getElementById('splash')) {if(resetScroll)shownTotal=anim&&!hideSums&&!reduceMotion()?0:allTotals().value;countTotal();}
+  if (c.name === 'home' && !document.getElementById('splash')) {if(resetScroll)shownTotal=anim&&!hideSums&&!reduceMotion()&&!capitalDesktop()?0:allTotals().value;countTotal();}
   if (countFrom && countFrom.sec === c.name) {
     const el = $('#sec-total'), cu = dispCur(c.name);
     const to = c.name === 'cash' ? cashTotal() : secTotals(c.name, cu).value;
@@ -3605,7 +4164,7 @@ function render(resetScroll = true, anim = null) {
   if (c.name === 'passive') drawPiChart();
   justAdded = null;
   if(inTelegram&&atLeast('6.1')){try{stack.length>1?tg.BackButton?.show():tg.BackButton?.hide();}catch(e){}}
-  if (resetScroll) window.scrollTo(0, 0);else window.scrollTo(0,oldScroll);
+  if (resetScroll) {window.scrollTo(0,0);if(capitalDesktop()&&document.scrollingElement)document.scrollingElement.scrollTop=0;}else window.scrollTo(0,oldScroll);
   if(previousMotion)moveMotionTracks(previousMotion);
   if(anim)enterMotion(anim);
 }
@@ -3667,6 +4226,7 @@ function slideSeg(btn, index, done) {
   if(seg&&!reduceMotion()){try{const p=getComputedStyle(seg,'::before'),w=parseFloat(p.width);if(w>0&&p.transform!=='none')from=new DOMMatrixReadOnly(p.transform).m41/w;}catch(_){}}
   hapticSelect();
   // Commit selection immediately: no timeout that can fire on a different screen.
+  if(capitalDesktop()&&!reduceMotion())motionUntil=Math.max(motionUntil,Date.now()+560);
   const result=done();
   const move=()=>{
     if(reduceMotion()||cur()!==screen||!Number.isFinite(from)||from===index)return;
@@ -3685,20 +4245,24 @@ let purified = {};        // отмеченные как очищенные вы
 const incomeCache = {};   // 'div|LKOH' / 'cpn|veb-59po' → { at, rows, err }
 const incomePending = {};
 const INCOME_TTL = 6 * 3600 * 1000;
+const incomeRetryTTL=c=>c.err?(/moex_empty_response|empty_response/.test(c.err)?600000:180000):INCOME_TTL;
 
 const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const lowerKeys = o => { const r = {}; for (const k in o) r[k.toLowerCase()] = o[k]; return r; };
 const fmtDay = iso => new Date(iso + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s?г\.$/, '');
 const RUB_CODES = ['RUB', 'SUR', 'RUR'];
 
+function incomeBlockOK(j,name,required){
+  const b=j?.[name];return Array.isArray(b?.columns)&&Array.isArray(b?.data)&&required.every(k=>b.columns.some(c=>String(c).toLowerCase()===k))&&b.data.every(r=>Array.isArray(r)&&r.length===b.columns.length);
+}
 async function fetchIncome(kind, a) {
   if (kind === 'div') {
-    const j = await moexJSON('https://iss.moex.com/iss/securities/' + a.ticker + '/dividends.json?iss.meta=off');
+    const j = await moexJSON('https://iss.moex.com/iss/securities/' + a.ticker + '/dividends.json?iss.meta=off',j=>incomeBlockOK(j,'dividends',['registryclosedate','value']));
     return issRows(j.dividends).map(lowerKeys)
       .filter(r => r.registryclosedate && r.value > 0 && RUB_CODES.includes(String(r.currencyid || 'RUB').toUpperCase()))
       .map(r => ({ date: String(r.registryclosedate).slice(0, 10), rec: String(r.registryclosedate).slice(0, 10), value: r.value }));
   }
-  const j = await moexJSON('https://iss.moex.com/iss/securities/' + a.moex.secid + '/bondization.json?iss.meta=off&iss.only=coupons');
+  const j = await moexJSON('https://iss.moex.com/iss/securities/' + a.moex.secid + '/bondization.json?iss.meta=off&iss.only=coupons',j=>incomeBlockOK(j,'coupons',['coupondate']));
   return issRows(j.coupons).map(lowerKeys).filter(r => r.coupondate).map(r => {
     const v = r.value_rub > 0 ? r.value_rub : r.value > 0 ? r.value : null;
     const date = String(r.coupondate).slice(0, 10);
@@ -3709,7 +4273,7 @@ async function fetchIncome(kind, a) {
 function ensureIncome(kind, a) {
   const key = kind + '|' + a.id;
   const c = incomeCache[key];
-  if (c && Date.now() - c.at < (c.err ? 120000 : INCOME_TTL)) return Promise.resolve(c);
+  if (c && Date.now() - c.at < incomeRetryTTL(c)) return Promise.resolve(c);
   if (!incomePending[key]) {
     incomePending[key] = fetchIncome(kind, a)
       .then(rows => (incomeCache[key] = { at: Date.now(), rows }))
@@ -3787,12 +4351,12 @@ function mountIncome() {
   if (name !== 'income' && name !== 'purify' && name !== 'home' && name !== 'analytics' && name !== 'passive') return;
   const need = incomeAssets().filter(({ a, kind }) => {
     const c = incomeCache[kind + '|' + a.id];
-    return !c || Date.now() - c.at >= (c.err ? 120000 : INCOME_TTL);
+    return !c || Date.now() - c.at >= incomeRetryTTL(c);
   });
   if (!need.length) return;
   Promise.all(need.map(n => ensureIncome(n.kind, n.a))).then(() => {
     const el = document.activeElement;
-    if (scrubbing || (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))) return;
+    if (scrubbing || (el && el.id!=='cap-asset-search' && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))) return;
     if (cur().name === name) requestDataRender();
   });
 }
@@ -3858,10 +4422,16 @@ function rawSync(sec, id, period) {
       if(c&&!c.err) {const r=normalizeHistory(c);if(r.t.length>=2)rawCache[key]={...c,...r};}
     } catch(e) {}
   }
+  if(!rawCache[key]&&period==='1M'&&sec!=='crypto'){
+    const year=rawSync(sec,id,'1Y'),now=Date.now(),from=now-30*86400000;
+    if(year&&!year.err&&now-year.at<RAW_TTL&&year.t.length>=210&&year.t[0]<=from&&year.t.at(-1)>=now-5*86400000){
+      const part=sliceDays(year,30);if(part.t.length>=2)rawCache[key]={at:year.at,...part};
+    }
+  }
   return rawCache[key];
 }
 const toCur=(sec,v,cu)=>sec==='crypto'&&cu==='rub'?conv(v,'usd','rub'):v;
-const isFresh = c => !!c && Date.now() - c.at < (c.err ? 120000 : RAW_TTL);
+const isFresh = c => !!c && (Date.now() < (c.retryAt||0) || Date.now() - c.at < (c.err ? 120000 : RAW_TTL));
 
 function downsample(t, v, max = 180) {
   if (t.length <= max) return { t, v };
@@ -3905,24 +4475,38 @@ async function fetchRaw(sec, a, period, cu) {
     });
   }
   const points=period==='1D'?dayWindow({t,v}):{t,v};
-  return downsample(points.t,points.v);
+  return downsample(points.t,points.v,period==='1Y'?400:180);
 }
 
-// --- крипта: сначала Bybit, затем Binance (у обеих мягкие лимиты), в крайнем случае CoinGecko через очередь ---
-let bybitOk = true;
+// История криптовалют: CoinGecko через очередь, затем Bybit, Binance и CryptoCompare.
+let bybitOk = true, bybitRetryAt=0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let cgChain = Promise.resolve();
-// CoinGecko бесплатно даёт мало запросов в минуту: шлём по одному, с паузой и одной повторной попыткой
+// No automatic immediate retry on 429. Share the cooldown with the current-price route.
 function cgFetch(url) {
-  const job = cgChain.then(() => fetchJSON(url)).catch(async () => { await sleep(5000); return fetchJSON(url); });
-  cgChain = job.catch(() => {}).then(() => sleep(1500));
+  const job = cgChain.then(()=>fetchJSON(url));
+  cgChain = job.then(()=>sleep(1500),()=>sleep(1500));
   return job;
 }
 const BYBIT_IV = { '1D': ['5', 289], '1W': ['60', 168], '1M': ['240', 180], '1Y': ['D', 365] };
-let binanceOk = true;
+let binanceOk = true, binanceRetryAt=0;
 const BINANCE_IV = { '1D': ['5m', 289], '1W': ['1h', 168], '1M': ['4h', 180], '1Y': ['1d', 365] };
 async function fetchCryptoHistory(a, period) {
-  if (a.bybit && bybitOk) {
+  const P=periodOf(period),g=histGroup(period);
+  let cgError=new Error(Date.now()<cgBlockedUntil?'rate_limited':'История криптовалюты временно недоступна');
+  // The live R5 check reached CoinGecko; the three alternatives failed. Use it first,
+  // while retaining every existing fallback and sharing a 30-day response for week/month.
+  if(Date.now()>=cgBlockedUntil&&Date.now()>=cgHistoryRetryAt)try{
+    const r=await histMemo('cg|'+a.cg+'|'+g,async()=>{
+      const j=await cgFetch('https://api.coingecko.com/api/v3/coins/'+a.cg+'/market_chart?vs_currency=usd&days='+(g==='day'?1:g==='h'?30:365));
+      const points=normalizeHistory({t:(j.prices||[]).map(x=>x[0]),v:(j.prices||[]).map(x=>x[1])});
+      if(points.t.length<2)throw new Error('empty_response');return points;
+    });
+    const part=period==='1D'?dayWindow(r):sliceDays(r,P.days);
+    if(part.t.length>=2)return part;
+    throw new Error('empty_response');
+  }catch(e){cgError=e;if(['network','timeout'].includes(marketError(e)))cgHistoryRetryAt=Date.now()+120000;}
+  if (a.bybit && (bybitOk||Date.now()>=bybitRetryAt)) {
     try {
       const [iv, limit] = BYBIT_IV[period] || BYBIT_IV['1M'];
       const j = await fetchJSON('https://api.bybit.com/v5/market/kline?category=spot&symbol=' + a.bybit + '&interval=' + iv + '&limit=' + limit);
@@ -3932,18 +4516,17 @@ async function fetchCryptoHistory(a, period) {
         const result={t:rows.map(r=>+r[0]+(period==='1D'?300000:0)),v:rows.map(r=>+r[4])};
         if(period!=='1D'||dayWindow(result).t.length>=2)return result;
       }
-    } catch (e) { bybitOk = false; }      // недоступен из этой сети — пробуем другие источники
+    } catch (e) { bybitOk = false; bybitRetryAt=Date.now()+120000; }      // недоступен из этой сети — пробуем другие источники
   }
-  if (a.bybit && binanceOk) {
+  if (a.bybit && (binanceOk||Date.now()>=binanceRetryAt)) {
     try {
       const [iv, limit] = BINANCE_IV[period] || BINANCE_IV['1M'];
       const rows = await fetchJSON('https://api.binance.com/api/v3/klines?symbol=' + a.bybit + '&interval=' + iv + '&limit=' + limit);
       if (Array.isArray(rows) && rows.length > 1) {const result={t:rows.map(r=>period==='1D'?(Number(r[6])||+r[0]+300000):+r[0]),v:rows.map(r=>+r[4])};if(period!=='1D'||dayWindow(result).t.length>=2)return result;}
-    } catch (e) { binanceOk = false; }
+    } catch (e) { binanceOk = false; binanceRetryAt=Date.now()+120000; }
   }
-  const P = periodOf(period), g = histGroup(period);
   // CryptoCompare: щедрые бесплатные лимиты, один запрос на две вкладки периода
-  if (ccOk && a.ticker) {
+  if ((ccOk||Date.now()>=ccRetryAt) && a.ticker) {
     try {
       const r = await histMemo('cc|' + a.ticker + '|' + g, async () => {
         const j = await fetchJSON('https://min-api.cryptocompare.com/data/v2/' + (g === 'd' ? 'histoday' : 'histohour')
@@ -3956,28 +4539,21 @@ async function fetchCryptoHistory(a, period) {
       });
       if(period!=='1D')return sliceDays(r,P.days);
       const day=dayWindow(r);if(day.t.length>=2)return day;
-    } catch (e) { if (e instanceof TypeError) ccOk = false; }   // сеть или CORS — источник недоступен целиком
+    } catch (e) { if(['network','timeout','HTTP 429'].includes(marketError(e))){ccOk=false;ccRetryAt=Date.now()+120000;} }
   }
-  // CoinGecko: отдельные внутридневные данные, общая история недели/месяца и годовая история.
-  const r = await histMemo('cg|' + a.cg + '|' + g, async () => {
-    const j = await cgFetch('https://api.coingecko.com/api/v3/coins/' + a.cg + '/market_chart?vs_currency=usd&days=' + (g === 'day' ? 1 : g === 'h' ? 30 : 365));
-    const out = { t: [], v: [] };
-    (j.prices || []).forEach(([ms, val]) => { if (val > 0) { out.t.push(ms); out.v.push(val); } });
-    return out;
-  });
-  return period==='1D'?dayWindow(r):sliceDays(r,P.days);
+  throw cgError;
 }
 
-let ccOk = true;
+let ccOk = true, ccRetryAt=0, cgHistoryRetryAt=0;
 const histGroup = period => (period === '1D'?'day':period === '1W' || period === '1M' ? 'h' : 'd');
 const histMemos = {};
 // Один запрос на группу периодов: повторные обращения в течение 15 минут получают тот же ответ
 function histMemo(key, fn) {
   const m = histMemos[key];
-  if (m && Date.now() - m.at < RAW_TTL) return m.p;
-  const p = fn();
-  histMemos[key] = { at: Date.now(), p };
-  p.catch(() => { delete histMemos[key]; });
+  if(m&&(m.pending||Date.now()-m.at<(m.failed?120000:RAW_TTL)))return m.p;
+  const entry={at:Date.now(),pending:true,failed:false,p:null};
+  const p=Promise.resolve().then(fn);entry.p=p;histMemos[key]=entry;
+  p.then(()=>{entry.at=Date.now();entry.pending=false;},()=>{entry.at=Date.now();entry.pending=false;entry.failed=true;});
   return p;
 }
 function sliceDays(r, days) {
@@ -4001,7 +4577,7 @@ function ensureRaw(n) {
       .catch(e => {
         // Не удалось обновить, но старая история есть — показываем её и пробуем снова через 2 минуты
         const old = rawCache[key];
-        if (old && !old.err && old.t.length) { old.at = Date.now() - RAW_TTL + 120000; return old; }
+        if (old && !old.err && old.t.length) { old.retryAt = Date.now()+120000; return old; }
         return (rawCache[key] = { at: Date.now(), t: [], v: [], err: true, msg: String(e && e.message || e) });
       })
       .finally(() => { delete rawPending[key]; });
@@ -4110,7 +4686,7 @@ function referenceSeries(period,cu,only) {
   const result=completeSeries(t,v,note);
   return {...result,reference:true};
 }
-function portfolioChartSeries(period,cu,only) {
+function portfolioChartSeries(period,cu,only,includeParts=false) {
   if(only?storageUnsafe.has(only):storageUnsafe.size)return {t:[],v:[],partial:true,note:"Портфель не полностью загружен. График недоступен."};
   // Trade records have dates, not times. A trade inside the day window cannot be placed on an intraday timeline.
   if(period==='1D'&&(only?[only]:SECTIONS).some(sec=>tradeRows(sec).some(p=>!NAMA.dateOK(p.d)||p.d>=isoDay(new Date(Date.now()-86400000))||p.sd&&p.sd>=isoDay(new Date(Date.now()-86400000))))) {
@@ -4118,6 +4694,7 @@ function portfolioChartSeries(period,cu,only) {
     return reference||{t:[],v:[],partial:true,note:'Для внутридневного графика нет достаточных котировок или точного времени сделок.'};
   }
   const b=buildPortfolio(period,cu),actual=only?b.bySec[only]:b.total;
+  if(includeParts&&!only)actual.capitalParts=capitalSeriesParts(actual,b);
   const incomplete=(only?[only]:SECTIONS).some(sec=>tradeRows(sec).some(p=>!NAMA.dateOK(p.d)||!hasHistory(sec,p.a&&findAsset(sec,p.a))));
   // Prefer known ownership history, unless only a tiny fragment survives or the underlying records are incomplete.
   if(!incomplete&&actual.v.length>=2&&(!actual.partial||actual.t.at(-1)-actual.t[0]>=periodOf(period).days*86400000/4))return actual;
@@ -4136,37 +4713,46 @@ function assetSeries(sec, a, period, cu) {
   const fresh=sec==='crypto'?cryptoFresh.has(a.id):moexQuoteCurrent(a.id);
   const at=period==='1D'?dailyQuoteTime(sec,a.id):now;
   if((period==='1D'?at!==null:fresh)&&live&&at>t.at(-1)){t.push(at);v.push(live);}
-  return completeSeries(t,v,'');
+  return completeSeries(t,v,raw.retryAt?'История из кеша; последнее обновление не удалось.':'');
 }
 
 function chartSpec(el) {
   const kind = el.dataset.chart, sec = el.dataset.sec, period = chartPeriod;
+  if(kind==='asset-spark'){const a=findAsset(sec,el.dataset.id),cu=sec==='crypto'?'usd':'rub',period='1M';return {kind,cur:cu,needs:a?[{sec,a,period,cur:cu}]:[],build:()=>a?assetSeries(sec,a,period,cu):null};}
   if (kind === 'asset') {
     const a = findAsset(sec, el.dataset.id), cu = dispCur(sec);
-    return { kind, cur: cu, needs: [{ sec, a, period, cur: cu }], build: () => assetSeries(sec, a, period, cu) };
+    return { kind, cur: cu, needs: a?[{ sec, a, period, cur: cu }]:[], build: () => a?assetSeries(sec, a, period, cu):null };
   }
   const cu = kind === 'section' ? dispCur(sec) : 'rub';
   const only = kind === 'portfolio' ? null : sec;
   if(only?storageUnsafe.has(only):storageUnsafe.size)return {kind,cur:cu,needs:[],build:()=>portfolioChartSeries(period,cu,only)};
   return {
     kind, cur: cu, needs: portfolioNeeds(period, cu, only),
-    build: () => portfolioChartSeries(period,cu,only)
+    build: () => portfolioChartSeries(period,cu,only,el.dataset.chartStyle==='capital')
   };
 }
 
+const desktopChartRequests=new WeakMap();
 function mountCharts() {
-  const animate = chartAnimate && !reduceMotion();
+  const desktop=capitalDesktop();
+  const animate = chartAnimate && !reduceMotion() && !desktop;
   chartAnimate = false;
   app.querySelectorAll('[data-chart]').forEach(el => {
     const spec = chartSpec(el);
+    const request={};if(desktop)desktopChartRequests.set(el,request);
     const cached = spec.needs.every(n => rawSync(n.sec, n.a.id, n.period, n.cur));
     const fresh = spec.needs.every(n => isFresh(rawSync(n.sec, n.a.id, n.period, n.cur)));
-    if (cached) drawAny(el, spec, animate); else el.classList.add('loading');
+    if (cached) drawAny(el, spec, animate); else {
+      el.classList.add('loading');
+      if(desktop&&el.matches('.chart')){
+        el.innerHTML='<div class="cap-loading-status" role="status">Загрузка истории котировок…</div>';
+      }
+    }
     if (fresh) return;
     Promise.all(spec.needs.map(ensureRaw)).then(() => {
-      if (!el.isConnected || scrubbing) return;
+      if (!el.isConnected || scrubbing || (desktop&&desktopChartRequests.get(el)!==request)) return;
       el.classList.remove('loading');
-      drawAny(el, spec, !cached && !reduceMotion());
+      drawAny(el, spec, !desktop && !cached && !reduceMotion());
     });
   });
 }
@@ -4178,12 +4764,13 @@ function drawAny(el, spec, animate) {
     if (!spec.needs.length) return chartNote(el, storageUnsafe.size?'Портфель не полностью загружен. График недоступен.':'Для активов, внесённых вручную, графика нет: у них нет истории цен.');
     if (bad.length === spec.needs.length) {
       const r = bad[0], src = spec.needs[0].sec === 'crypto' ? 'биржи и CoinGecko' : 'Мосбиржа';
+      if(r.msg==='moex_empty_response')return chartNote(el,'Мосбиржа не вернула свечи за выбранный период. Попробуйте другой период.');
       return chartNote(el, 'Не удалось загрузить историю цен (' + src + ': ' + (r.err ? r.msg : 'пустой ответ') + '). Попробуем снова через пару минут.');
     }
   }
   const s = spec.build();
   if (spec.kind === 'portfolio' || spec.kind === 'section' || spec.kind === 'asset') drawChart(el, s, spec.cur, animate);
-  else drawSpark(el, s);
+  else {drawSpark(el, s);if(spec.kind==='asset-spark'){if(s?.t?.length>=2)el.title='Цена: '+new Date(s.t[0]).toLocaleDateString('ru-RU')+' – '+new Date(s.t.at(-1)).toLocaleDateString('ru-RU')+' · '+spec.cur.toUpperCase();else {el.textContent='—';el.title='История цены недоступна';}}}
 }
 
 function chartNote(el, text) {
@@ -4213,6 +4800,7 @@ function markMotionChart(svg){if(!svg||reduceMotion())return;svg.classList.add('
 function drawChart(el, s, cu, animate) {
   el.classList.remove('loading');
   if (!s || s.v.length < 2) { chartNote(el,'Недостаточно исторических котировок для графика. '+(s?.note||'')); return; }
+  if(el.dataset.chartStyle==='capital'){drawCapitalChart(el,s,cu,animate);return;}
   if(el.dataset.chartStyle==='bars') {drawOliveBars(el,s,cu);if(animate)markMotionChart(el.querySelector('svg'));return;}
   const P = periodOf(chartPeriod);
   const W = Math.max(200, Math.round(el.clientWidth || 340)), H = +el.dataset.h || 160;
@@ -4366,8 +4954,12 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const el = document.activeElement;
-    if (scrubbing || (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))) return;
-    mountCharts();
+    if(scrubbing)return;
+    const changed=(document.documentElement.dataset.capital==='1')!==capitalDesktop();
+    const editing=el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+    if(editing&&!changed)return;
+    if(editing&&changed&&!el.id){el.addEventListener('blur',()=>{if((document.documentElement.dataset.capital==='1')!==capitalDesktop())render(false);},{once:true});return;}
+    if(changed){const id=editing?el.id:null,a=editing?el.selectionStart:null,b=editing?el.selectionEnd:null;render(false);const next=id?document.getElementById(id):null;if(next){next.focus({preventScroll:true});if(a!==null&&b!==null)try{next.setSelectionRange(a,b);}catch(_){}}}else mountCharts();
   }, 200);
 });
 
@@ -4408,10 +5000,10 @@ function toggleTheme() {
   if (btn) {
     const dark = themePref === 'dark';
     const label = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
-    btn.innerHTML = (dark ? ICON_SUN : ICON_MOON).replace('<svg', '<svg class="spin"');
-    btn.setAttribute('aria-label', label);
-    btn.title = label;
+    const buttons=capitalDesktop()?[...document.querySelectorAll('[data-act="theme"]')]:[btn];
+    for(const button of buttons){button.innerHTML=(dark?ICON_SUN:ICON_MOON).replace('<svg','<svg class="spin"');button.setAttribute('aria-label',label);button.title=label;}
   } else render(false);
+  if(capitalDesktop()&&app.querySelector('[data-chart-style=capital]'))mountCharts();
 }
 
 const ICON_EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -4436,7 +5028,7 @@ const ICON_SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path 
 // чтобы содержимое не заезжало под часы и под кнопки «Закрыть» и «⋯».
 const isPhone = () => inTelegram && ['ios', 'android', 'android_x'].includes(tg.platform);
 
-function measureNav(){const nav=document.getElementById('nav');if(nav&&nav.getBoundingClientRect){const h=nav.getBoundingClientRect().height;document.documentElement.style.setProperty('--nav-height',Math.ceil(h)+'px');}}
+function measureNav(){const nav=document.getElementById('nav');if(nav&&nav.getBoundingClientRect){const h=capitalDesktop()?0:nav.getBoundingClientRect().height;document.documentElement.style.setProperty('--nav-height',Math.ceil(h)+'px');}}
 function applyInsets() {
   if (!inTelegram) return;
   const safe = tg.safeAreaInset || {};
@@ -4454,6 +5046,59 @@ function goFullscreen() {
 // Запасной вариант: некоторые версии Telegram разрешают полный экран только после касания.
 document.addEventListener('click', () => { if (isPhone() && !tg.isFullscreen) goFullscreen(); }, { capture: true, once: true });
 
+
+// Request native Telegram fullscreen once, including narrow desktop windows.
+// Phone fullscreen behavior above is intentionally unchanged.
+const DESKTOP_FULLSCREEN_PLATFORMS = new Set(['tdesktop','macos','unigram','windows','linux']);
+const desktopTelegram = () => inTelegram && DESKTOP_FULLSCREEN_PLATFORMS.has(String(tg.platform).toLowerCase());
+const desktopFullscreenSupported = () => desktopTelegram() && atLeast('8.0') && typeof tg.requestFullscreen === 'function';
+const DESKTOP_EXPAND_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';
+const DESKTOP_COLLAPSE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/></svg>';
+let desktopFullPending=false, desktopFullManual=false, desktopFullUnavailable=false, desktopFullTimer=0, desktopFullStarted=false;
+function desktopFullscreenNotice(){
+  alertMsg('Telegram не смог изменить полноэкранный режим. Попробуйте развернуть окно приложения средствами Telegram или операционной системы.');
+}
+function syncDesktopFullscreenButton(){
+  if(!desktopTelegram())return;
+  const on=!!tg.isFullscreen;
+  const label=on?'Выйти из полноэкранного режима':'Развернуть на весь экран';
+  app.querySelectorAll('[data-act="desktop-fullscreen"]').forEach(b=>{
+    b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(on));
+    b.disabled=desktopFullPending;b.innerHTML=on?DESKTOP_COLLAPSE_ICON:DESKTOP_EXPAND_ICON;
+  });
+}
+function mountDesktopFullscreenButton(){
+  if(!desktopTelegram())return;
+  const b=document.createElement('button');b.type='button';b.className='icon-btn cap-fullscreen-btn';b.dataset.act='desktop-fullscreen';
+  const host=app.querySelector('.cap-header .cap-actions,.brandbar .bb-btns');
+  if(host)host.append(b);else {const row=document.createElement('div');row.className='cap-fullscreen-fallback';row.append(b);app.prepend(row);}
+  syncDesktopFullscreenButton();
+}
+function desktopFullscreenSettled(error){
+  const manual=desktopFullManual;
+  clearTimeout(desktopFullTimer);desktopFullPending=false;desktopFullManual=false;
+  if(error==='UNSUPPORTED')desktopFullUnavailable=true;
+  syncDesktopFullscreenButton();
+  if(manual&&error&&error!=='ALREADY_FULLSCREEN')desktopFullscreenNotice();
+}
+function desktopFullscreenRequest(manual=false){
+  if(!desktopTelegram()||desktopFullPending)return;
+  const exit=manual&&!!tg.isFullscreen;
+  if(!manual&&tg.isFullscreen)return;
+  if(!desktopFullscreenSupported()||desktopFullUnavailable||(exit&&typeof tg.exitFullscreen!=='function')){if(manual)desktopFullscreenNotice();return;}
+  desktopFullPending=true;desktopFullManual=manual;syncDesktopFullscreenButton();
+  // Some clients never return a fullscreen event. Unlock the button without retrying automatically.
+  desktopFullTimer=setTimeout(()=>desktopFullscreenSettled(tg.isFullscreen===!exit?null:'TIMEOUT'),3000);
+  try { if(exit)tg.exitFullscreen();else tg.requestFullscreen(); }
+  catch(e){desktopFullscreenSettled('FAILED');}
+}
+function initDesktopFullscreen(){
+  if(!desktopTelegram()||desktopFullStarted)return;
+  desktopFullStarted=true;
+  try{tg.onEvent('fullscreenChanged',()=>{desktopFullscreenSettled(null);applyInsets();});}catch(e){}
+  try{tg.onEvent('fullscreenFailed',e=>desktopFullscreenSettled(e?.error||'FAILED'));}catch(e){}
+  desktopFullscreenRequest();
+}
 
 // ---------- заставка ----------
 const SPLASH_BG = { light: '#222521', dark: '#222521' };
@@ -4578,6 +5223,7 @@ async function init() {
     try{tg.ready();}catch(e){}
     try{tg.expand();}catch(e){}
     goFullscreen();
+    initDesktopFullscreen();
     applyInsets();
     ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged']
       .forEach(ev => { try { tg.onEvent(ev, applyInsets); } catch (e) {} });
@@ -4603,8 +5249,8 @@ async function init() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-trans')));
   hideSplash().then(maybeOnboard);
   upd.then(v=>{if(v)showUpdateBar(v);});
-  setInterval(() => { if (!document.hidden) { refreshPrices(); retryReportOff(); } }, 30000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pricesAt||Date.now()-pricesAt.getTime()>30000)) refreshPrices();});
+  setInterval(() => { if (!document.hidden) { refreshPrices(); retryReportOff(); } }, 60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pricesAt||Date.now()-pricesAt.getTime()>60000)) refreshPrices();});
   window.addEventListener('online',()=>{if(!document.hidden) refreshPrices();retryReportOff();});
   setInterval(() => { if (!document.hidden) findUpdate().then(n => { if (n) showUpdateBar(n); }); }, 20 * 60 * 1000);
   }catch(e){console.error('NAMA startup:',e?.name||'error');showLock('offline');}
