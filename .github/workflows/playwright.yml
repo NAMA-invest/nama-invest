@@ -31,6 +31,7 @@ jobs:
           from pathlib import Path
           from urllib.parse import urlsplit, parse_qs
           import json, os, time
+          from datetime import datetime, timezone, timedelta
           from playwright.sync_api import sync_playwright
           root=Path.cwd()
           STOCKS='YDEX LKOH MDMG TATN NVTK MAGN NLMK ALRS ASTR AQUA CHMF HEAD POSI'.split()
@@ -44,7 +45,14 @@ jobs:
               def moex(path):
                   state['calls'].append(path)
                   if state['mode']=='offline': return None
-                  if 'candles' in path:return {'candles':block(['begin','close'],[['2026-11-27 12:00:00',100],['2026-11-28 12:00:00',120]])}
+                  if 'candles' in path:
+                      now=datetime.now(timezone(timedelta(hours=3))).replace(minute=0,second=0,microsecond=0)
+                      step=timedelta(hours=1) if 'interval=60' in path else timedelta(days=1)
+                      rows=[]
+                      for i in range(25,0,-1):
+                          end=now-step*(i-1)
+                          rows.append([(end-step).strftime('%Y-%m-%d %H:%M:%S'),end.strftime('%Y-%m-%d %H:%M:%S'),100+(25-i)])
+                      return {'candles':block(['begin','end','close'],rows)}
                   if 'dividends' in path:return {'dividends':block(['value'],[])}
                   if 'bondization' in path:return {'coupons':block(['value'],[])}
                   if '/bonds/' in path:return {'securities':block(['SECID','FACEVALUE','PREVPRICE'],[['RU000A10FAP5',1000,100]]),'marketdata':block(['SECID','LAST'],[['RU000A10FAP5',100.51]])}
@@ -69,7 +77,12 @@ jobs:
                       else:r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'status':'approved','ok':True})
                   elif u.hostname=='iss.moex.com':
                       d=moex(u.path+'?'+u.query);r.fulfill(headers={'Access-Control-Allow-Origin':'*'},status=200 if d else 503,json=d or {})
+                  elif u.hostname=='api.bybit.com':
+                      now=int(time.time()*1000)//300000*300000
+                      r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'retCode':0,'result':{'list':[[str(now-i*300000),'1','2','1',str(1+i/1000)] for i in range(289)]}})
                   elif u.hostname=='api.coingecko.com':
+                      if 'market_chart' in u.path:
+                          now=int(time.time()*1000);r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'prices':[[now-i*300000,1+i/1000] for i in range(288,0,-1)]});return
                       ids=parse_qs(u.query).get('ids',[''])[0].split(',');r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={i:{'rub':100,'usd':1,'rub_24h_change':2,'usd_24h_change':2} for i in ids})
                   elif u.hostname=='www.cbr-xml-daily.ru':r.fulfill(headers={'Access-Control-Allow-Origin':'*'},status=200 if state['fx_direct'] else 503,json=fx() if state['fx_direct'] else {})
                   elif r.request.resource_type=='image':r.fulfill(status=404,body='')
@@ -79,7 +92,7 @@ jobs:
               print('startup',round(startup,2),flush=True);assert startup<8.0
               assert page.evaluate('Math.max(...__reads.slice(0,12).map(x=>x[1]))-Math.min(...__reads.slice(0,12).map(x=>x[1]))')<100
               page.wait_for_function('moexFresh.size===14&&!refreshing',timeout=20000)
-              assert page.evaluate('APP_VERSION')=='2.5.4'
+              assert page.evaluate('APP_VERSION')=='3.0.0'
               # getItems on newer Telegram SDK: one request, no per-key calls.
               page.evaluate("""()=>{window.__bulk=0;const cs=Telegram.WebApp.CloudStorage;cs.getItems=(keys,cb)=>{__bulk++;const result=Object.fromEntries(keys.map(k=>[k,k==='pf_stocks'?JSON.stringify(pf.stocks):k==='pf_sukuk'?JSON.stringify(pf.sukuk):'']));setTimeout(()=>cb(null,result),20)}}""")
               prior=page.evaluate('__reads.length');page.evaluate('loadAll()');assert page.evaluate('__bulk')==1 and page.evaluate('__reads.length')==prior;assert page.evaluate('pf.stocks.length')==2
@@ -92,11 +105,31 @@ jobs:
                   page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)');page.wait_for_timeout(30)
                   x=page.evaluate('''()=>{const nav=document.querySelector('nav'),y=nav.getBoundingClientRect().top-2;let el=document.elementFromPoint(innerWidth/2,y);while(el&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)')el=el.parentElement;return {bg:getComputedStyle(el||document.body).backgroundColor,panel:getComputedStyle(document.body).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth};}''')
                   assert x['bg']==x['panel'],(page.evaluate('cur().name'),x);assert not x['overflow'],x
+              def check_overlap():
+                  page.evaluate('window.scrollTo(0,0)')
+                  r=page.evaluate("""async()=>{
+                    const top=document.querySelector('#app > .olive-top'),sheet=document.querySelector('#app > .olive-sheet'),nav=document.querySelector('#nav');
+                    if(!top||!sheet)return null;
+                    const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    await settle();
+                    const a=top.getBoundingClientRect(),b=sheet.getBoundingClientRect(),n=nav.getBoundingClientRect();
+                    const samples=[];
+                    for(const y of [1,20,80,40,0]){
+                      window.scrollTo(0,y);await settle();
+                      const t=top.getBoundingClientRect(),s=sheet.getBoundingClientRect(),v=nav.getBoundingClientRect();
+                      const hit=document.elementFromPoint(innerWidth/2,Math.max(1,s.top+5));
+                      samples.push({y,scroll:window.scrollY,top:t.top-a.top,sheet:s.top-b.top,nav:v.top-n.top,above:!!hit&&sheet.contains(hit)});
+                    }
+                    return samples;
+                  }""")
+                  assert r is not None, page.evaluate('cur().name')
+                  for s in r:
+                      assert abs(s['scroll']-s['y'])<2 and abs(s['top'])<1 and abs(s['sheet']+s['scroll'])<2 and abs(s['nav'])<1 and s['above'], (page.evaluate('cur().name'),s)
               count=0
               for theme in ['light','dark']:
                   if page.evaluate('currentTheme()')!=theme:page.locator('[data-act="theme"]').first.click()
                   for tab in ['home','assets','analytics','trades','other','stocks','sukuk','crypto','cash']:
-                      page.evaluate(f"tab('{tab}')");assert page.evaluate('cur().name')==tab;check_bottom();count+=1
+                      page.evaluate(f"tab('{tab}')");assert page.evaluate('cur().name')==tab;check_overlap();check_bottom();count+=1
                   for name in ['committee','zakat','purify','income','passive','report','lessons','guide','choose-add']:
                       page.evaluate(f"go('{name}')");assert page.locator('#app').inner_text().strip();check_bottom();count+=1;page.evaluate('back()')
               assert page.evaluate('__chrome.bg')=='#111111'
@@ -104,9 +137,32 @@ jobs:
               # First group is the sole owned asset, separate from the catalog below.
               mine=page.locator('.olive-sheet .group').first
               assert mine.locator('button[data-go="asset"]').count()==1;assert '5 шт.' in mine.inner_text()
-              mine.locator('button[data-go="asset"]').click();assert page.locator('.asset-position-summary').inner_text().find('5 акций')>=0;assert page.locator('.asset-lot').count()==2
+              mine.locator('button[data-go="asset"]').click();assert page.locator('.asset-position-summary').inner_text().find('5 акций')>=0;assert page.locator('.asset-lot').count()==2;check_overlap()
               page.locator('.asset-lot [data-go="edit"]').first.click();assert page.locator('#f-q').input_value()=='2';check_bottom();page.evaluate('back()')
               page.locator('.asset-lot [data-go="sell"]').first.click();assert page.locator('#sale-q').is_visible();check_bottom();page.evaluate('back()')
+              # Intraday history: correct order, real hourly candles, five-minute crypto, exact rolling window.
+              page.evaluate("tab('home')")
+              assert page.locator('.seg-period button').all_text_contents()==['1Д','1Н','1М','1Г']
+              for theme in ['light','dark']:
+                  if page.evaluate('currentTheme()')!=theme:page.locator('[data-act="theme"]').first.click()
+                  for period in ['1D','1W','1M','1Y','1D']:
+                      page.locator(f'.seg-period [data-v="{period}"]').click()
+                      page.wait_for_function(f"chartPeriod==='{period}'")
+                      assert page.locator(f'.seg-period [data-v="{period}"]').get_attribute('aria-pressed')=='true'
+                  page.wait_for_function("rawSync('stocks','LKOH','1D')?.t?.length>=2 && !!document.querySelector('.home-chart-axis')",timeout=15000)
+                  assert page.evaluate("(()=>{const r=rawSync('stocks','LKOH','1D');return r.t.every(t=>t>=Date.now()-86400000-3000&&t<=Date.now())})()")
+                  assert all(':' in t for t in page.locator('.home-chart-axis span').all_text_contents())
+                  for tabname in ['stocks','sukuk']:
+                      page.evaluate(f"tab('{tabname}')")
+                      assert page.locator('.seg-period button').all_text_contents()==['1Д','1Н','1М','1Г']
+                  page.evaluate("tab('crypto');go('asset',{sec:'crypto',id:'BTC'})")
+                  assert page.locator('.seg-period button').all_text_contents()==['1Д','1Н','1М','1Г']
+                  page.evaluate("tab('home')")
+              assert any('candles.json' in x and 'interval=60' in x for x in state['calls'])
+              assert page.evaluate("(async()=>{const r=await fetchRaw('crypto',CATALOG.crypto[0],'1D');return r.t.length>100&&r.t.every(t=>t>=Date.now()-86400000&&t<=Date.now())})()")
+              assert page.evaluate("(async()=>{const r=await fetchRaw('crypto',CATALOG.crypto.find(a=>a.id==='USDT'),'1D');return r.t.length>100})()")
+              assert page.evaluate("(()=>{const n=Date.now();const r=dayWindow({t:[n-86400001,n-1,n+1],v:[1,2,3]},n);return r.v.length===1&&r.v[0]===2})()")
+              print('Daily graph periods, axes and intraday sources OK',flush=True)
               for mode in ['batch_fail','direct','offline']:
                   state['mode']=mode;page.evaluate('refreshPrices()');page.wait_for_function('!refreshing',timeout=25000)
                   if mode=='offline':assert page.evaluate('priceErr.moex && prices.LKOH===125 && moexFresh.size===0 && moexProblem.length>0')
