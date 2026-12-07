@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-RksSQcMzleHMan7oZL5AbBEY83zS2Mev7M3tZgnBpE4=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-+DtHODQg/UIN4X9RaPlG5qwY5B8jsHJHcPrShcj7US8=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -743,7 +743,7 @@ main.olive-split{padding:0 0 calc(80px + max(env(safe-area-inset-bottom),var(--b
 .olive-top{padding:calc(16px + var(--top-inset,0px)) 22px 22px;background:#222521;color:#F8F8F0;--text:#F8F8F0;--hint:#B9BEB0;--line:#454A3F;--bg:#222521;--bg2:#343A30;--card:#343A30;--gold:#BFCB91;--up:#C8D6A0;--down:#F0A4A4;--warn:#E6C58A;}
 .olive-top .brandbar{margin-bottom:20px;}.olive-top .logo em{color:#BFCB91;}.olive-top .icon-btn{background:#343A30;color:#F8F8F0;border:1px solid #454A3F;}
 .olive-top h1{color:#F8F8F0;margin:0 0 7px;}.olive-top .big{color:#F8F8F0;}.olive-top .hero{padding:0;background:transparent;margin:0;border-radius:0;overflow:visible;}.olive-top .hero .big{margin:5px 0 5px;}.olive-top .home-hero .big{text-align:left;font-size:clamp(36px,10.3vw,53px);letter-spacing:-2px;}.olive-top .home-hero .big .currency{font-size:.72em;}.olive-top .home-hero .hero-top{align-items:flex-start;justify-content:space-between;flex-direction:row;gap:10px;}.olive-top .home-hero .sub-line{text-align:left;}.olive-top .chart{margin:16px 0 9px;}.olive-top .seg::before{background:#BFCB91;}.olive-top .seg button{color:#D2D5C9;}html[data-theme] .olive-top .seg button.on{color:#222521;}.olive-top .hint{color:#B9BEB0;}
-.olive-top.sticky-top{position:sticky;top:calc(-1 * var(--top-inset,0px));z-index:0;}
+.olive-top.sticky-top{position:sticky;top:0;z-index:0;}
 .olive-sheet{position:relative;z-index:1;background:var(--panel);color:var(--text);border-radius:28px 28px 0 0;padding:20px 20px 28px;min-height:calc(100dvh - 82px - max(env(safe-area-inset-bottom),var(--bottom-inset,0px)));}
 .olive-sheet::before{content:'';display:block;width:32px;height:4px;border-radius:5px;background:var(--line);margin:-8px auto 16px;}
 .olive-sheet .group.flat{border:0;border-radius:0;background:transparent;}.olive-sheet .flat .row{padding-left:0;padding-right:0;}.olive-sheet .flat .row .right{font-size:15px;}
@@ -1182,6 +1182,16 @@ nav{background:var(--panel);}
 #nav button svg>*{transform-box:fill-box;transform-origin:center;transition:transform 150ms var(--motion-ease);}
 #nav button:is(:active,.nama-pressed) svg>*{transform:scale(.97);transition-duration:100ms;}
 @media(prefers-reduced-motion:reduce){#nav.motion-track-active>button.on svg,:is(.olive-section-tabs,.olive-filter,.an-tabs).motion-track-active>button:is(.on,[aria-pressed=true]){background-color:#BFCB91!important;}#nav button svg>*{transform:none!important;}}
+
+/* 2.5.6: native sheet overlap on every split screen (base 2.5.4).
+   Keep the upper surface stationary from the first pixel of scroll.
+   The opaque lower surface stays above it, including on short screens.
+   Normal forms and their sticky action bars remain unchanged. */
+main.olive-split{isolation:isolate;}
+main.olive-split>.olive-top{position:sticky;top:0;z-index:0;}
+main.olive-split>.olive-sheet{position:relative;z-index:1;min-height:calc(100vh - var(--top-inset,0px));min-height:calc(100dvh - var(--top-inset,0px));}
+/* Older WebKit: an overflow:hidden body would become the sticky containing scroller. */
+@supports not (overflow:clip){html[data-split="1"]{overflow-x:hidden;}html[data-split="1"] body{overflow-x:visible;}}
 </style>
 </head>
 <body>
@@ -1306,7 +1316,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '2.5.4';
+const APP_VERSION = '2.5.7';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -3805,15 +3815,15 @@ function incomeRow(e) {
 
 // ---------- графики ----------
 const PERIODS = [
+  { id: '1D', label: '1Д', days: 1, word: 'За 24 часа' },
   { id: '1W', label: '1Н', days: 7,   word: 'За неделю' },
   { id: '1M', label: '1М', days: 30,  word: 'За месяц' },
-  { id: '3M', label: '3М', days: 90,  word: 'За 3 месяца' },
   { id: '1Y', label: '1Г', days: 365, word: 'За год' }
 ];
 let chartPeriod = '1M';
 let chartAnimate = false;
 let scrubbing = false;
-const periodOf = id => PERIODS.find(p => p.id === id) || PERIODS[1];
+const periodOf = id => PERIODS.find(p => p.id === id) || PERIODS.find(p => p.id === '1M');
 const faceValues = {};
 const rawCache = {};        // история цен: ключ → { at, t: [мс], v: [цены] }
 const rawPending = {};
@@ -3860,25 +3870,42 @@ function downsample(t, v, max = 180) {
   return { t: T, v: V };
 }
 
+// The day chart is a rolling 24-hour window, with genuine intraday observations.
+function dayWindow(raw, now=Date.now()) {
+  const r=normalizeHistory(raw), t=[],v=[];
+  for(let i=0;i<r.t.length;i++) if(r.t[i]>=now-86400000&&r.t[i]<=now){t.push(r.t[i]);v.push(r.v[i]);}
+  return {t,v};
+}
+function chartRaw(sec,id,period) {
+  const raw=rawSync(sec,id,period);
+  return period==='1D'&&raw&&!raw.err?{...raw,...dayWindow(raw)}:raw;
+}
+function chartHistoryAge(sec,period) {return period==='1D'?(sec==='crypto'?2*3600000:86400000):(sec==='crypto'?2*86400000:5*86400000);}
+function dailyQuoteTime(sec,id) {
+  const at=sec==='crypto'?(cryptoFresh.has(id)&&cryptoVerified.has(id)?cryptoAt[id]:null):(moexFresh.has(id)&&!moexPrevious.has(id)?moexQuoteAt.get(id):null);
+  return Number.isFinite(at)&&at>=Date.now()-86400000&&at<=Date.now()?at:null;
+}
 async function fetchRaw(sec, a, period, cu) {
   const P = periodOf(period);
   const t = [], v = [];
   if (sec === 'crypto') {
     const r = await fetchCryptoHistory(a, period);
-    return downsample(r.t, r.v);
+    const points=period==='1D'?dayWindow(r):r;
+    return downsample(points.t, points.v);
   } else {
-    const from = new Date(Date.now() - P.days * 86400000).toISOString().slice(0, 10);
+    const from = period==='1D'?mskDay(Date.now()-86400000):new Date(Date.now() - P.days * 86400000).toISOString().slice(0, 10);
     const base = sec === 'stocks'
       ? 'https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/' + a.ticker
       : 'https://iss.moex.com/iss/engines/stock/markets/bonds/boards/' + a.moex.board + '/securities/' + a.moex.secid;
-    const j = await moexJSON(base + '/candles.json?from=' + from + '&interval=' + (period === '1W' ? 60 : 24) + '&iss.meta=off',j=>issRows(j.candles).some(r=>firstPositive(r.close)));
+    const j = await moexJSON(base + '/candles.json?from=' + from + '&interval=' + (period === '1D' || period === '1W' ? 60 : 24) + '&iss.meta=off',j=>issRows(j.candles).some(r=>firstPositive(r.close)));
     const k = sec === 'sukuk' ? (faceValues[a.id] || 1000) / 100 : 1;    // сукук: % от номинала → рубли
     issRows(j.candles).forEach(r => {
-      const ms = Date.parse(String(r.begin).replace(' ', 'T') + '+03:00');
+      const ms = period==='1D'? (r.end?Date.parse(String(r.end).replace(' ', 'T')+'+03:00'):Date.parse(String(r.begin).replace(' ', 'T')+'+03:00')+3600000):Date.parse(String(r.begin).replace(' ', 'T') + '+03:00');
       if (r.close > 0 && isFinite(ms)) { t.push(ms); v.push(r.close * k); }
     });
   }
-  return downsample(t, v);
+  const points=period==='1D'?dayWindow({t,v}):{t,v};
+  return downsample(points.t,points.v);
 }
 
 // --- крипта: сначала Bybit, затем Binance (у обеих мягкие лимиты), в крайнем случае CoinGecko через очередь ---
@@ -3891,9 +3918,9 @@ function cgFetch(url) {
   cgChain = job.catch(() => {}).then(() => sleep(1500));
   return job;
 }
-const BYBIT_IV = { '1W': ['60', 168], '1M': ['240', 180], '3M': ['D', 90], '1Y': ['D', 365] };
+const BYBIT_IV = { '1D': ['5', 289], '1W': ['60', 168], '1M': ['240', 180], '1Y': ['D', 365] };
 let binanceOk = true;
-const BINANCE_IV = { '1W': ['1h', 168], '1M': ['4h', 180], '3M': ['1d', 90], '1Y': ['1d', 365] };
+const BINANCE_IV = { '1D': ['5m', 289], '1W': ['1h', 168], '1M': ['4h', 180], '1Y': ['1d', 365] };
 async function fetchCryptoHistory(a, period) {
   if (a.bybit && bybitOk) {
     try {
@@ -3902,7 +3929,8 @@ async function fetchCryptoHistory(a, period) {
       const list = (j && j.retCode === 0 && j.result && j.result.list) || [];
       if (list.length > 1) {
         const rows = list.slice().reverse();
-        return { t: rows.map(r => +r[0]), v: rows.map(r => +r[4]) };
+        const result={t:rows.map(r=>+r[0]+(period==='1D'?300000:0)),v:rows.map(r=>+r[4])};
+        if(period!=='1D'||dayWindow(result).t.length>=2)return result;
       }
     } catch (e) { bybitOk = false; }      // недоступен из этой сети — пробуем другие источники
   }
@@ -3910,7 +3938,7 @@ async function fetchCryptoHistory(a, period) {
     try {
       const [iv, limit] = BINANCE_IV[period] || BINANCE_IV['1M'];
       const rows = await fetchJSON('https://api.binance.com/api/v3/klines?symbol=' + a.bybit + '&interval=' + iv + '&limit=' + limit);
-      if (Array.isArray(rows) && rows.length > 1) return { t: rows.map(r => +r[0]), v: rows.map(r => +r[4]) };
+      if (Array.isArray(rows) && rows.length > 1) {const result={t:rows.map(r=>period==='1D'?(Number(r[6])||+r[0]+300000):+r[0]),v:rows.map(r=>+r[4])};if(period!=='1D'||dayWindow(result).t.length>=2)return result;}
     } catch (e) { binanceOk = false; }
   }
   const P = periodOf(period), g = histGroup(period);
@@ -3918,29 +3946,30 @@ async function fetchCryptoHistory(a, period) {
   if (ccOk && a.ticker) {
     try {
       const r = await histMemo('cc|' + a.ticker + '|' + g, async () => {
-        const j = await fetchJSON('https://min-api.cryptocompare.com/data/v2/' + (g === 'h' ? 'histohour' : 'histoday')
-          + '?fsym=' + encodeURIComponent(a.ticker) + '&tsym=USD&limit=' + (g === 'h' ? 720 : 365));
+        const j = await fetchJSON('https://min-api.cryptocompare.com/data/v2/' + (g === 'd' ? 'histoday' : 'histohour')
+          + '?fsym=' + encodeURIComponent(a.ticker) + '&tsym=USD&limit=' + (g === 'day' ? 25 : g === 'h' ? 720 : 365));
         const rows = (j && j.Response === 'Success' && j.Data && j.Data.Data) || [];
         const out = { t: [], v: [] };
-        rows.forEach(x => { if (x.close > 0) { out.t.push(x.time * 1000); out.v.push(x.close); } });
+        rows.forEach(x => { if (x.close > 0) { out.t.push(x.time * 1000+(g==='day'?3600000:0)); out.v.push(x.close); } });
         if (out.t.length < 2) throw new Error('нет данных');
         return out;
       });
-      return sliceDays(r, P.days);
+      if(period!=='1D')return sliceDays(r,P.days);
+      const day=dayWindow(r);if(day.t.length>=2)return day;
     } catch (e) { if (e instanceof TypeError) ccOk = false; }   // сеть или CORS — источник недоступен целиком
   }
-  // CoinGecko: 30 дней по часам закрывают 1Н и 1М, год по дням — 3М и 1Г. Так запросов вдвое меньше.
+  // CoinGecko: отдельные внутридневные данные, общая история недели/месяца и годовая история.
   const r = await histMemo('cg|' + a.cg + '|' + g, async () => {
-    const j = await cgFetch('https://api.coingecko.com/api/v3/coins/' + a.cg + '/market_chart?vs_currency=usd&days=' + (g === 'h' ? 30 : 365));
+    const j = await cgFetch('https://api.coingecko.com/api/v3/coins/' + a.cg + '/market_chart?vs_currency=usd&days=' + (g === 'day' ? 1 : g === 'h' ? 30 : 365));
     const out = { t: [], v: [] };
     (j.prices || []).forEach(([ms, val]) => { if (val > 0) { out.t.push(ms); out.v.push(val); } });
     return out;
   });
-  return sliceDays(r, P.days);
+  return period==='1D'?dayWindow(r):sliceDays(r,P.days);
 }
 
 let ccOk = true;
-const histGroup = period => (period === '1W' || period === '1M' ? 'h' : 'd');
+const histGroup = period => (period === '1D'?'day':period === '1W' || period === '1M' ? 'h' : 'd');
 const histMemos = {};
 // Один запрос на группу периодов: повторные обращения в течение 15 минут получают тот же ответ
 function histMemo(key, fn) {
@@ -4028,8 +4057,8 @@ function buildPortfolio(period,cu) {
       for(const p of lots){
         const held=NAMA.held(p,day,today);if(held===null)return null;if(!held)continue;if(i<N-1&&!NAMA.dateOK(p.d))return null;
         let price;
-        if(i===N-1){price=livePrice(p.a,c);if(price==null){if(posCur(p)!==c&&!Number.isFinite(conv(1,posCur(p),c)))return null;price=conv(p.p,posCur(p),c);}}
-        else {const raw=p.a?rawSync(sec,p.a,period):null;const h=NAMA.historical(raw,ms,sec==='crypto'?2*86400000:5*86400000);price=h===null?null:toCur(sec,h,c);}
+        if(i===N-1&&period!=='1D'){price=livePrice(p.a,c);if(price==null){if(posCur(p)!==c&&!Number.isFinite(conv(1,posCur(p),c)))return null;price=conv(p.p,posCur(p),c);}}
+        else {const raw=p.a?chartRaw(sec,p.a,period):null;const h=NAMA.historical(raw,ms,chartHistoryAge(sec,period));price=h===null?null:toCur(sec,h,c);}
         if(price===null||!Number.isFinite(price)||price<0)return null;
         total+=p.q*price;
       }
@@ -4040,7 +4069,7 @@ function buildPortfolio(period,cu) {
   }
   const total=t.map((_,i)=>SECTIONS.every(sec=>Number.isFinite(all[sec][i]))?SECTIONS.reduce((n,sec)=>n+all[sec][i],0):null);
   const fxNote=tradeRows('crypto').length?'Крипто в ₽ по текущему курсу. ':'';
-  return {total:completeSeries(t,total,'Без денежных остатков. '+fxNote+'Последняя точка может использовать сохранённые цены. '),bySec};
+  return {total:completeSeries(t,total,'Без денежных остатков. '+fxNote+(period==='1D'?'По внутридневным котировкам за 24 часа. ':'Последняя точка может использовать сохранённые цены. ')),bySec};
 }
 
 // A separate reference series for existing positions when actual ownership history is incomplete.
@@ -4052,7 +4081,7 @@ function referenceSeries(period,cu,only) {
     if(only&&sec!==only)continue;
     for(const p of pf[sec]) {
       totalLots++;
-      const a=p.a&&findAsset(sec,p.a),raw=a&&rawSync(sec,a.id,period);
+      const a=p.a&&findAsset(sec,p.a),raw=a&&chartRaw(sec,a.id,period);
       if(!hasHistory(sec,a)||!raw||raw.err||raw.t.length<2||!(p.q>0)||!Number.isFinite(p.q)||(sec==='crypto'&&cu==='rub'&&!Number.isFinite(conv(1,'usd','rub')))){excluded++;continue;}
       const key=sec+'|'+a.id;
       if(!groups.has(key))groups.set(key,{sec,raw,q:0});
@@ -4068,7 +4097,7 @@ function referenceSeries(period,cu,only) {
   const v=t.map(ms=>{
     let total=0;
     for(const g of list){
-      const price=NAMA.historical(g.raw,ms,g.sec==='crypto'?2*86400000:5*86400000);
+      const price=NAMA.historical(g.raw,ms,chartHistoryAge(g.sec,period));
       if(price===null)return null;
       const x=toCur(g.sec,price,cu);if(!Number.isFinite(x))return null;
       total+=x*g.q;
@@ -4083,6 +4112,11 @@ function referenceSeries(period,cu,only) {
 }
 function portfolioChartSeries(period,cu,only) {
   if(only?storageUnsafe.has(only):storageUnsafe.size)return {t:[],v:[],partial:true,note:"Портфель не полностью загружен. График недоступен."};
+  // Trade records have dates, not times. A trade inside the day window cannot be placed on an intraday timeline.
+  if(period==='1D'&&(only?[only]:SECTIONS).some(sec=>tradeRows(sec).some(p=>!NAMA.dateOK(p.d)||p.d>=isoDay(new Date(Date.now()-86400000))||p.sd&&p.sd>=isoDay(new Date(Date.now()-86400000))))) {
+    const reference=referenceSeries(period,cu,only);
+    return reference||{t:[],v:[],partial:true,note:'Для внутридневного графика нет достаточных котировок или точного времени сделок.'};
+  }
   const b=buildPortfolio(period,cu),actual=only?b.bySec[only]:b.total;
   const incomplete=(only?[only]:SECTIONS).some(sec=>tradeRows(sec).some(p=>!NAMA.dateOK(p.d)||!hasHistory(sec,p.a&&findAsset(sec,p.a))));
   // Prefer known ownership history, unless only a tiny fragment survives or the underlying records are incomplete.
@@ -4093,14 +4127,15 @@ function portfolioChartSeries(period,cu,only) {
 }
 
 function assetSeries(sec, a, period, cu) {
-  const raw = rawSync(sec, a.id, period);
+  const raw = chartRaw(sec, a.id, period);
   if (!raw || !raw.t.length) return null;
   if(sec==='crypto'&&cu==='rub'&&!Number.isFinite(conv(1,'usd','rub')))return null;
   const valid=normalizeHistory(raw);
   const t=valid.t.slice(), v=valid.v.map(x=>toCur(sec,x,cu));
   const live=livePrice(a.id,cu),now=Date.now();
   const fresh=sec==='crypto'?cryptoFresh.has(a.id):moexQuoteCurrent(a.id);
-  if(fresh&&live&&now>t.at(-1)){t.push(now);v.push(live);}
+  const at=period==='1D'?dailyQuoteTime(sec,a.id):now;
+  if((period==='1D'?at!==null:fresh)&&live&&at>t.at(-1)){t.push(at);v.push(live);}
   return completeSeries(t,v,'');
 }
 
@@ -4159,6 +4194,7 @@ function chartNote(el, text) {
 
 function fmtDate(ms, withTime) {
   const d = new Date(ms);
+  if(chartPeriod==='1D'&&!withTime)return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   const o = { day: 'numeric', month: 'short' };
   if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
   else if (chartPeriod === '1Y') o.year = 'numeric';
@@ -4216,7 +4252,7 @@ function drawChart(el, s, cu, animate) {
     cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
     dot.setAttribute('cx', x); dot.setAttribute('cy', y);
     a.className = 'cm-a strong'; a.textContent = el.dataset.chart === 'asset' ? money(s.v[idx], cu) : pv(money0(s.v[idx], cu));
-    b.className = 'cm-b hint'; b.textContent = fmtDate(s.t[idx], P.id === '1W' || P.id === '1M');
+    b.className = 'cm-b hint'; b.textContent = fmtDate(s.t[idx], P.id === '1D' || P.id === '1W' || P.id === '1M');
   };
   const indexAt = e => {
     const r = svg.getBoundingClientRect();
@@ -4274,7 +4310,7 @@ function drawOliveBars(el,s,cu){
   const svg=el.querySelector('svg'),cross=svg.querySelector('.c-cross'),marker=svg.querySelector('.bar-marker'),a=el.querySelector('.cm-a'),b=el.querySelector('.cm-b'),nodes=[...svg.querySelectorAll('.bar')],resetBtn=el.querySelector('.home-chart-reset');let idx=n-1,active=null;
   svg.setAttribute('aria-label',P.word+': '+hid(signedMoney0(change,cu))+'. '+(floor>0?'Детальная шкала выше нуля. ':'Шкала от нуля. ')+'Стрелки для выбора даты; Escape для сброса.');
   const idle=()=>{resetBtn.hidden=true;idx=n-1;nodes.forEach(q=>q.classList.remove('selected'));cross.setAttribute('visibility','hidden');marker.setAttribute('visibility','hidden');a.className='cm-a hint';a.textContent=s.reference?'Справочная динамика':'Изменение стоимости';b.className='cm-b '+tone(change);b.textContent=hid(signedMoney0(change,cu));};
-  const show=(i,remember=true)=>{idx=Math.max(0,Math.min(n-1,i));if(remember)oliveBarChoice={period:P.id,t:sample.t[idx]};resetBtn.hidden=false;nodes.forEach((q,j)=>q.classList.toggle('selected',j===idx));cross.setAttribute('x1',x(idx));cross.setAttribute('x2',x(idx));cross.setAttribute('visibility','visible');marker.setAttribute('cx',x(idx));marker.setAttribute('cy',y(sample.v[idx]));marker.setAttribute('visibility','visible');a.className='cm-a strong';a.textContent=hid(money0(sample.v[idx],cu));b.className='cm-b hint';b.textContent=fmtDate(sample.t[idx],P.id==='1W'||P.id==='1M');};
+  const show=(i,remember=true)=>{idx=Math.max(0,Math.min(n-1,i));if(remember)oliveBarChoice={period:P.id,t:sample.t[idx]};resetBtn.hidden=false;nodes.forEach((q,j)=>q.classList.toggle('selected',j===idx));cross.setAttribute('x1',x(idx));cross.setAttribute('x2',x(idx));cross.setAttribute('visibility','visible');marker.setAttribute('cx',x(idx));marker.setAttribute('cy',y(sample.v[idx]));marker.setAttribute('visibility','visible');a.className='cm-a strong';a.textContent=hid(money0(sample.v[idx],cu));b.className='cm-b hint';b.textContent=fmtDate(sample.t[idx],P.id==='1D'||P.id==='1W'||P.id==='1M');};
   const indexAt=e=>{const r=svg.getBoundingClientRect();return Math.floor((e.clientX-r.left)*W/r.width/step);};
   const reset=()=>{oliveBarChoice=null;idle();};
   const end=()=>{active=null;scrubbing=false;};

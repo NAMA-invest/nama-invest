@@ -1,0 +1,207 @@
+name: Playwright Security and UI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Playwright
+        run: |
+          python3 -m venv "$RUNNER_TEMP/nama-pw"
+          "$RUNNER_TEMP/nama-pw/bin/python" -m pip install playwright==1.57.0
+          "$RUNNER_TEMP/nama-pw/bin/python" -m playwright install --with-deps chromium
+      - name: Test NAMA and script policy
+        run: |
+          "$RUNNER_TEMP/nama-pw/bin/python" - <<'PYTEST'
+          """Browser regression against shipped HTML; all external services simulated."""
+          from pathlib import Path
+          from urllib.parse import urlsplit, parse_qs
+          import json, os, time
+          from datetime import datetime, timezone, timedelta
+          from playwright.sync_api import sync_playwright
+          root=Path.cwd()
+          STOCKS='YDEX LKOH MDMG TATN NVTK MAGN NLMK ALRS ASTR AQUA CHMF HEAD POSI'.split()
+          def block(cols,rows):return {'columns':cols,'data':rows}
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':int(os.getenv('NAMA_WIDTH','390')),'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce')
+              errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
+              state={'mode':'partial','calls':[],'fx_direct':False,'fx_server':0}
+              sdk='''(()=>{const mem=new Map(Object.entries({onboarded:'1',pf_stocks:JSON.stringify([{i:'1',a:'LKOH',n:'Лукойл',q:2,p:100,b:100,c:'rub',d:'2026-11-01'},{i:'3',a:'LKOH',n:'Лукойл',q:3,p:110,b:110,c:'rub',d:'2026-11-02',f:5}]),pf_sukuk:JSON.stringify([{i:'2',a:'veb-59po',n:'Сукук',q:1,p:1000,b:1000,c:'rub',d:'2026-11-01'}])}));window.__reads=[];window.__chrome={};window.__violations=[];document.addEventListener('securitypolicyviolation',e=>window.__violations.push([e.violatedDirective,e.blockedURI]));window.Telegram={WebApp:{platform:'ios',initData:'test',initDataUnsafe:{user:{id:123}},colorScheme:'light',isVersionAtLeast:()=>true,ready(){},expand(){},onEvent(){},requestFullscreen(){},disableVerticalSwipes(){},safeAreaInset:{top:47,bottom:34},contentSafeAreaInset:{top:48,bottom:0},setHeaderColor(c){__chrome.header=c},setBackgroundColor(c){__chrome.bg=c},setBottomBarColor(c){__chrome.bottom=c},BackButton:{onClick(){},show(){},hide(){}},CloudStorage:{getItem(k,cb){__reads.push([k,performance.now()]);setTimeout(()=>cb(null,mem.get(k)||null),120)},setItem(k,v,cb){mem.set(k,v);cb(null,true)}},HapticFeedback:{notificationOccurred(){},impactOccurred(){},selectionChanged(){}},showAlert(){},showConfirm(t,cb){cb(true)}}};})();'''
+              def moex(path):
+                  state['calls'].append(path)
+                  if state['mode']=='offline': return None
+                  if 'candles' in path:
+                      now=datetime.now(timezone(timedelta(hours=3))).replace(minute=0,second=0,microsecond=0)
+                      step=timedelta(hours=1) if 'interval=60' in path else timedelta(days=1)
+                      rows=[]
+                      for i in range(25,0,-1):
+                          end=now-step*(i-1)
+                          rows.append([(end-step).strftime('%Y-%m-%d %H:%M:%S'),end.strftime('%Y-%m-%d %H:%M:%S'),100+(25-i)])
+                      return {'candles':block(['begin','end','close'],rows)}
+                  if 'dividends' in path:return {'dividends':block(['value'],[])}
+                  if 'bondization' in path:return {'coupons':block(['value'],[])}
+                  if '/bonds/' in path:return {'securities':block(['SECID','FACEVALUE','PREVPRICE'],[['RU000A10FAP5',1000,100]]),'marketdata':block(['SECID','LAST'],[['RU000A10FAP5',100.51]])}
+                  if '/securities.json' in path:
+                      if state['mode']=='batch_fail':return None
+                      return {'securities':block(['SECID','PREVPRICE'],[[s,100 if s!='LKOH' else None] for s in STOCKS]),'marketdata':block(['SECID','LAST'],[[s,120 if s!='LKOH' else None] for s in STOCKS])}
+                  ticker=path.split('/')[-1].split('.')[0]
+                  return {'marketdata':block(['SECID','LAST'],[[ticker,125]])}
+              def fx():return {'Date':'2026-12-03','Valute':{i:{'Nominal':1,'Value':100,'Previous':99} for i in ['USD','EUR','CNY','AED']}}
+              def route(r):
+                  u=urlsplit(r.request.url)
+                  if u.hostname=='127.0.0.1':
+                      target=root/(u.path.lstrip('/') or 'index.html')
+                      if target.is_file():r.fulfill(path=target)
+                      else:r.fulfill(status=404,body='')
+                  elif u.hostname=='telegram.org':r.fulfill(content_type='application/javascript',body=sdk)
+                  elif u.hostname=='functions.yandexcloud.net':
+                      req=r.request.post_data_json or {};a=req.get('action')
+                      if a=='moex_data':
+                          d=None if state['mode']=='direct' else moex(req['path']);r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'status':'approved','ok':bool(d),'data':d,'error':'moex_unavailable'})
+                      elif a=='fx_data':state['fx_server']+=1;r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'status':'approved','ok':True,'data':fx()})
+                      else:r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'status':'approved','ok':True})
+                  elif u.hostname=='iss.moex.com':
+                      d=moex(u.path+'?'+u.query);r.fulfill(headers={'Access-Control-Allow-Origin':'*'},status=200 if d else 503,json=d or {})
+                  elif u.hostname=='api.bybit.com':
+                      now=int(time.time()*1000)//300000*300000
+                      r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'retCode':0,'result':{'list':[[str(now-i*300000),'1','2','1',str(1+i/1000)] for i in range(289)]}})
+                  elif u.hostname=='api.coingecko.com':
+                      if 'market_chart' in u.path:
+                          now=int(time.time()*1000);r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={'prices':[[now-i*300000,1+i/1000] for i in range(288,0,-1)]});return
+                      ids=parse_qs(u.query).get('ids',[''])[0].split(',');r.fulfill(headers={'Access-Control-Allow-Origin':'*'},json={i:{'rub':100,'usd':1,'rub_24h_change':2,'usd_24h_change':2} for i in ids})
+                  elif u.hostname=='www.cbr-xml-daily.ru':r.fulfill(headers={'Access-Control-Allow-Origin':'*'},status=200 if state['fx_direct'] else 503,json=fx() if state['fx_direct'] else {})
+                  elif r.request.resource_type=='image':r.fulfill(status=404,body='')
+                  else:r.fulfill(status=200,json={})
+              page.route('**/*',route);start=time.monotonic();page.goto('http://127.0.0.1:8765/index.html',wait_until='domcontentloaded');page.wait_for_selector('#splash',state='detached',timeout=12000)
+              startup=time.monotonic()-start
+              print('startup',round(startup,2),flush=True);assert startup<8.0
+              assert page.evaluate('Math.max(...__reads.slice(0,12).map(x=>x[1]))-Math.min(...__reads.slice(0,12).map(x=>x[1]))')<100
+              page.wait_for_function('moexFresh.size===14&&!refreshing',timeout=20000)
+              assert page.evaluate('APP_VERSION')=='2.5.7'
+              # getItems on newer Telegram SDK: one request, no per-key calls.
+              page.evaluate("""()=>{window.__bulk=0;const cs=Telegram.WebApp.CloudStorage;cs.getItems=(keys,cb)=>{__bulk++;const result=Object.fromEntries(keys.map(k=>[k,k==='pf_stocks'?JSON.stringify(pf.stocks):k==='pf_sukuk'?JSON.stringify(pf.sukuk):'']));setTimeout(()=>cb(null,result),20)}}""")
+              prior=page.evaluate('__reads.length');page.evaluate('loadAll()');assert page.evaluate('__bulk')==1 and page.evaluate('__reads.length')==prior;assert page.evaluate('pf.stocks.length')==2
+
+              assert page.evaluate('prices.LKOH')==125 and abs(page.evaluate("prices['veb-59po']")-1005.1)<1e-8
+              assert abs(page.evaluate('allTotals().value')-1630.1)<1e-8
+              assert state['fx_server'] and page.evaluate('fx.EUR')==100
+              assert any('/LKOH.json' in x for x in state['calls'])
+              def check_bottom():
+                  page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)');page.wait_for_timeout(30)
+                  x=page.evaluate('''()=>{const nav=document.querySelector('nav'),y=nav.getBoundingClientRect().top-2;let el=document.elementFromPoint(innerWidth/2,y);while(el&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)')el=el.parentElement;return {bg:getComputedStyle(el||document.body).backgroundColor,panel:getComputedStyle(document.body).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth};}''')
+                  assert x['bg']==x['panel'],(page.evaluate('cur().name'),x);assert not x['overflow'],x
+              def check_overlap():
+                  page.evaluate('window.scrollTo(0,0)')
+                  r=page.evaluate("""async()=>{
+                    const top=document.querySelector('#app > .olive-top'),sheet=document.querySelector('#app > .olive-sheet'),nav=document.querySelector('#nav');
+                    if(!top||!sheet)return null;
+                    const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    await settle();
+                    const a=top.getBoundingClientRect(),b=sheet.getBoundingClientRect(),n=nav.getBoundingClientRect();
+                    const samples=[];
+                    for(const y of [1,20,80,40,0]){
+                      window.scrollTo(0,y);await settle();
+                      const t=top.getBoundingClientRect(),s=sheet.getBoundingClientRect(),v=nav.getBoundingClientRect();
+                      const hit=document.elementFromPoint(innerWidth/2,Math.max(1,s.top+5));
+                      samples.push({y,scroll:window.scrollY,top:t.top-a.top,sheet:s.top-b.top,nav:v.top-n.top,above:!!hit&&sheet.contains(hit)});
+                    }
+                    return samples;
+                  }""")
+                  assert r is not None, page.evaluate('cur().name')
+                  for s in r:
+                      assert abs(s['scroll']-s['y'])<2 and abs(s['top'])<1 and abs(s['sheet']+s['scroll'])<2 and abs(s['nav'])<1 and s['above'], (page.evaluate('cur().name'),s)
+              count=0
+              for theme in ['light','dark']:
+                  if page.evaluate('currentTheme()')!=theme:page.locator('[data-act="theme"]').first.click()
+                  for tab in ['home','assets','analytics','trades','other','stocks','sukuk','crypto','cash']:
+                      page.evaluate(f"tab('{tab}')");assert page.evaluate('cur().name')==tab;check_overlap();check_bottom();count+=1
+                  for name in ['committee','zakat','purify','income','passive','report','lessons','guide','choose-add']:
+                      page.evaluate(f"go('{name}')");assert page.locator('#app').inner_text().strip();check_bottom();count+=1;page.evaluate('back()')
+              assert page.evaluate('__chrome.bg')=='#111111'
+              page.evaluate("tab('stocks')")
+              # First group is the sole owned asset, separate from the catalog below.
+              mine=page.locator('.olive-sheet .group').first
+              assert mine.locator('button[data-go="asset"]').count()==1;assert '5 шт.' in mine.inner_text()
+              mine.locator('button[data-go="asset"]').click();assert page.locator('.asset-position-summary').inner_text().find('5 акций')>=0;assert page.locator('.asset-lot').count()==2;check_overlap()
+              page.locator('.asset-lot [data-go="edit"]').first.click();assert page.locator('#f-q').input_value()=='2';check_bottom();page.evaluate('back()')
+              page.locator('.asset-lot [data-go="sell"]').first.click();assert page.locator('#sale-q').is_visible();check_bottom();page.evaluate('back()')
+              # Intraday history: correct order, real hourly candles, five-minute crypto, exact rolling window.
+              page.evaluate("tab('home')")
+              assert page.locator('.seg-period button').all_text_contents()==['1Д','1Н','1М','1Г']
+              for theme in ['light','dark']:
+                  if page.evaluate('currentTheme()')!=theme:page.locator('[data-act="theme"]').first.click()
+                  for period in ['1D','1W','1M','1Y','1D']:
+                      page.locator(f'.seg-period [data-v="{period}"]').click()
+                      page.wait_for_function(f"chartPeriod==='{period}'")
+                      assert page.locator(f'.seg-period [data-v="{period}"]').get_attribute('aria-pressed')=='true'
+                  page.wait_for_function("rawSync('stocks','LKOH','1D')?.t?.length>=2 && !!document.querySelector('.home-chart-axis')",timeout=15000)
+                  assert page.evaluate("(()=>{const r=rawSync('stocks','LKOH','1D');return r.t.every(t=>t>=Date.now()-86400000-3000&&t<=Date.now())})()")
+                  assert all(':' in t for t in page.locator('.home-chart-axis span').all_text_contents())
+                  for tabname in ['stocks','sukuk']:
+                      page.evaluate(f"tab('{tabname}')")
+                      assert page.locator('.seg-period button').all_text_contents()==['1Д','1Н','1М','1Г']
+                  page.evaluate("tab('crypto');go('asset',{sec:'crypto',id:'BTC'})")
+                  assert page.locator('.seg-period button').all_text_contents()==['1Д','1Н','1М','1Г']
+                  page.evaluate("tab('home')")
+              assert any('candles.json' in x and 'interval=60' in x for x in state['calls'])
+              assert page.evaluate("(async()=>{const r=await fetchRaw('crypto',CATALOG.crypto[0],'1D');return r.t.length>100&&r.t.every(t=>t>=Date.now()-86400000&&t<=Date.now())})()")
+              assert page.evaluate("(async()=>{const r=await fetchRaw('crypto',CATALOG.crypto.find(a=>a.id==='USDT'),'1D');return r.t.length>100})()")
+              assert page.evaluate("(()=>{const n=Date.now();const r=dayWindow({t:[n-86400001,n-1,n+1],v:[1,2,3]},n);return r.v.length===1&&r.v[0]===2})()")
+              print('Daily graph periods, axes and intraday sources OK',flush=True)
+              for mode in ['batch_fail','direct','offline']:
+                  state['mode']=mode;page.evaluate('refreshPrices()');page.wait_for_function('!refreshing',timeout=25000)
+                  if mode=='offline':assert page.evaluate('priceErr.moex && prices.LKOH===125 && moexFresh.size===0 && moexProblem.length>0')
+                  else:assert page.evaluate('moexFresh.size===14&&!priceErr.moex'),mode
+                  print('market',mode,'OK',flush=True)
+              # Motion regression: no overlapping selection backgrounds or faded buttons.
+              page.emulate_media(reduced_motion='no-preference')
+              for theme in ['light','dark']:
+                  page.evaluate("tab('home')")
+                  if page.evaluate('currentTheme()')!=theme:page.locator('[data-act="theme"]').first.tap()
+                  page.wait_for_timeout(760)
+                  frames=page.evaluate("""async()=>{
+                    const frames=[];
+                    function sample(){
+                      const nav=document.querySelector('#nav');
+                      const visible=[...nav.querySelectorAll('button svg,.motion-highlight')].filter(e=>{const bg=getComputedStyle(e).backgroundColor;return bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent';});
+                      const controls=[...document.querySelectorAll('#app button')];
+                      const opaque=controls.every(el=>{for(let p=el;p&&p.id!=='app';p=p.parentElement){if(Number(getComputedStyle(p).opacity)<.999)return false;}return true;});
+                      return {nav:visible.length,opaque,nested:!!document.querySelector('.motion-enter .motion-enter')};
+                    }
+                    tab('assets');const start=performance.now();const btn=document.querySelector('#app button[data-go="choose-add"]');requestDataRender();
+                    while(performance.now()-start<440){await new Promise(requestAnimationFrame);frames.push(sample());if(btn!==document.querySelector('#app button[data-go="choose-add"]'))throw Error('background render interrupted transition');}
+                    return frames;
+                  }""")
+                  assert len(frames)>5 and all(f['nav']==1 and f['opaque'] and not f['nested'] for f in frames),frames
+                  page.wait_for_timeout(400)
+                  for name in ['trades','analytics','assets']:
+                      page.locator(f'#nav [data-tab="{name}"]').tap();page.wait_for_timeout(35)
+                      assert page.evaluate("document.querySelectorAll('#nav .motion-highlight').length<=1")
+                  page.wait_for_timeout(760)
+                  assert page.evaluate("cur().name==='assets' && document.querySelectorAll('#nav button.on').length===1 && !document.querySelector('#nav .motion-highlight')")
+                  page.locator('.olive-section-tabs [data-tab="stocks"]').tap();page.wait_for_timeout(350)
+                  assert page.evaluate("cur().name==='stocks' && !document.querySelector('.motion-enter .motion-enter')")
+                  print('motion',theme,len(frames),'frames OK',flush=True)
+              assert not errors,errors
+              assert not page.evaluate('__violations'),page.evaluate('__violations')
+              page.evaluate("(()=>{let s=document.createElement('script');s.textContent='window.__bad=1';document.head.appendChild(s)})()")
+              page.wait_for_function("__violations.some(v=>v[0].startsWith('script-src'))");assert page.evaluate('window.__bad===undefined')
+              page.evaluate("tab('assets')");page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
+              print(f'Browser passed: {count} theme/screen checks, group & trade forms, startup, 14 prices, fallback, offline cache, FX, CSP',flush=True)
+              browser.close()
+          PYTEST
