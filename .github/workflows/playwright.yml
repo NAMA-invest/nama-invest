@@ -92,7 +92,7 @@ jobs:
               print('startup',round(startup,2),flush=True);assert startup<8.0
               assert page.evaluate('Math.max(...__reads.slice(0,12).map(x=>x[1]))-Math.min(...__reads.slice(0,12).map(x=>x[1]))')<100
               page.wait_for_function('moexFresh.size===14&&!refreshing',timeout=20000)
-              assert page.evaluate('APP_VERSION')=='3.0.0'
+              assert page.evaluate('APP_VERSION')=='3.0.1'
               # getItems on newer Telegram SDK: one request, no per-key calls.
               page.evaluate("""()=>{window.__bulk=0;const cs=Telegram.WebApp.CloudStorage;cs.getItems=(keys,cb)=>{__bulk++;const result=Object.fromEntries(keys.map(k=>[k,k==='pf_stocks'?JSON.stringify(pf.stocks):k==='pf_sukuk'?JSON.stringify(pf.sukuk):'']));setTimeout(()=>cb(null,result),20)}}""")
               prior=page.evaluate('__reads.length');page.evaluate('loadAll()');assert page.evaluate('__bulk')==1 and page.evaluate('__reads.length')==prior;assert page.evaluate('pf.stocks.length')==2

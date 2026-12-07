@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-EZHKVwNNY5zUg2kTmDa6+dQJgxK5J9kJahTpyYHFL7E=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-+rDV817/RX3HE4CsU/q+plBOUCNLa7cfJ2M4JaoIBSg=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -1392,6 +1392,27 @@ html[data-capital="1"] #nav{overflow:visible;}
 html[data-capital="1"] #app .cap-value{font-variant-numeric:tabular-nums;}
 html[data-capital="1"] #app .cap-panel .olive-market.problem>summary{font-weight:600;}
 
+
+/* 3.0.1: desktop chart modes and honest reference breakdown. */
+html[data-capital="1"] .cap-chart-panel .cap-panel-head{flex-wrap:wrap;}
+html[data-capital="1"] .cap-chart-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;}
+html[data-capital="1"] .cap-chart-mode{display:flex;gap:2px;background:var(--cap-chart-grid);padding:3px;border-radius:10px;}
+html[data-capital="1"] .cap-chart-mode button{width:32px;min-height:32px;display:grid;place-items:center;border-radius:7px;color:var(--cap-chart-muted);padding:0;}
+html[data-capital="1"] .cap-chart-mode button[aria-pressed="true"]{background:#BFCB91;color:#222521;}
+html[data-capital="1"] .cap-chart-mode svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+html[data-capital="1"] .cap-chart-reference{font-size:11px;color:var(--cap-chart-muted);margin-top:7px;line-height:1.4;}
+html[data-capital="1"] .cap-chart-panel .cap-trend-line{stroke:#BFCB91;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none;}
+html[data-capital="1"] .cap-chart-panel .cap-trend-area{fill:#899467;opacity:.13;}
+html[data-capital="1"] .cap-chart-panel .cap-trend-dot{fill:#BFCB91;stroke:var(--cap-chart);stroke-width:1.5;}
+html[data-capital="1"][data-theme="dark"] .cap-chart-panel :is(.cap-trend-line,.cap-trend-dot){stroke:#535D3B;}
+html[data-capital="1"][data-theme="dark"] .cap-chart-panel .cap-trend-dot{fill:#535D3B;}
+/* Desktop chart scale: independent of mobile preference. */
+html[data-capital="1"] .cap-scale-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:3px;}
+html[data-capital="1"] .cap-scale-footer details{flex:1;min-width:0;}
+html[data-capital="1"] .cap-chart-scale{flex:none;white-space:nowrap;min-height:30px;padding:4px 10px;border:1px solid var(--cap-chart-grid);background:var(--cap-chart-grid);border-radius:8px;font-size:12px;color:var(--cap-chart-muted);cursor:pointer;}
+html[data-capital="1"] .cap-chart-scale[aria-pressed="true"]{background:#BFCB91;color:#222521;}
+html[data-capital="1"] .cap-chart-scale:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+html[data-capital="1"] .cap-scale-notice{margin-top:5px;}
 </style>
 </head>
 <body>
@@ -1516,7 +1537,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.1';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -3293,6 +3314,8 @@ function capitalDataNotice(t){
   if(fallback)messages.push('В стоимости могут учитываться сохранённые, предыдущие или введённые вручную цены.');
   return messages.length?`<p class="cap-table-warning" role="status">${esc(messages.join(' '))}</p>`:'';
 }
+let capitalChartMode='bars',capitalChartScale='zero';
+function capitalChartControls(){return `<div class="cap-chart-controls">${periodSeg()}<div class="cap-chart-mode" role="group" aria-label="Вид графика">${[['bars','Столбики','<path d="M4 19V11M10 19V5M16 19V9M22 19V3"/>'],['line','Линия','<path d="m3 17 6-7 5 4 7-9"/>']].map(([v,label,icon])=>`<button data-act="cap-chart-mode" data-v="${v}" aria-pressed="${v===capitalChartMode}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`).join('')}</div></div>`;}
 function capitalHome(){
   const t=allTotals(),d=dayChange(),active=SECTIONS.some(s=>pf[s].length),hist=SECTIONS.some(hasTrades);
   const amount=v=>hid(rub(Math.round(v))),signed=v=>hid(signedRub(Math.round(v)));
@@ -3300,27 +3323,30 @@ function capitalHome(){
   return `<header class="cap-header"><div class="cap-brand">NAMA<em>.</em><small>INVEST</small></div><div class="cap-actions"><button class="btn" data-go="choose-add">+ Добавить актив</button>${eyeBtn()}${themeBtn()}</div></header>
   <div class="cap-heading"><div><h1>Обзор портфеля</h1><div class="hint">Инвестиции и денежные остатки</div></div><div class="cap-date">${esc(new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}))}</div></div>
   <div class="cap-kpis">${tile('Стоимость портфеля',homeAmount(t.value),assetCountLabel()||'Нет инвестиционных позиций',SEC_ICONS.cash,'',true)}${tile('Вложено',active?amount(t.cost):'—','С комиссиями, без денег',SEC_ICONS.sukuk)}${tile('Прибыль по открытым позициям',active?signed(t.pl):'—',active&&t.cost>0&&Number.isFinite(t.pl)?hid(pctOf(t.pl,t.cost))+' от вложенного':'Нет данных',OLIVE_ICONS.chart,tone(t.pl))}${tile('Изменение за день',d?signed(d.d):'—',d?pctOf(d.d,t.value-d.d)+' · по текущим позициям':'Нет полных котировок',SEC_ICONS.stocks,d?tone(d.d):'')}</div>
-  ${capitalDataNotice(t)}<div class="cap-grid"><div class="cap-column"><section class="cap-panel cap-chart-panel"><div class="cap-panel-head"><h2>Динамика инвестиций</h2>${hist?periodSeg():''}</div>${hist?'<div class="chart" data-chart="portfolio" data-chart-style="capital" data-h="176"></div>':'<div class="chart-empty">График появится после добавления активов.</div>'}</section><section class="cap-panel cap-assets"><div class="cap-panel-head"><h2>Мои активы</h2><button data-tab="assets">Все активы ›</button></div><div class="group flat">${oliveRows(t,true)}</div></section></div><div class="cap-column"><section class="cap-panel cap-alloc"><div class="cap-panel-head"><h2>Структура портфеля</h2><button data-tab="analytics">Подробнее ›</button></div><div class="olive-allocation">${oliveRing(t)}${oliveLegend(t)}</div></section><section class="cap-panel cap-next"><div class="cap-panel-head"><h2>Ближайшая выплата</h2></div>${oliveNext()}</section><section class="cap-panel">${priceAlert()}</section></div></div>
+  ${capitalDataNotice(t)}<div class="cap-grid"><div class="cap-column"><section class="cap-panel cap-chart-panel"><div class="cap-panel-head"><h2>Динамика инвестиций</h2>${hist?capitalChartControls():''}</div>${hist?'<div class="chart" data-chart="portfolio" data-chart-style="capital" data-h="176"></div>':'<div class="chart-empty">График появится после добавления активов.</div>'}</section><section class="cap-panel cap-assets"><div class="cap-panel-head"><h2>Мои активы</h2><button data-tab="assets">Все активы ›</button></div><div class="group flat">${oliveRows(t,true)}</div></section></div><div class="cap-column"><section class="cap-panel cap-alloc"><div class="cap-panel-head"><h2>Структура портфеля</h2><button data-tab="analytics">Подробнее ›</button></div><div class="olive-allocation">${oliveRing(t)}${oliveLegend(t)}</div></section><section class="cap-panel cap-next"><div class="cap-panel-head"><h2>Ближайшая выплата</h2></div>${oliveNext()}</section><section class="cap-panel">${priceAlert()}</section></div></div>
   <div class="cap-footer">${d&&moversBlock()?'<section class="cap-panel">'+moversBlock()+'</section>':''}${lessonCard()?'<section class="cap-panel">'+lessonCard()+'</section>':''}</div>`;
 }
+function validCapitalParts(s,parts){return Array.isArray(parts)&&parts.length===s.v.length&&parts.every((a,i)=>Array.isArray(a)&&a.length===SECTIONS.length&&a.every(v=>Number.isFinite(v)&&v>=0)&&Math.abs(a.reduce((x,y)=>x+y,0)-s.v[i])<=Math.max(.000001,Math.abs(s.v[i])*1e-10));}
 function capitalSeriesParts(s,b){
-  if(s.reference)return null;
   const maps=SECTIONS.map(sec=>new Map(b.bySec[sec].t.map((t,i)=>[t,b.bySec[sec].v[i]])));
   const parts=s.t.map((t,i)=>maps.map(m=>m.get(t)));
-  return parts.every((a,i)=>a.every(v=>Number.isFinite(v)&&v>=0)&&Math.abs(a.reduce((x,y)=>x+y,0)-s.v[i])<=Math.max(.000001,Math.abs(s.v[i])*1e-10))?parts:null;
+  return validCapitalParts(s,parts)?parts:null;
 }
 function drawCapitalChart(el,s,cu,animate){
   if(hideSums){chartNote(el,'График скрыт вместе с финансовыми суммами.');return;}
   const coverage=s.reference?(s.note||'').match(/Учтено позиций: \d+ из \d+/)?.[0]:null;
-  const p=periodOf(chartPeriod),parts=s.capitalParts||null,W=Math.max(220,Math.round(el.clientWidth||600)),H=el.dataset.h==='176'?(innerHeight<=820&&innerWidth>=1100?150:176):220,axis=hideSums?0:64,plot=W-axis,top=10,bottom=H-22;
-  const n=Math.min(W>500?18:12,s.v.length),idx=Array.from({length:n},(_,i)=>Math.round(i*(s.v.length-1)/(n-1))),sample=idx.map(i=>s.v[i]);
-  const max=Math.max(...sample),bounds=oliveBarBounds(sample,'zero'),ceil=bounds.ceiling,tick=bounds.tick||ceil/4,step=plot/n,bw=Math.min(36,step*.68),x=i=>step*(i+.5),y=v=>bottom-v/ceil*(bottom-top),colors=currentTheme()==='dark'?['#535D3B','#899467','#BFCB91']:['#899467','#BFCB91','#E7EDCA'];
-  const ticks=Array.from({length:Math.round(ceil/tick)+1},(_,i)=>i*tick).map(v=>`<line class="bar-grid" x1="0" x2="${plot}" y1="${y(v)}" y2="${y(v)}"/>${hideSums?'':`<text class="bar-axis" x="${plot+8}" y="${y(v)+4}">${esc(v>=1e6?nf.format(v/1e6)+' млн':v>=1e3?nf.format(v/1e3)+' тыс.':nf.format(v))}</text>`}`).join('');
-  const bars=sample.map((v,i)=>{const h=bottom-y(v),left=x(i)-bw/2;let acc=0;const segments=parts?parts[idx[i]].map((v,j)=>{acc+=v;return `<rect x="${left}" y="${y(acc)}" width="${bw}" height="${v/ceil*(bottom-top)}" fill="${colors[j]}"/>`;}).join(''):`<rect x="${left}" y="${y(v)}" width="${bw}" height="${h}" fill="#BFCB91"/>`;return `<g class="cap-bar${i===n-1?' selected':''}"><clipPath id="cap-clip-${i}"><rect x="${left}" y="${y(v)}" width="${bw}" height="${h}" rx="${Math.min(bw/2,h/2)}"/></clipPath><g clip-path="url(#cap-clip-${i})">${segments}</g></g>`;}).join('');
+  const p=periodOf(chartPeriod),parts=validCapitalParts(s,s.capitalParts)?s.capitalParts:null,isLine=capitalChartMode==='line',cov=s.capitalCoverage,W=Math.max(220,Math.round(el.clientWidth||600)),H=el.dataset.h==='176'?(innerHeight<=820&&innerWidth>=1100?150:176):220,axis=hideSums?0:64,plot=W-axis,top=10,bottom=H-22;
+  const n=isLine?s.v.length:Math.min(W>500?18:12,s.v.length),idx=Array.from({length:n},(_,i)=>Math.round(i*(s.v.length-1)/(n-1))),sample=idx.map(i=>s.v[i]);
+  const bounds=oliveBarBounds(sample,capitalChartScale),floor=bounds.floor,ceil=bounds.ceiling,tick=bounds.tick||(ceil-floor)/4,step=plot/n,bw=Math.min(36,step*.68),x=i=>step*(i+.5),y=v=>bottom-(v-floor)/(ceil-floor)*(bottom-top),fmtAxis=v=>v>=1e6?nf.format(Math.round(v/1e4)/100)+' млн':v>=1e3?nf.format(Math.round(v/100)/10)+' тыс.':nf.format(round2(v)),colors=currentTheme()==='dark'?['#535D3B','#899467','#BFCB91']:['#899467','#BFCB91','#E7EDCA'];
+  const ticks=Array.from({length:Math.round((ceil-floor)/tick)+1},(_,i)=>floor+i*tick).map(v=>`<line class="bar-grid" x1="0" x2="${plot}" y1="${y(v)}" y2="${y(v)}"/>${hideSums?'':`<text class="bar-axis" x="${plot+8}" y="${y(v)+4}">${esc(fmtAxis(v))}</text>`}`).join('');
+  const bars=sample.map((v,i)=>{const h=Math.max(0,bottom-y(v)),left=x(i)-bw/2;let acc=0;const segments=parts?parts[idx[i]].map((v,j)=>{const start=acc;acc+=v;const lo=Math.max(floor,start),hi=Math.min(ceil,acc);return hi>lo?`<rect x="${left}" y="${y(hi)}" width="${bw}" height="${y(lo)-y(hi)}" fill="${colors[j]}"/>`:``;}).join(''):`<rect x="${left}" y="${y(v)}" width="${bw}" height="${h}" fill="#BFCB91"/>`;return `<g class="cap-bar${i===n-1?' selected':''}"><clipPath id="cap-clip-${i}"><rect x="${left}" y="${y(v)}" width="${bw}" height="${h}" rx="${Math.min(bw/2,h/2)}"/></clipPath><g clip-path="url(#cap-clip-${i})">${segments}</g></g>`;}).join('');
+  const linePath=pathOf(sample.map((v,i)=>[x(i),y(v)]));
+  const lineMarkup=`<path class="cap-trend-area" d="${linePath} L${x(n-1)} ${bottom} L${x(0)} ${bottom} Z"/><path class="cap-trend-line" d="${linePath}"/><circle class="cap-trend-dot" cx="${x(n-1)}" cy="${y(sample[n-1])}" r="4"/>`;
+  const categoryLegend=parts?SECTIONS.map((sec,j)=>`<span data-sec-index="${j}"><i style="background:${colors[j]}"></i><span>${OLIVE_NAMES[sec]}</span></span>`).join(''):'';
   const dates=[0,Math.floor((n-1)/2),n-1].map((i,j)=>`<text class="bar-axis" x="${j===0?0:j===2?plot:plot/2}" y="${H-3}" text-anchor="${['start','middle','end'][j]}">${esc(fmtDate(s.t[idx[i]]))}</text>`).join('');
-  el.innerHTML=`<div class="chart-meta"><span class="cm-a"></span><span class="cm-b"></span></div><svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0" aria-label="${esc(p.word)}. Стрелки выбирают дату. Escape сбрасывает выбор.">${ticks}${bars}${dates}<line class="c-cross" y1="${top}" y2="${bottom}" visibility="hidden"/></svg><div class="cap-legend">${parts?SECTIONS.map((sec,j)=>`<span><i style="background:${colors[j]}"></i>${OLIVE_NAMES[sec]}</span>`).join(''):`<span><i style="background:#BFCB91"></i>${s.reference?'Справочная оценка текущих позиций'+(coverage?' · '+esc(coverage):''):'Общая стоимость инвестиций'}</span>`}</div><details class="olive-chart-details"><summary>${s.reference?'Справочная динамика':'Без денежных остатков'} · не доходность</summary><p>${esc(s.note||'')} Изменение стоимости может включать покупки и продажи. Шкала от нуля.</p></details>`;
-  const svg=el.querySelector('svg'),cross=svg.querySelector('.c-cross'),a=el.querySelector('.cm-a'),b=el.querySelector('.cm-b'),nodes=[...svg.querySelectorAll('.cap-bar')],legend=[...el.querySelectorAll('.cap-legend span')];let selected=n-1;
-  const show=(i,hover=true)=>{selected=Math.max(0,Math.min(n-1,i));a.textContent=hid(money0(sample[selected],cu));b.textContent=(s.reference?'Справочно · ':'')+fmtDate(s.t[idx[selected]],p.id==='1D');nodes.forEach((g,j)=>g.classList.toggle('selected',j===selected));cross.setAttribute('x1',x(selected));cross.setAttribute('x2',x(selected));cross.setAttribute('visibility',hover?'visible':'hidden');if(parts)legend.forEach((node,j)=>{node.lastChild.textContent=OLIVE_NAMES[SECTIONS[j]]+' · '+hid(money0(parts[idx[selected]][j],cu));});};
+  el.innerHTML=`<div class="chart-meta"><span class="cm-a"></span><span class="cm-b"></span></div><svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0" aria-label="${esc(p.word)}. ${floor>0?'Детальная шкала от '+esc(fmtAxis(floor)):'Шкала от нуля'}. Стрелки выбирают дату. Escape сбрасывает выбор.">${ticks}${isLine?lineMarkup:bars}${dates}<line class="c-cross" y1="${top}" y2="${bottom}" visibility="hidden"/></svg><div class="cap-legend">${parts?categoryLegend:`<span><i style="background:#BFCB91"></i>${s.reference?'Справочная оценка текущих позиций':'Общая стоимость инвестиций'}</span>`}</div>${s.reference?`<div class="cap-chart-reference" role="status">Справочная оценка текущих позиций${coverage?' · '+esc(coverage):''}. Не история владения.</div>`:s.partial?'<div class="cap-chart-reference" role="status">Доступна только часть периода.</div>':''}${floor>0?`<div class="cap-chart-reference cap-scale-notice" role="status">Детальная шкала от ${esc(fmtAxis(floor))}. ${isLine?'Изменения увеличены для наглядности.':'Высота столбиков не пропорциональна полной стоимости.'}${!isLine&&parts?' Нижние сегменты могут быть обрезаны; полный состав виден на шкале от нуля.':''}</div>`:''}<div class="cap-scale-footer"><details class="olive-chart-details"><summary>${s.reference?'Справочная динамика':'Без денежных остатков'} · не доходность</summary><p>${esc(s.note||'')} Изменение стоимости может включать покупки и продажи. ${floor>0?'Детальная шкала выше нуля.':'Шкала от нуля.'}</p></details><button class="cap-chart-scale" type="button" data-act="cap-chart-scale" aria-pressed="${capitalChartScale==='detail'}" aria-label="${capitalChartScale==='zero'?'Включить детальный масштаб':'Показать шкалу от нуля'}" title="${capitalChartScale==='zero'?'Включить детальный масштаб':'Показать шкалу от нуля'}">${floor>0?'От '+esc(fmtAxis(floor)):capitalChartScale==='detail'?'Детально · от нуля':'От нуля'} <span aria-hidden="true">⇅</span></button></div>`;
+  const svg=el.querySelector('svg'),cross=svg.querySelector('.c-cross'),a=el.querySelector('.cm-a'),b=el.querySelector('.cm-b'),nodes=[...svg.querySelectorAll('.cap-bar')],legend=[...el.querySelectorAll('.cap-legend [data-sec-index]')],dot=svg.querySelector('.cap-trend-dot');let selected=n-1;
+  const show=(i,hover=true)=>{selected=Math.max(0,Math.min(n-1,i));a.textContent=hid(money0(sample[selected],cu));b.textContent=(s.reference?'Справочно · ':'')+fmtDate(s.t[idx[selected]],p.id==='1D');nodes.forEach((g,j)=>g.classList.toggle('selected',j===selected));cross.setAttribute('x1',x(selected));cross.setAttribute('x2',x(selected));cross.setAttribute('visibility',hover?'visible':'hidden');if(dot){dot.setAttribute('cx',x(selected));dot.setAttribute('cy',y(sample[selected]));}if(parts)legend.forEach((node,j)=>{const sec=SECTIONS[j],missing=cov&&cov.all[sec]>cov.covered[sec],none=missing&&!cov.covered[sec];node.lastChild.textContent=OLIVE_NAMES[sec]+' · '+(none?'нет истории':hid(money0(parts[idx[selected]][j],cu))+(missing?' (частично)':''));});};
   svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();show(Math.floor((e.clientX-r.left)*W/r.width/step));});svg.addEventListener('pointerleave',()=>show(n-1,false));svg.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key)){e.preventDefault();show(e.key==='Home'?0:e.key==='End'||e.key==='Escape'?n-1:selected+(e.key==='ArrowLeft'?-1:1),e.key!=='Escape');}});svg.addEventListener('blur',()=>show(n-1,false));el.querySelector('details').open=el.dataset.noteOpen==='1';el.querySelector('details').addEventListener('toggle',e=>el.dataset.noteOpen=e.target.open?'1':'0');show(n-1,false);
   if(animate&&capitalDesktop()&&!reduceMotion()){
     const animations=nodes.map((g,i)=>typeof g.animate==='function'?g.animate([{transform:'scaleY(.04)'},{transform:'scaleY(1)'}],{duration:460,delay:Math.min(i*6,84),easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}):null).filter(Boolean);
@@ -3438,7 +3464,7 @@ function capitalAnalytics(c){
   const map=hideSums?empty('Визуализация скрыта вместе с суммами.'):!mapRows.length?empty(selected==='cash'?'Денежные остатки не входят в карту инвестиционных позиций.':'Нет данных для карты активов.'): `<div class="cap-an-map" aria-label="Карта инвестиционных позиций">${capitalMapRects(mapRows).map(({r,x,y,w,h})=>{const cls=!Number.isFinite(r.pl)?'neutral':r.pl>0?'gain':r.pl<0?'loss':'neutral',label=w>=13&&h>=30;return `<button class="cap-map-cell ${cls}" ${route(r)} style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" title="${esc(r.name+' · '+money(r.value)+' · '+result(r.pl))}" aria-label="${esc(r.name+' · '+money(r.value)+' · '+result(r.pl))}">${label?`<span>${esc(r.name)}</span>${h>=42?`<b>${pctOf(r.pl,r.cost)||'—'}</b>`:''}${w>=23&&h>=58?`<small>${money(r.value)}</small>`:''}`:''}</button>`;}).join('')}</div><div class="cap-an-key"><span><i class="gain"></i>Прибыль</span><span><i class="loss"></i>Убыток</span><span><i class="neutral"></i>Нулевой результат / нет данных</span></div><p class="cap-table-note">Площадь пропорциональна текущей стоимости позиции. Цвет — знак результата открытой позиции, не изменение за день. Нажмите на актив, чтобы открыть карточку.</p>`;
   const vals=SECTIONS.map(s=>({s,...secTotals(s)})),max=Math.max(0,...vals.map(s=>Number.isFinite(s.pl)?Math.abs(s.pl):0));
   const performance=`<div class="cap-an-performance">${vals.map(a=>`<div class="cap-an-perf-row"><div><span class="sec-ic ic-${a.s}">${SEC_ICONS[a.s]}</span><span>${OLIVE_NAMES[a.s]}</span><b class="${tone(a.pl)}">${pf[a.s].length?result(a.pl):'—'}</b></div><div class="an-diverge"><i class="${a.pl<0?'negative':'positive'}" style="width:${!hideSums&&Number.isFinite(a.pl)&&max>0?Math.abs(a.pl)/max*50:0}%"></i></div></div>`).join('')}</div><p class="cap-table-note">Результат открытых позиций в рублях по текущему курсу. Не включает выплаты, налоги и закрытые сделки.</p>`;
-  const hist=SECTIONS.some(hasTrades),history=hist?`<section class="cap-panel cap-chart-panel"><div class="cap-panel-head"><h2>Историческая стоимость инвестиций</h2>${periodSeg()}</div><div class="chart" data-chart="portfolio" data-chart-style="capital" data-h="220"></div></section>`:panel('Историческая стоимость инвестиций',empty('График появится после добавления активов.'));
+  const hist=SECTIONS.some(hasTrades),history=hist?`<section class="cap-panel cap-chart-panel"><div class="cap-panel-head"><h2>Историческая стоимость инвестиций</h2>${capitalChartControls()}</div><div class="chart" data-chart="portfolio" data-chart-style="capital" data-h="220"></div></section>`:panel('Историческая стоимость инвестиций',empty('График появится после добавления активов.'));
   const {ev,loading,failed}=incomeEvents(),future=ev.filter(e=>e.future),known=future.filter(e=>e.amount!=null),total=known.reduce((n,e)=>n+e.amount,0);
   const payoutRows=future.length?`<div class="cap-an-payout-list">${future.map(e=>`<div class="an-payout-row"><div class="an-payout-date"><b>${esc(fmtShort(e.date))}</b></div><div class="an-payout-name"><b>${esc(shortName(e.a))}</b><small>${e.kind==='div'?'Отсечка дивидендов':'Выплата сукука'}</small></div><strong>${e.amount==null?'—':'≈ '+money(e.amount)}</strong></div>`).join('')}</div>`:empty(loading?'Загружаем данные…':failed?'Часть данных недоступна.':'Нет объявленных событий.');
   const body=mode==='structure'?`<div class="cap-an-grid">${panel('Распределение капитала',`<div class="cap-an-allocation">${analysisRing(t,sh,selected)}${list}</div>`,selected?'<button data-act="an-select" data-v="all">Сбросить</button>':'')}${panel('Концентрация инвестиций',concentration)}</div>${panel('Карта активов'+(selected?' · '+OLIVE_NAMES[selected]:''),map,selected?'<button data-act="an-select" data-v="all">Все активы</button>':'','cap-an-map-panel')}`:mode==='result'?`<div class="cap-an-grid">${history}${panel('Результат по категориям',performance)}</div>${panel('Результат сделок по валютам',hideSums?empty('Финансовые показатели скрыты.'):`<div class="cap-an-trades">${tradeSummary(null)||empty('Пока нет записанных сделок.')}</div><p class="cap-table-note">Результат сделок без налогов и выплат. Это не годовая доходность.</p>`, '<button data-tab="trades">История ›</button>')}`:`<div class="cap-an-grid">${panel('Календарь объявленных событий',payoutRows,'<button data-go="income">Все выплаты ›</button>')}${panel('Как рассчитываются выплаты',`<div class="cap-an-payout-total"><span>Известные объявленные суммы</span><strong>${known.length?money(total):'—'}</strong></div><p class="cap-table-note">Событий: ${future.length} · без суммы: ${future.length-known.length}. Дивиденды по дате отсечки, сукук по дате выплаты. Это оценка, а не зачисленные деньги. Изменение состава портфеля влияет на сумму.</p>${loading||failed?'<p class="cap-table-warning">Часть сведений загружается или недоступна.</p>':''}<button class="btn ghost" data-go="purify">Очищение доходов</button>`)}</div>`;
@@ -3813,6 +3839,19 @@ const ACTIONS = {
     hapticSelect();
     render(false);
     savePref('purified', JSON.stringify(purified));
+  },
+  'cap-chart-scale': el=>{
+    if(!capitalDesktop()||hideSums)return;
+    capitalChartScale=capitalChartScale==='zero'?'detail':'zero';
+    const chart=el.closest('[data-chart-style="capital"]');
+    app.querySelectorAll('[data-chart-style="capital"]').forEach(c=>{if(!c.classList.contains('loading'))drawAny(c,chartSpec(c),false);});
+    chart?.querySelector('.cap-chart-scale')?.focus({preventScroll:true});
+  },
+  'cap-chart-mode': el=>{
+    const mode=el.dataset.v;if(!capitalDesktop()||!['bars','line'].includes(mode)||mode===capitalChartMode)return;
+    capitalChartMode=mode;
+    app.querySelectorAll('[data-act="cap-chart-mode"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===mode)));
+    app.querySelectorAll('[data-chart-style="capital"]').forEach(c=>{if(!c.classList.contains('loading'))drawAny(c,chartSpec(c),false);});
   },
   period: el => {
     if (chartPeriod === el.dataset.v) return;
@@ -4650,15 +4689,17 @@ function buildPortfolio(period,cu) {
 
 // A separate reference series for existing positions when actual ownership history is incomplete.
 // This is NOT a portfolio balance or investment return in the past.
-function referenceSeries(period,cu,only) {
+function referenceSeries(period,cu,only,includeParts=false) {
   const now=Date.now(),from=now-periodOf(period).days*86400000;
   const groups=new Map();let excluded=0,totalLots=0;
+  const allBySec=includeParts?Object.fromEntries(SECTIONS.map(sec=>[sec,0])):null,coveredBySec=includeParts?Object.fromEntries(SECTIONS.map(sec=>[sec,0])):null;
   for(const sec of SECTIONS) {
     if(only&&sec!==only)continue;
     for(const p of pf[sec]) {
-      totalLots++;
+      totalLots++;if(includeParts)allBySec[sec]++;
       const a=p.a&&findAsset(sec,p.a),raw=a&&chartRaw(sec,a.id,period);
       if(!hasHistory(sec,a)||!raw||raw.err||raw.t.length<2||!(p.q>0)||!Number.isFinite(p.q)||(sec==='crypto'&&cu==='rub'&&!Number.isFinite(conv(1,'usd','rub')))){excluded++;continue;}
+      if(includeParts)coveredBySec[sec]++;
       const key=sec+'|'+a.id;
       if(!groups.has(key))groups.set(key,{sec,raw,q:0});
       groups.get(key).q+=p.q;
@@ -4670,27 +4711,36 @@ function referenceSeries(period,cu,only) {
   const end=Math.min(now,...list.map(x=>x.raw.t.at(-1)));
   if(!(end>start))return null;
   const t=Array.from({length:90},(_,i)=>start+(end-start)*i/89);
+  const partMap=includeParts?new Map():null;
   const v=t.map(ms=>{
-    let total=0;
+    let total=0;const parts=includeParts?SECTIONS.map(()=>0):null;
     for(const g of list){
       const price=NAMA.historical(g.raw,ms,chartHistoryAge(g.sec,period));
       if(price===null)return null;
       const x=toCur(g.sec,price,cu);if(!Number.isFinite(x))return null;
-      total+=x*g.q;
+      const amount=x*g.q;total+=amount;if(parts)parts[SECTIONS.indexOf(g.sec)]+=amount;
     }
+    if(parts)partMap.set(ms,parts);
     return Number.isFinite(total)?total:null;
   });
   const note='Справочно: динамика текущих рыночных позиций, без учёта дат сделок и денег. '+
     (excluded?'Учтено позиций: '+(totalLots-excluded)+' из '+totalLots+'. ':'')+
     (cu==='rub'&&list.some(g=>g.sec==='crypto')?'Крипто в ₽ по текущему USD/RUB. ':'');
   const result=completeSeries(t,v,note);
+  if(includeParts){
+    const parts=result.t.map(ms=>partMap.get(ms));
+    result.capitalParts=validCapitalParts(result,parts)?parts:null;
+    result.capitalCoverage={all:allBySec,covered:coveredBySec,excluded,totalLots};
+    result.note+=' Последняя точка относится к доступной исторической котировке и может отличаться от текущей оценки портфеля.';
+  }
   return {...result,reference:true};
 }
 function portfolioChartSeries(period,cu,only,includeParts=false) {
   if(only?storageUnsafe.has(only):storageUnsafe.size)return {t:[],v:[],partial:true,note:"Портфель не полностью загружен. График недоступен."};
   // Trade records have dates, not times. A trade inside the day window cannot be placed on an intraday timeline.
   if(period==='1D'&&(only?[only]:SECTIONS).some(sec=>tradeRows(sec).some(p=>!NAMA.dateOK(p.d)||p.d>=isoDay(new Date(Date.now()-86400000))||p.sd&&p.sd>=isoDay(new Date(Date.now()-86400000))))) {
-    const reference=referenceSeries(period,cu,only);
+    const reference=referenceSeries(period,cu,only,includeParts&&!only);
+    if(reference&&includeParts&&!only)reference.note+=' Причина справочного режима: нет точного времени внутридневных сделок или дат покупки.';
     return reference||{t:[],v:[],partial:true,note:'Для внутридневного графика нет достаточных котировок или точного времени сделок.'};
   }
   const b=buildPortfolio(period,cu),actual=only?b.bySec[only]:b.total;
@@ -4698,8 +4748,16 @@ function portfolioChartSeries(period,cu,only,includeParts=false) {
   const incomplete=(only?[only]:SECTIONS).some(sec=>tradeRows(sec).some(p=>!NAMA.dateOK(p.d)||!hasHistory(sec,p.a&&findAsset(sec,p.a))));
   // Prefer known ownership history, unless only a tiny fragment survives or the underlying records are incomplete.
   if(!incomplete&&actual.v.length>=2&&(!actual.partial||actual.t.at(-1)-actual.t[0]>=periodOf(period).days*86400000/4))return actual;
-  const reference=referenceSeries(period,cu,only);
-  if(reference&&reference.v.length>=2)return reference;
+  const reference=referenceSeries(period,cu,only,includeParts&&!only);
+  if(reference&&reference.v.length>=2){
+    if(includeParts&&!only){
+      const missingDates=SECTIONS.reduce((n,sec)=>n+tradeRows(sec).filter(p=>!NAMA.dateOK(p.d)).length,0);
+      const unknownAssets=SECTIONS.reduce((n,sec)=>n+tradeRows(sec).filter(p=>!hasHistory(sec,p.a&&findAsset(sec,p.a))).length,0);
+      const reasons=[missingDates?'записей без даты: '+missingDates:'',unknownAssets?'записей без доступного источника истории: '+unknownAssets:'',actual.partial?'неполная история цен или сделок':''].filter(Boolean);
+      reference.note+=' Причина справочного режима: '+(reasons.join('; ')||'недостаточно точек истории владения')+'.';
+    }
+    return reference;
+  }
   return actual;
 }
 
