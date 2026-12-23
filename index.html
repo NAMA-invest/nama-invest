@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-lur/4wegfOllkCY5TXVlWf66wwLISYrAnS2cFLzJtUU=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://functions.yandexcloud.net/d4essb8cfkc0tdj7l39c https://iss.moex.com https://api.coingecko.com https://www.cbr-xml-daily.ru https://api.bybit.com https://api.binance.com https://min-api.cryptocompare.com https://telegram.org; script-src 'sha256-MLo6UJmZd53P36AQSKMiH3NAwj7oBiUB25q6rkiFnhk=' 'sha256-vTze4ISltl7TEQNRzW3wjyxSuiJRaIIYKkL81SD0OkI=' https://telegram.org/js/telegram-web-app.js; script-src-attr 'none'">
 <title>NAMA Invest</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -1594,66 +1594,6 @@ html[data-capital="1"] #app.olive-home .cap-grid>.cap-panel{padding:17px;}
 html[data-capital="1"] #app.olive-home .cap-chart-controls{gap:5px;}
 }
 }
-@media (max-width:767px),(hover:none),(pointer:coarse){
-html:not([data-capital="1"]) #app.olive-home{padding:calc(16px + var(--top-inset,0px)) 16px calc(21px + var(--nav-height,80px));max-width:560px;background:var(--bg);min-height:100dvh;}
-html:not([data-capital="1"]) #app.olive-home .graphite-brand-mobile{display:block;font-size:24px;font-weight:750;letter-spacing:-.065em;line-height:1;margin:0 0 19px;}
-html:not([data-capital="1"]) #app.olive-home .graphite-brand-mobile small{font-size:9px;color:var(--hint);letter-spacing:.22em;margin-left:7px;font-weight:550;}
-html:not([data-capital="1"]) #app.olive-home .cap-header{display:flex;align-items:flex-end;justify-content:space-between;gap:9px;margin:0 0 17px;}
-html:not([data-capital="1"]) #app.olive-home .cap-heading{min-width:0;}
-html:not([data-capital="1"]) #app.olive-home .cap-heading h1{font-size:clamp(22px,6.6vw,29px);line-height:1.12;margin:0;}
-html:not([data-capital="1"]) #app.olive-home .cap-date{font-size:11px;color:var(--hint);margin-bottom:5px;}
-html:not([data-capital="1"]) #app.olive-home .cap-actions{display:flex;gap:5px;flex:none;align-items:center;}
-html:not([data-capital="1"]) #app.olive-home .cap-actions .icon-btn{width:38px;height:38px;border-radius:11px;}
-html:not([data-capital="1"]) #app.olive-home .cap-actions .btn{width:auto;min-width:38px;height:38px;min-height:38px;margin:0;padding:0 9px;font-size:0;}
-html:not([data-capital="1"]) #app.olive-home .cap-actions .btn::before{content:"+";font-size:24px;font-weight:500;line-height:1;}
-html:not([data-capital="1"]) #app.olive-home .cap-kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
-html:not([data-capital="1"]) #app.olive-home .cap-tile{min-width:0;min-height:112px;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;flex-direction:column;gap:6px;justify-content:space-between;}
-html:not([data-capital="1"]) #app.olive-home .cap-tile .cap-symbol{display:none;}
-html:not([data-capital="1"]) #app.olive-home .cap-total{grid-column:1/-1;min-height:141px;padding:19px;}
-html:not([data-capital="1"]) #app.olive-home .cap-label{font-size:12px;color:var(--hint);line-height:1.35;}
-html:not([data-capital="1"]) #app.olive-home .cap-value{font-size:clamp(20px,6.35vw,27px);font-weight:650;letter-spacing:-.055em;line-height:1.12;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
-html:not([data-capital="1"]) #app.olive-home .cap-total .cap-value{font-size:clamp(30px,11vw,45px);font-weight:620;}
-html:not([data-capital="1"]) #app.olive-home .cap-value .currency{font-size:.72em;}
-html:not([data-capital="1"]) #app.olive-home .cap-small{color:var(--hint);font-size:10px;line-height:1.4;}
-html:not([data-capital="1"]) #app.olive-home .cap-tile:last-child{grid-column:1/-1;min-height:76px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 8px;align-items:center;}
-html:not([data-capital="1"]) #app.olive-home .cap-tile:last-child .cap-value{grid-column:2;grid-row:1/3;}
-html:not([data-capital="1"]) #app.olive-home :is(.cap-grid,.cap-footer,.cap-column){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
-html:not([data-capital="1"]) #app.olive-home .cap-footer{margin-top:12px;}
-html:not([data-capital="1"]) #app.olive-home .cap-panel{border-radius:19px;border:1px solid var(--line);background:var(--card);padding:17px;min-width:0;}
-html:not([data-capital="1"]) #app.olive-home .cap-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px;flex-wrap:wrap;}
-html:not([data-capital="1"]) #app.olive-home .cap-panel h2{font-size:17px;font-weight:630;line-height:1.25;margin:0;}
-html:not([data-capital="1"]) #app.olive-home .cap-panel-head button{background:none;border:0;color:var(--hint);font-size:12px;padding:3px 0;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-controls .seg{flex:1;min-width:185px;margin:0;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-controls .seg button{min-height:32px;padding:5px 3px;font-size:11px;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-mode{display:flex;gap:2px;align-items:center;border-radius:9px;padding:3px;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-mode button{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:7px;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-mode svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-html:not([data-capital="1"]) #app.olive-home .chart{min-height:165px;margin:0;}
-html:not([data-capital="1"]) #app.olive-home .chart-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:32px;}
-html:not([data-capital="1"]) #app.olive-home .cm-a{font-size:25px;font-weight:650;color:var(--text);line-height:1.2;}
-html:not([data-capital="1"]) #app.olive-home .cm-b{color:var(--hint);font-size:11px;text-align:right;}
-html:not([data-capital="1"]) #app.olive-home .chart-svg{width:100%;display:block;height:auto;}
-html:not([data-capital="1"]) #app.olive-home .bar-grid{stroke:var(--line);stroke-dasharray:3 4;}
-html:not([data-capital="1"]) #app.olive-home .bar-axis{fill:var(--hint);font-size:10px;}
-html:not([data-capital="1"]) #app.olive-home .cap-trend-line{stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none;}
-html:not([data-capital="1"]) #app.olive-home .cap-legend{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:10px;color:var(--hint);margin:7px 0;}
-html:not([data-capital="1"]) #app.olive-home .cap-legend span{display:inline-flex;align-items:center;gap:6px;}
-html:not([data-capital="1"]) #app.olive-home .cap-legend i{width:8px;height:8px;border-radius:3px;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-reference{font-size:11px;color:var(--hint);margin:6px 0;line-height:1.35;}
-html:not([data-capital="1"]) #app.olive-home .cap-scale-footer{display:flex;align-items:flex-start;gap:7px;justify-content:space-between;margin-top:5px;}
-html:not([data-capital="1"]) #app.olive-home .cap-scale-footer details{flex:1;min-width:0;}
-html:not([data-capital="1"]) #app.olive-home .cap-chart-scale{border-radius:9px;padding:6px 9px;font:inherit;font-size:11px;min-height:32px;flex:none;}
-html:not([data-capital="1"]) #app.olive-home .cap-next .olive-next{display:flex;width:100%;border:0;background:none;color:var(--text);text-align:left;padding:0;align-items:flex-start;}
-html:not([data-capital="1"]) #app.olive-home .cap-next .olive-next small{color:var(--hint);}
-html:not([data-capital="1"]) #app.olive-home .cap-next .olive-next>svg{display:none;}
-html:not([data-capital="1"]) #app.olive-home .cap-table-warning{font-size:12px;color:var(--hint);line-height:1.45;margin:0 0 11px;}
-}
-@media (max-width:360px){html:not([data-capital="1"]) #app.olive-home{padding-inline:12px;}html:not([data-capital="1"]) #app.olive-home .cap-panel{padding:14px;}html:not([data-capital="1"]) #app.olive-home .cap-actions .icon-btn{width:35px;height:35px;}html:not([data-capital="1"]) #app.olive-home .cap-actions .btn{height:35px;min-height:35px;min-width:35px;}html:not([data-capital="1"]) #app.olive-home .cap-alloc .graphite-home-legend>div{grid-template-columns:8px minmax(0,1fr) auto 43px;gap:5px;font-size:11px;}}
-
-html:not([data-capital="1"])[data-theme] #app.olive-home .cap-tile.cap-total{background:radial-gradient(ellipse at 115% -25%,#606060 0%,transparent 48%),linear-gradient(122deg,#303030,#222222 85%);border-color:#444;color:#f7f7f7;}
-html:not([data-capital="1"])[data-theme] #app.olive-home .cap-total :is(.cap-label,.cap-small){color:#bfbfbf;}
-html:not([data-capital="1"])[data-theme] #app.olive-home .cap-total .cap-value{color:#f7f7f7;}
 html[data-theme] #app .graphite-home-legend>div span:nth-child(2){min-width:0;overflow-wrap:anywhere;}
 html[data-theme] #app .graphite-home-legend>div{min-width:0;}
 html[data-theme] #app .graphite-utility .cap-column:empty{display:none;}
@@ -1663,6 +1603,14 @@ html[data-theme] #app .cap-chart-panel .bar-axis{fill:var(--hint);}
 html[data-theme] #app .cap-chart-panel .chart{touch-action:pan-y;}
 html[data-theme] #app .cap-chart-panel .cap-legend{min-width:0;}
 html[data-theme] #app .cap-chart-panel .cap-legend>span{max-width:100%;overflow-wrap:anywhere;}
+
+/* Preserve 3.0.1 mobile composition and scrolling; Graphite colors only. */
+html[data-theme]:not([data-capital="1"]) #app.olive-home .olive-top .olive-bars .bar{fill:var(--graph-extra);}
+html[data-theme]:not([data-capital="1"]) #app.olive-home .olive-top .olive-bars .bar.latest{fill:var(--graph-line);}
+html[data-theme]:not([data-capital="1"]) #app.olive-home .olive-top .olive-bars .bar.selected{fill:var(--graph-selected);}
+html[data-theme]:not([data-capital="1"]) #app.olive-home .olive-top .olive-bars .bar-marker{fill:var(--graph-selected);stroke:var(--bg);}
+html[data-theme]:not([data-capital="1"]) #app.olive-home .olive-sheet{border-top:1px solid var(--line);}
+html[data-theme] #app .startup-diagnostic-output{width:100%;margin-top:8px;min-height:145px;font:11px/1.5 monospace;padding:9px;resize:vertical;}
 </style>
 </head>
 <body>
@@ -1787,7 +1735,7 @@ const NAMA = (() => {
 // =====================================================================
 
 // Номер версии — виден внизу раздела «Другое». Меняется при каждом обновлении.
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.1.1';
 
 // Шариатский комитет — экран в разделе «Другое».
 // Пока список пуст, в приложении написано, что состав и заключения скоро появятся.
@@ -1948,6 +1896,8 @@ const GUIDE_STEPS = [
 //  ДАЛЬШЕ — КОД ПРИЛОЖЕНИЯ
 // =====================================================================
 
+const startupTrace={version:APP_VERSION,script_start_ms:Math.round(performance.now())};
+const startupMark=(key,start)=>{startupTrace[key]=Math.max(0,Math.round(performance.now()-start));};
 const tg = window.Telegram ? window.Telegram.WebApp : null;
 const inTelegram = !!(tg && tg.platform && tg.platform !== 'unknown');
 const atLeast = v => !!(tg && typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast(v));
@@ -2407,7 +2357,7 @@ function priceAlert() {
   const problem=priceErr.moex||priceErr.cg||priceErr.fx;
   if(storageUnsafe.size||!pricesAt)return `<div class="market-status ${storageUnsafe.size?'problem':''}" role="status">${esc(priceStatus())}</div>`;
   const summary=problem?'Часть котировок недоступна':moexPrevious.size?'Котировки · есть предыдущие цены':'Котировки и источники';
-  return `<details class="olive-market ${problem?'problem':''}"><summary>${summary}</summary><p>${esc(priceStatus())}</p>${problem?`<button class="price-retry" data-act="retry-prices" ${refreshing?'disabled':''}>Повторить загрузку</button>`:''}</details>`;
+  return `<details class="olive-market ${problem?'problem':''}"><summary>${summary}</summary><p>${esc(priceStatus())}</p>${problem?`<button class="price-retry" data-act="retry-prices" ${refreshing?'disabled':''}>Повторить загрузку</button>`:''}<button class="price-retry" data-act="startup-diag">Диагностика запуска</button></details>`;
 }
 function priceStatus() {
   if(storageUnsafe.size) return 'Часть портфеля не загрузилась. Перезапустите приложение. Изменения в этих разделах заблокированы.';
@@ -3595,7 +3545,7 @@ function drawCapitalChart(el,s,cu,animate){
   const linePath=pathOf(sample.map((v,i)=>[x(i),y(v)]));
   const lineMarkup=`<path class="cap-trend-area" d="${linePath} L${x(n-1)} ${bottom} L${x(0)} ${bottom} Z"/><path class="cap-trend-line" d="${linePath}"/><circle class="cap-trend-dot" cx="${x(n-1)}" cy="${y(sample[n-1])}" r="4"/>`;
   const categoryLegend=parts?SECTIONS.map((sec,j)=>`<span data-sec-index="${j}"><i style="background:${colors[j]}"></i><span>${OLIVE_NAMES[sec]}</span></span>`).join(''):'';
-  const dates=[0,Math.floor((n-1)/2),n-1].map((i,j)=>`<text class="bar-axis" x="${j===0?0:j===2?plot:plot/2}" y="${H-3}" text-anchor="${['start','middle','end'][j]}">${esc(fmtDate(s.t[idx[i]]))}</text>`).join('');
+  const dates=[0,Math.floor((n-1)/2),n-1].map((i,j)=>`<text class="bar-axis" x="${j===0?0:j===2?plot:plot/2}" y="${H-3}" text-anchor="${['start','middle','end'][j]}">${esc(fmtDate(s.t[idx[i]],p.id==='1D'))}</text>`).join('');
   el.innerHTML=`<div class="chart-meta"><span class="cm-a"></span><span class="cm-b"></span></div><svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0" aria-label="${esc(p.word)}. ${floor>0?'Детальная шкала от '+esc(fmtAxis(floor)):'Шкала от нуля'}. Стрелки выбирают дату. Escape сбрасывает выбор.">${ticks}${isLine?lineMarkup:bars}${dates}<line class="c-cross" y1="${top}" y2="${bottom}" visibility="hidden"/></svg><div class="cap-legend">${parts?categoryLegend:`<span><i style="background:var(--graph-line)"></i>${s.reference?'Справочная оценка текущих позиций':'Общая стоимость инвестиций'}</span>`}</div>${s.reference?`<div class="cap-chart-reference" role="status">Справочная оценка текущих позиций${coverage?' · '+esc(coverage):''}. Не история владения.</div>`:s.partial?'<div class="cap-chart-reference" role="status">Доступна только часть периода.</div>':''}${floor>0?`<div class="cap-chart-reference cap-scale-notice" role="status">Детальная шкала от ${esc(fmtAxis(floor))}. ${isLine?'Изменения увеличены для наглядности.':'Высота столбиков не пропорциональна полной стоимости.'}${!isLine&&parts?' Нижние сегменты могут быть обрезаны; полный состав виден на шкале от нуля.':''}</div>`:''}<div class="cap-scale-footer"><details class="olive-chart-details"><summary>${s.reference?'Справочная динамика':'Без денежных остатков'} · не доходность</summary><p>${esc(s.note||'')} Изменение стоимости может включать покупки и продажи. ${floor>0?'Детальная шкала выше нуля.':'Шкала от нуля.'}</p></details><button class="cap-chart-scale" type="button" data-act="cap-chart-scale" aria-pressed="${capitalChartScale==='detail'}" aria-label="${capitalChartScale==='zero'?'Включить детальный масштаб':'Показать шкалу от нуля'}" title="${capitalChartScale==='zero'?'Включить детальный масштаб':'Показать шкалу от нуля'}">${floor>0?'От '+esc(fmtAxis(floor)):capitalChartScale==='detail'?'Детально · от нуля':'От нуля'} <span aria-hidden="true">⇅</span></button></div>`;
   const svg=el.querySelector('svg'),cross=svg.querySelector('.c-cross'),a=el.querySelector('.cm-a'),b=el.querySelector('.cm-b'),nodes=[...svg.querySelectorAll('.cap-bar')],legend=[...el.querySelectorAll('.cap-legend [data-sec-index]')],dot=svg.querySelector('.cap-trend-dot');let selected=n-1;
   const show=(i,hover=true)=>{selected=Math.max(0,Math.min(n-1,i));a.textContent=hid(money0(sample[selected],cu));b.textContent=(s.reference?'Справочно · ':'')+fmtDate(s.t[idx[selected]],p.id==='1D');nodes.forEach((g,j)=>g.classList.toggle('selected',j===selected));cross.setAttribute('x1',x(selected));cross.setAttribute('x2',x(selected));cross.setAttribute('visibility',hover?'visible':'hidden');if(dot){dot.setAttribute('cx',x(selected));dot.setAttribute('cy',y(sample[selected]));}if(parts)legend.forEach((node,j)=>{const sec=SECTIONS[j],missing=cov&&cov.all[sec]>cov.covered[sec],none=missing&&!cov.covered[sec];node.lastChild.textContent=OLIVE_NAMES[sec]+' · '+(none?'нет истории':hid(money0(parts[idx[selected]][j],cu))+(missing?' (частично)':''));});};
@@ -3607,7 +3557,13 @@ function drawCapitalChart(el,s,cu,animate){
   }
 }
 
-function oliveHome(){return capitalHome();}
+function oliveHome(){
+  if(capitalDesktop())return capitalHome();
+  const t=allTotals(),d=dayChange(),hasAny=SECTIONS.some(s=>pf[s].length),hasHist=SECTIONS.some(hasTrades);
+  const top=oliveHeader()+hero(`<div class="hero-top"><span>Стоимость портфеля</span><span>${assetCountLabel()}</span></div><div class="big num" id="total">${homeAmount(t.value)}</div><div class="sub-line num"><span class="${tone(t.pl)}">${hasAny?hid(signedRub(Math.round(t.pl))):'—'}${hasAny&&t.cost&&Number.isFinite(t.pl)?' ('+hid(pctOf(t.pl,t.cost))+')':''}</span> по открытым позициям</div>${!Number.isFinite(t.value)?'<p class="note">'+(storageUnsafe.size?'Портфель не полностью загружен':'Ожидаем курс валюты для расчёта')+'</p>':''}${hasHist?`<div class="chart" data-chart="portfolio" data-chart-style="bars" data-h="120"></div>${periodSeg()}`:'<div class="chart-empty" style="margin-top:16px">График появится после добавления активов.</div>'}`,'home-hero');
+  const body=`<div class="olive-duo"><button class="mini-ring" data-tab="analytics" aria-label="Структура портфеля">${oliveRing(t,true)}</button>${oliveNext()}</div><div class="group flat">${oliveRows(t)}</div><button class="btn" data-go="choose-add">Добавить актив</button><div class="olive-metrics" style="margin-top:20px">${oliveMetric('За день',d?hid(signedRub(Math.round(d.d))):'—',d?tone(d.d):'',d?pctOf(d.d,t.value-d.d)+' · по текущим позициям':'Нет полных данных')}${oliveMetric('Вложено',hasAny?hid(rub(Math.round(t.cost))):'—','','Без денежных остатков')}</div>${priceAlert()}${moversBlock()}${lessonCard()}`;
+  return oliveSplit(top,body,true);
+}
 // Desktop holdings: presentation-only view over the same lots, prices and accounting helpers.
 const CAP_ASSET_SORT=['name','qty','basis','price','value','pl','share','status'];
 function capitalAssetRows(t=allTotals()){
@@ -4046,6 +4002,7 @@ async function onceTrade(fn) {
   try {await fn();} finally {tradeBusy=false;}
 }
 const ACTIONS = {
+  'startup-diag':el=>{const d=el.closest('details');if(!d)return;let t=d.querySelector('.startup-diagnostic-output');if(!t){t=document.createElement('textarea');t.className='startup-diagnostic-output';t.readOnly=true;t.rows=9;t.setAttribute('aria-label','Время этапов запуска');d.append(t);}t.value=JSON.stringify(startupTrace,null,2);},
   'cap-hist-expand':el=>capitalHistoryAction(el,'expand'),
   'cap-hist-reset':el=>capitalHistoryAction(el,'reset'),
   'cap-hist-page':el=>capitalHistoryAction(el,'page'),
@@ -5521,13 +5478,13 @@ function showOnboarding() {
 }
 
 async function init() {
+  const bootStart=performance.now();
   try {
   applyScheme();
   if (inTelegram) {
     try{tg.ready();}catch(e){}
     try{tg.expand();}catch(e){}
     goFullscreen();
-    initDesktopFullscreen();
     applyInsets();
     ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged']
       .forEach(ev => { try { tg.onEvent(ev, applyInsets); } catch (e) {} });
@@ -5537,10 +5494,15 @@ async function init() {
   }
   window.addEventListener('resize',measureNav);
   splashHeader();
-  const access = checkAccess();
+  startupMark('telegram_setup_ms',bootStart);
+  const aStart=performance.now();
+  const access=checkAccess().then(v=>{startupMark('access_ms',aStart);return v;});
   let earlyUpdate=null;
-  const upd = findUpdate().then(v=>{earlyUpdate=v;return v;});
+  const uStart=performance.now();
+  const upd=findUpdate().then(v=>{startupMark('update_check_ms',uStart);earlyUpdate=v;return v;});
+  const storageStart=performance.now();
   await loadAll();
+  startupMark('storage_ms',storageStart);
   applyScheme();
   splashHeader();
   const acc = await access;
@@ -5548,10 +5510,19 @@ async function init() {
   if(earlyUpdate&&reloadTo(earlyUpdate))return;
   if(offPending) { reportCfg.enabled=false; reportStatus('Удаление копии ещё не подтверждено.'); retryReportOff(); }
   refreshPrices();
+  const renderStart=performance.now();
   render();
+  startupMark('render_ms',renderStart);
   if (reportCfg.enabled) setTimeout(() => syncReport(true), 8000);   // свежий снимок, когда цены уже загрузились
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-trans')));
-  hideSplash().then(maybeOnboard);
+  hideSplash().then(()=>{
+    startupTrace.visible_ms=Math.round(performance.now());
+    startupMark('init_to_visible_ms',bootStart);
+    // Let the first usable screen appear before requesting native desktop fullscreen.
+    // Request on the next frame, still automatically, without delaying access/storage.
+    requestAnimationFrame(()=>{const t=performance.now();initDesktopFullscreen();startupMark('fullscreen_request_ms',t);});
+    maybeOnboard();
+  });
   upd.then(v=>{if(v)showUpdateBar(v);});
   setInterval(() => { if (!document.hidden) { refreshPrices(); retryReportOff(); } }, 60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pricesAt||Date.now()-pricesAt.getTime()>60000)) refreshPrices();});
@@ -5572,13 +5543,15 @@ async function checkAccess() {
   try { if(key) ok=+localStorage.getItem(key)||0; } catch(e) {}
   try {
     const st=(await NAMA.json(ACCESS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({initData:tg.initData})},7000)).status;
-    if(st==='approved'){try{if(key)localStorage.setItem(key,String(Date.now()));}catch(e){}return st;}
+    if(st==='approved'){startupTrace.access_path='server';try{if(key)localStorage.setItem(key,String(Date.now()));}catch(e){}return st;}
     if(st==='error'||!st) throw new Error('server');
     try{if(key)localStorage.removeItem(key);}catch(e){}
     return st;
   } catch (e) {
     const age = Date.now() - ok;
-    return ok > 0 && age >= 0 && age < 14 * 86400000 ? 'approved' : 'offline';
+    const validCachedAccess=ok > 0 && age >= 0 && age < 14 * 86400000;
+    startupTrace.access_path=validCachedAccess?'cached_after_error':'offline';
+    return validCachedAccess?'approved':'offline';
   }
 }
 

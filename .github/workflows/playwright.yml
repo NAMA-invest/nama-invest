@@ -30,7 +30,7 @@ jobs:
           """Browser regression against shipped HTML; all external services simulated."""
           from pathlib import Path
           from urllib.parse import urlsplit, parse_qs
-          import json, os, time
+          import json, os, time, re
           from datetime import datetime, timezone, timedelta
           from playwright.sync_api import sync_playwright
           root=Path.cwd()
@@ -92,7 +92,11 @@ jobs:
               print('startup',round(startup,2),flush=True);assert startup<8.0
               assert page.evaluate('Math.max(...__reads.slice(0,12).map(x=>x[1]))-Math.min(...__reads.slice(0,12).map(x=>x[1]))')<100
               page.wait_for_function('moexFresh.size===14&&!refreshing',timeout=20000)
-              assert page.evaluate('APP_VERSION')=='3.0.1'
+              expected=re.search(r"const APP_VERSION\s*=\s*'([0-9]+\.[0-9]+\.[0-9]+)'",(root/'index.html').read_text(encoding='utf-8'))
+              assert expected, 'Missing or invalid production APP_VERSION'
+              assert page.evaluate('APP_VERSION')==expected.group(1), 'Runtime version differs from shipped HTML'
+              assert page.locator('#app > .olive-top').is_visible() and page.locator('#app > .olive-sheet').count()==1
+              assert page.locator('.cap-kpis').count()==0, 'Mobile unexpectedly uses the desktop layout'
               # getItems on newer Telegram SDK: one request, no per-key calls.
               page.evaluate("""()=>{window.__bulk=0;const cs=Telegram.WebApp.CloudStorage;cs.getItems=(keys,cb)=>{__bulk++;const result=Object.fromEntries(keys.map(k=>[k,k==='pf_stocks'?JSON.stringify(pf.stocks):k==='pf_sukuk'?JSON.stringify(pf.sukuk):'']));setTimeout(()=>cb(null,result),20)}}""")
               prior=page.evaluate('__reads.length');page.evaluate('loadAll()');assert page.evaluate('__bulk')==1 and page.evaluate('__reads.length')==prior;assert page.evaluate('pf.stocks.length')==2
@@ -132,7 +136,8 @@ jobs:
                       page.evaluate(f"tab('{tab}')");assert page.evaluate('cur().name')==tab;check_overlap();check_bottom();count+=1
                   for name in ['committee','zakat','purify','income','passive','report','lessons','guide','choose-add']:
                       page.evaluate(f"go('{name}')");assert page.locator('#app').inner_text().strip();check_bottom();count+=1;page.evaluate('back()')
-              assert page.evaluate('__chrome.bg')=='#111111'
+              assert page.evaluate('__chrome.bg').lower()=='#1f1f1f'
+              assert page.evaluate("document.documentElement.dataset.theme==='dark'")
               page.evaluate("tab('stocks')")
               # First group is the sole owned asset, separate from the catalog below.
               mine=page.locator('.olive-sheet .group').first
@@ -203,5 +208,35 @@ jobs:
               page.wait_for_function("__violations.some(v=>v[0].startsWith('script-src'))");assert page.evaluate('window.__bad===undefined')
               page.evaluate("tab('assets')");page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
               print(f'Browser passed: {count} theme/screen checks, group & trade forms, startup, 14 prices, fallback, offline cache, FX, CSP',flush=True)
+              page.close()
+              # The approved Graphite overview is for desktop; ensure the restored
+              # mobile layout does not accidentally replace it at desktop widths.
+              state['mode']='partial'
+              sdk=sdk.replace("platform:'ios'","platform:'tdesktop'")
+              desktop=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
+              desktop_errors=[];desktop.on('pageerror',lambda e:desktop_errors.append(str(e)))
+              desktop.route('**/*',route)
+              desktop.goto('http://127.0.0.1:8765/index.html',wait_until='domcontentloaded')
+              desktop.wait_for_selector('#splash',state='detached',timeout=12000)
+              desktop.wait_for_function('moexFresh.size===14&&!refreshing',timeout=20000)
+              assert desktop.evaluate("capitalDesktop() && document.documentElement.dataset.capital==='1'")
+              assert desktop.locator('#graphite-side-brand').is_visible()
+              assert desktop.locator('.cap-kpis .cap-tile').count()==4
+              assert desktop.locator('#app > .olive-top').count()==0
+              assert desktop.locator('.cap-alloc').is_visible()
+              assert 'Мои активы' not in desktop.locator('#app').inner_text()
+              desktop.wait_for_selector('.cap-bar',timeout=15000)
+              desktop.locator('[data-act="cap-chart-mode"][data-v="line"]').click()
+              desktop.wait_for_selector('.cap-trend-line',timeout=5000)
+              assert desktop.evaluate("capitalChartMode==='line'")
+              desktop.locator('[data-act="cap-chart-scale"]').click()
+              assert desktop.evaluate("capitalChartScale==='detail'")
+              for theme in ['light','dark']:
+                  if desktop.evaluate('currentTheme()')!=theme:desktop.locator('[data-act="theme"]').first.click()
+                  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth'),theme
+                  assert desktop.evaluate(r"""()=>{const c=getComputedStyle(document.querySelector('.cap-chart-panel')).backgroundColor;const rgb=c.match(/\d+/g).slice(0,3).map(Number);return rgb[0]===rgb[1]&&rgb[1]===rgb[2]}"""),theme
+              assert not desktop_errors,desktop_errors
+              assert not desktop.evaluate('__violations'),desktop.evaluate('__violations')
+              print('Desktop Graphite layout, chart styles, scales, themes and CSP OK',flush=True)
               browser.close()
           PYTEST
